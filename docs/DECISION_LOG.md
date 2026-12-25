@@ -1,0 +1,34 @@
+# Decision log
+
+**Approved** decisions come from the product owner. **Architecture baseline** entries were proposed by the architect and accepted with the Phase 0 documents on 2026-12-26. **Open** ones block the phase shown.
+
+## Approved
+| ID | Date | Decision | Reason and consequence |
+|---|---|---|---|
+| D-001 | 2026-12-26 | Target the exact SHIMA SEIKI machine the product owner has access to | Allows real validation. The first version is tied to one model. Model details are awaited. |
+| D-002 | 2026-12-26 | First export is a technician handoff: stitch grid and technical sheet. Direct machine files come later | Useful sooner with less risk. A technician must finish the program. |
+| D-003 | 2026-12-26 | Build the Knit Engine before login and company management | Tests the greatest product risk first. Multi-user features arrive later; tenant isolation is still designed now. |
+| D-004 | 2026-12-26 | Postpone the mobile app until the core is proven | The responsive web app covers photo upload. No app store presence early on. |
+| D-005 | 2026-12-26 | Phase 1 extracts the motif fully automatically. User-marked regions, analysed separately, follow in Phase 2 | Closest to the final vision. The architect recommended assisted extraction first, because automatic errors are harder to trace; saved intermediate results and separate stage tests reduce that risk. |
+
+## Architecture baseline (accepted 2026-12-26)
+| ID | Decision | Main alternative |
+|---|---|---|
+| P-001 | One modular backend | Microservices: more operational work without current benefit |
+| P-002 | Separate Design IR and Machine IR | One IR: simpler now, but mixes design with machine behaviour |
+| P-003 | Shared database with `company_id` and row-level security | Database per company: stronger separation, more operational work |
+| P-004 | Python 3.12+, uv and pnpm | Python 3.11 with pip and npm |
+| P-005 | Phase order in the roadmap | Accounts immediately after the engine |
+
+## Open
+| ID | Question | Blocks |
+|---|---|---|
+| O-001 | Machine model, year, gauge and carriers | Machine profile |
+| O-002 | Design software, version and importable file types | Final grid file format |
+| O-003 | Beanie type: flat and sewn, or seamless. Recommendation: flat, seamed jacquard with ribbed cuff | Phase 1 acceptance; the draft assumes the recommendation |
+| O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
+| O-005 | A technician to review patterns and knit samples | Phase 1 completion |
+| O-007 | Authentication: own implementation or managed provider | Phase 3 |
+| O-008 | AI provider and customer-data terms | Phase 4 |
+| O-009 | Legal position on creating SHIMA SEIKI files | Phase 5 |
+| O-010 | Hosting region and data-protection requirements | Public launch |

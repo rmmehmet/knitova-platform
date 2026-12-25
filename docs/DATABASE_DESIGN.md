@@ -1,0 +1,53 @@
+# Database design
+
+Conceptual design for Phase 3. No schema or migrations exist yet.
+
+## Main tables
+| Table | Purpose |
+|---|---|
+| `users` | Person and login identity; global, not tenant-owned |
+| `companies` | Tenant and settings |
+| `memberships` | User, company and role; unique per user and company |
+| `invitations` | Expiring, single-use; token stored hashed |
+| `projects` | Work container |
+| `assets` | Uploaded file metadata, hash and storage key |
+| `designs` | Design within a project |
+| `design_versions` | Immutable Design Spec and Design IR |
+| `machine_profiles` | Verified global specifications with sources |
+| `machines` | A company's own machine and configuration |
+| `jobs` | Background work and status |
+| `exports` | Files made from one design version, with validation level |
+| `production_runs` | Samples and production results |
+| `audit_logs` | Append-only sensitive actions |
+
+All tables except `users`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
+
+## Tenant isolation
+1. The API resolves the company from the URL and verifies active membership.
+2. Repositories cannot run without a company context.
+3. Foreign keys between tenant tables include `company_id`, so records cannot point across companies.
+4. Row-level security is enabled and forced. The application role neither owns the tables nor can bypass it.
+5. Company context is set per transaction, so pooled connections cannot leak it.
+6. Workers receive the company ID and apply the same context.
+7. Files are private and opened through short-lived links issued after authorization.
+
+Platform Admins do not see company designs by default. Support access would need a separate, audited process.
+
+## Roles (proposed)
+| Action | Owner | Admin | Designer | Operator | Viewer |
+|---|---|---|---|---|---|
+| Transfer or delete company | ✓ | | | | |
+| Manage members and settings | ✓ | ✓ | | | |
+| Manage machines | ✓ | ✓ | | | |
+| Create and edit designs | ✓ | ✓ | ✓ | | |
+| Export | ✓ | ✓ | ✓ | ✓ | |
+| Record production result | ✓ | ✓ | ✓ | ✓ | |
+| View | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+An Admin cannot change or remove an Owner. Each company always has at least one Owner.
+
+## Conventions
+UUID keys, UTC timestamps, migrations through Alembic, and IR stored as versioned JSON. Large files go to object storage. Retention and deletion rules are part of O-010.
+
+## Required tests
+For every tenant resource: another company's read, list, update, delete, file access and job access must fail. Row-level security is also tested directly, without the API.

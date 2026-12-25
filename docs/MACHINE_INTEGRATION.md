@@ -1,0 +1,48 @@
+# Machine integration
+
+## Current position
+**No machine output exists.** The first release provides a technician handoff.
+
+## Target machine
+| Item | Value |
+|---|---|
+| Manufacturer | SHIMA SEIKI |
+| Model, year, gauge, carriers | Unconfirmed, requested from factory |
+| Software and version | Unconfirmed, requested from factory |
+| Importable image or grid formats | Unconfirmed, requested from factory |
+
+## Handoff package
+- **Grid image:** indexed colour, one pixel per stitch, no smoothing. PNG is provisional until O-002 is answered.
+- **Design IR (JSON):** complete structured pattern.
+- **Technical sheet (PDF):** counts, gauge, target and calculated size, yarns, sections, and all warnings.
+
+Every sheet states: **"Requires technician review – not a machine program."**
+
+## Research so far (2026-12-26)
+| Finding | Confidence |
+|---|---|
+| No public SHIMA SEIKI specification for DAT files was found | Limited search; absence is not proof |
+| Carnegie Mellon's converter for SHIMA machines is private at SHIMA SEIKI's request | From a search summary of [Knitout backends](https://knit.work/knitout-backends); not confirmed on the page |
+| An MIT-licensed, pre-alpha Python converter to DAT exists. Support for our machine is unknown | Licence and status confirmed on [PyPI](https://pypi.org/project/knitout-to-dat-python/); not tested or reviewed |
+| KnitPaint-Online was released in June 2025 and generates knitting data from styles and dimensions | [Trade press](https://www.knittingindustry.com/shima-seiki-launches-knitpaintonline), via search summary |
+
+An open-source licence does not settle SHIMA SEIKI's own rights or contract terms. Take legal advice and consider approaching SHIMA SEIKI for an official route before Phase 5.
+
+## Adapter boundary (Phase 5)
+An adapter will take Design IR and a verified machine profile, then: check support, lower to Machine IR, produce files, and check them. It returns files plus a report, or errors; never a partial file presented as valid.
+
+Every profile value records its source, such as a manual, nameplate or factory test. Knitout, a public knitting instruction format, will be evaluated as an interchange option for the Machine IR.
+
+## Validation levels
+| Level | Evidence |
+|---|---|
+| 0. Generated | Our own checks passed |
+| 1. Technician reviewed | Named reviewer and date |
+| 2. Software accepted | Opened and processed in the exact software version |
+| 3. Sample knitted | Machine, yarn, settings, measurements and photos recorded |
+| 4. Production approved | Approved by the factory for that design, machine and yarn |
+
+A level applies only to the exact design version, machine and software tested.
+
+## Confidential material
+Store factory programs and manuals only in the git-ignored `private/` folder. Obtain permission before using a sample.

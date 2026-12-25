@@ -1,0 +1,70 @@
+# KNITOVA: working guide
+
+## Overview
+AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
+
+## Current status
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26; development environment set up; no application code yet.
+- **Next:** Phase 1 implementation plan, then the first step of code.
+- **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie type, sample program.
+
+## Architecture
+Photos and text → Vision/AI (proposes) → Design Spec (user confirms) → Knit Engine → Design IR → Validator → handoff export. Later: Design IR → Machine IR → manufacturer adapter. Details: `docs/ARCHITECTURE.md`.
+
+## Directory structure
+| Path | Purpose |
+|---|---|
+| `apps/web` | Next.js interface |
+| `apps/api` | FastAPI backend |
+| `packages/knit_engine` | Deterministic textile logic |
+| `packages/vision_engine` | Photo analysis |
+| `packages/ai_engine` | Language to Design Spec |
+| `packages/machine_engine` | Machine profiles and adapters |
+| `infra` | Docker and CI/CD |
+| `fixtures` | Shareable test data |
+| `private/` | Confidential factory files; git-ignored |
+| `docs` | Project documents |
+
+## Rules
+1. Never invent machine specifications, file formats, compatibility or test results. Write "unconfirmed" and log an open item.
+2. Never call an output machine-ready or production-ready without a recorded machine test.
+3. AI output is a proposal. It must pass schema validation and user confirmation before reaching the Knit Engine.
+4. The Knit Engine is deterministic and imports nothing from web, database, AI or adapter code.
+5. Manufacturer-specific code stays inside its adapter.
+6. Label each measurement `estimated` or `user_confirmed`.
+7. Every tenant-owned query is scoped by company in the backend.
+8. Label mocks as mocks in names and output.
+9. Never commit secrets, factory programs, customer designs or vendor manuals.
+10. Never commit or push. The product owner makes every commit; provide only the message and bash commands at each reviewable point.
+11. Do not replace an approved technology or decision silently. Check `docs/DECISION_LOG.md` first.
+
+## How we work
+Small phases. The product owner approves each phase and every decision that affects architecture or product behaviour. Raise one decision at a time with options, trade-offs and a recommendation. When a decision changes, update the log and affected documents together. End each phase with: work done, files, decisions, test results, limitations, open items, next phase.
+
+### Commit messages
+English, [Conventional Commits](https://www.conventionalcommits.org) style:
+- Subject: `type(scope): summary`, imperative, no full stop, at most 72 characters.
+- Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`.
+- Subject line only: short, plain, says what was done. No body, no trailers.
+- Never mention phases, decision IDs or internal planning.
+- One logical change per commit.
+
+## Coding conventions (apply from Phase 1)
+- Python: full type hints, strict type checking, Pydantic at boundaries, Ruff formatting.
+- TypeScript: strict mode, no `any` without a reason in a comment.
+- Names state units, for example `width_mm`, `courses_per_10cm`.
+- Explicit domain errors; structured logs without secrets or customer content.
+- Write tests first for textile, validation and authorization logic.
+
+## Commands and tests
+Python 3.12 in `.venv`, managed by uv. Run from the repository root in Git Bash.
+
+```bash
+source .venv/Scripts/activate   # activate the environment
+py -3.11 -m uv sync             # install the exact versions in uv.lock
+py -3.11 -m uv add <package>    # add a dependency
+```
+
+Tools installed for Phase 1: `pytest`, `ruff check .`, `ruff format .`, `mypy`. There are no tests yet.
+
+On the current PC, uv is a module of Python 3.11 and Python 3.12 is stored in `C:\Users\<user>\.uv\python`. Set `UV_PYTHON_INSTALL_DIR` to that folder before recreating `.venv`.

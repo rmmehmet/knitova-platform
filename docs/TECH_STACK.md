@@ -1,0 +1,25 @@
+# Technology stack
+
+Exact versions are pinned when each component is first created.
+
+| Area | Choice | First needed |
+|---|---|---|
+| Core engine | Python, Pydantic, NumPy | Phase 1 |
+| Image processing | OpenCV | Phase 1 |
+| Product segmentation | Small pretrained model run locally; not chosen, licence must allow commercial use | Phase 1 |
+| Web | Next.js, React, TypeScript, Tailwind CSS | Phase 2 |
+| Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
+| API | FastAPI, SQLAlchemy, Alembic | Phase 3 |
+| Data | PostgreSQL | Phase 3 |
+| Files | S3-compatible storage; MinIO or equivalent locally | Phase 3 |
+| Jobs | Redis and Celery | Phase 3 |
+| Language and vision models | Hosted provider, not chosen | Phase 4 |
+| Mobile | React Native, Expo | Phase 6 |
+| Delivery | Docker, GitHub Actions | Checks from Phase 1; deployment later |
+
+## Notes
+- **Python:** 3.12, in a project `.venv`.
+- **Package managers:** uv (Python, installed) and pnpm (JavaScript, installed when the web app starts). `uv.lock` pins exact versions.
+- **Canvas:** one shape per stitch may be slow on large grids. Test a single bitmap layer with interactive overlays first.
+- **Hosted models:** the development PC has 16 GB RAM, a laptop GPU and about 33 GB free disk, so hosting large models locally is impractical. Sending customer photos to a provider needs a data-handling review and customer consent.
+- **Licences:** check every dependency's licence for commercial SaaS use before adding it.

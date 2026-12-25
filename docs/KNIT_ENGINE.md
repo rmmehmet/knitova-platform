@@ -1,0 +1,59 @@
+# Knit Engine
+
+A deterministic Python library: the same input and engine version always give the same Design IR.
+
+## Terms
+- **Wale:** a vertical column of stitches. **Course:** a horizontal row.
+- **Gauge (fabric):** wales and courses per 10 cm, measured on a relaxed swatch. This is different from the **machine gauge** (needles per inch).
+- **Float:** yarn passing behind stitches where its colour is not used.
+
+## Stitch calculations
+```
+stitches = width_mm  / 100 × wales_per_10cm
+rows     = height_mm / 100 × courses_per_10cm
+```
+Example: 500 mm × 50 mm at 20 wales and 28 courses per 10 cm gives 100 stitches × 14 rows.
+
+Results are rounded to the nearest whole number (halves up), then to the nearest allowed multiple for rib or motif repeats. The engine reports the resulting size and its difference from the request; it never changes size silently. Seam allowance is a separate, visible value.
+
+Stitches are usually not square. An image must be resampled using the stitch proportions, or the motif will look stretched when knitted.
+
+## Colour mapping
+1. Convert to a perceptual colour space (CIELAB).
+2. Reduce to the number of yarn colours the user allows, with a fixed random seed where one is needed.
+3. Let the user map each result to a real yarn.
+4. Assign each cell to one colour. Dithering is off: it creates isolated stitches.
+
+## Design IR, draft 0
+| Field | Meaning |
+|---|---|
+| `schema_version`, `engine_version` | Reproducibility |
+| `gauge` | Wales and courses per 10 cm, with source |
+| `palette` | Colour index, display colour, optional yarn reference |
+| `sections` | Ordered from cast-on: cuff, body, crown |
+| `sections[].structure` | For example rib or jacquard, with parameters |
+| `sections[].cells` | Row-major grid of colour indices |
+| `provenance` | Source image hashes and settings |
+
+**Coordinates:** row 0 is the first course knitted; column 0 is the left edge seen from the technical face. Display and image exports place row 0 at the bottom. Sections may have different widths; shaping between them is explicit, never inferred.
+
+Per-stitch structures such as cables are a later schema extension.
+
+## Validation
+Each message has a code, severity, location, plain explanation and suggested fix. Errors block export; warnings appear on the technical sheet.
+
+| Check | Limit comes from |
+|---|---|
+| Grid shape and colour indices are valid | Schema |
+| Section widths and declared shaping agree | Schema |
+| Colours per course | User setting, later machine profile |
+| Float length, where the structure has floats | User setting, technician-reviewed |
+| Isolated stitches and very small details | User setting |
+| Repeat divides the width | Structure parameters |
+| Gauge is estimated, not confirmed | Provenance |
+| Fits needle count and carriers | Verified machine profile only |
+
+Without a verified machine profile, machine checks report **not checked**, never **passed**.
+
+## Test priorities
+Rounding and repeats, orientation, colour mapping, float detection at edges, schema round trips, repeatability, and property tests such as "resizing never introduces a colour outside the palette".

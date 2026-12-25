@@ -1,6 +1,6 @@
 # Phase 1 design: prove the knit core
 
-**Status: APPROVED 2026-12-26.** Approach B is chosen (D-005). Building starts on the assumption below; acceptance needs the factory information (O-001 to O-005).
+**Status: APPROVED 2026-12-26.** Approach B is chosen (D-005). Acceptance needs the factory information (O-001, O-002, O-004, O-005).
 
 ## Why
 The greatest product risk is whether a photo can become a pattern that a technician finds useful. This phase tests that before accounts and company features are built.
@@ -12,8 +12,8 @@ From one real beanie photo, produce a handoff package that a technician accepts 
 
 **Failure even if it runs:** the technician would rather redraw the pattern; the motif is distorted; or estimates look like facts.
 
-## Assumption to confirm
-A flat-knitted, seamed beanie with ribbed cuff and multicolour jacquard body. If the factory makes seamless beanies, sections, edges and shaping must be redesigned. The crown is a plain, separately described section; automatic crown shaping is excluded.
+## Beanie scope
+Beanies in general (D-006): flat-knitted with a seam, or seamless; with or without a cuff. The pattern records which construction it uses. Crown shaping can be described, but is not calculated automatically. Textured stitches such as cables are excluded.
 
 ## Approaches
 | | A. Assisted extraction | B. Automatic extraction (chosen) | C. Pattern without photo |

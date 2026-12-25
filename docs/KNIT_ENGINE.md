@@ -35,6 +35,8 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 | `sections[].cells` | Row-major grid of colour indices |
 | `provenance` | Source image hashes and settings |
 
+**Construction:** `flat_seamed` or `seamless`. In a seamless section the last column is next to the first, so floats and motifs continue across the edge. In a flat section they stop there.
+
 **Coordinates:** row 0 is the first course knitted; column 0 is the left edge seen from the technical face. Display and image exports place row 0 at the bottom. Sections may have different widths; shaping between them is explicit, never inferred.
 
 Per-stitch structures such as cables are a later schema extension.
@@ -46,6 +48,7 @@ Each message has a code, severity, location, plain explanation and suggested fix
 |---|---|
 | Grid shape and colour indices are valid | Schema |
 | Section widths and declared shaping agree | Schema |
+| Seamless patterns have no seam stitches | Schema |
 | Colours per course | User setting, later machine profile |
 | Float length, where the structure has floats | User setting, technician-reviewed |
 | Isolated stitches and very small details | User setting |

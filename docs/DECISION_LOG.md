@@ -10,6 +10,7 @@
 | D-003 | 2026-12-26 | Build the Knit Engine before login and company management | Tests the greatest product risk first. Multi-user features arrive later; tenant isolation is still designed now. |
 | D-004 | 2026-12-26 | Postpone the mobile app until the core is proven | The responsive web app covers photo upload. No app store presence early on. |
 | D-005 | 2026-12-26 | Phase 1 extracts the motif fully automatically. User-marked regions, analysed separately, follow in Phase 2 | Closest to the final vision. The architect recommended assisted extraction first, because automatic errors are harder to trace; saved intermediate results and separate stage tests reduce that risk. |
+| D-006 | 2026-12-26 | Support beanies in general, both flat-knitted with a seam and seamless | The design model records the construction instead of assuming one. Which types can be produced still depends on the machine. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -25,7 +26,6 @@
 |---|---|---|
 | O-001 | Machine model, year, gauge and carriers | Machine profile |
 | O-002 | Design software, version and importable file types | Final grid file format |
-| O-003 | Beanie type: flat and sewn, or seamless. Recommendation: flat, seamed jacquard with ribbed cuff | Phase 1 acceptance; the draft assumes the recommendation |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
 | O-007 | Authentication: own implementation or managed provider | Phase 3 |

@@ -4,7 +4,7 @@
 
 KNITOVA turns product photographs and a written description into a validated, editable knitting design. The first product is the knitted beanie; the first target machine is a SHIMA SEIKI model to be confirmed.
 
-**Status: Phase 1 starting. There is no application code yet, and nothing here produces a machine program.**
+**Status: early development. The Knit Engine has been started; nothing here produces a machine program.**
 
 - [Vision](docs/PROJECT_VISION.md)
 - [Architecture](docs/ARCHITECTURE.md)

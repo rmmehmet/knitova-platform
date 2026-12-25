@@ -24,7 +24,18 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+src = ["packages/knit_engine"]
+extend-exclude = ["docs"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
+mypy_path = "packages/knit_engine"
+files = ["packages/knit_engine"]
+
+[tool.pytest.ini_options]
+pythonpath = ["packages/knit_engine"]
+testpaths = ["packages"]
+
+[tool.pyright]
+extraPaths = ["packages/knit_engine"]

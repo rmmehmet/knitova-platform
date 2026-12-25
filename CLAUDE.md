@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26; development environment set up; no application code yet.
-- **Next:** Phase 1 implementation plan, then the first step of code.
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model.
+- **Next:** stitch and row calculation; see `docs/superpowers/plans/2026-12-26-stitch-calculation.md`.
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie type, sample program.
 
 ## Architecture
@@ -65,6 +65,13 @@ py -3.11 -m uv sync             # install the exact versions in uv.lock
 py -3.11 -m uv add <package>    # add a dependency
 ```
 
-Tools installed for Phase 1: `pytest`, `ruff check .`, `ruff format .`, `mypy`. There are no tests yet.
+Run all checks before handing work over:
+
+```bash
+pytest
+mypy
+ruff check .
+ruff format --check .           # use "ruff format ." to fix
+```
 
 On the current PC, uv is a module of Python 3.11 and Python 3.12 is stored in `C:\Users\<user>\.uv\python`. Set `UV_PYTHON_INSTALL_DIR` to that folder before recreating `.venv`.

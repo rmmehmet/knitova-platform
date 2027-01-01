@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
+from knit_engine.finishing import CrownClosing, Darts, Gathered, Seam
 from knit_engine.gauge import Gauge, ValueSource
 from knit_engine.palette import Palette, YarnColor
 from knit_engine.pattern import BeaniePattern, Construction
@@ -153,9 +154,60 @@ def test_saved_pattern_reads_back_unchanged(construction: Construction, seam: in
     assert BeaniePattern.model_validate_json(pattern.model_dump_json()) == pattern
 
 
-def test_rejects_unknown_schema_version() -> None:
+@pytest.mark.parametrize("version", ["0.1", "9.9"])
+def test_rejects_other_schema_versions(version: str) -> None:
     data = make_pattern(BODY).model_dump(mode="json")
-    data["schema_version"] = "9.9"
+    data["schema_version"] = version
 
     with pytest.raises(ValidationError, match="schema_version"):
+        BeaniePattern.model_validate(data)
+
+
+def test_turn_up_counts_rows_from_the_start() -> None:
+    body = make_section(SectionKind.BODY, rows=78)
+    pattern = BeaniePattern(
+        construction=Construction.FLAT_SEAMED, palette=PALETTE, sections=(body,), turn_up_rows=20
+    )
+
+    assert pattern.turn_up_rows == 20
+    assert pattern.total_rows == 78
+
+
+def test_turn_up_may_be_longer_than_the_cuff() -> None:
+    pattern = BeaniePattern(
+        construction=Construction.SEAMLESS, palette=PALETTE, sections=(CUFF, BODY), turn_up_rows=6
+    )
+
+    assert pattern.turn_up_rows > CUFF.rows
+
+
+@pytest.mark.parametrize("rows", [-1, 6, 7])
+def test_turn_up_must_leave_part_of_the_beanie(rows: int) -> None:
+    with pytest.raises(ValidationError, match="turn_up_rows|turn-up"):
+        BeaniePattern(
+            construction=Construction.SEAMLESS, palette=PALETTE, sections=(BODY,), turn_up_rows=rows
+        )
+
+
+def test_crown_closing_is_not_assumed() -> None:
+    assert make_pattern(BODY).crown_closing is None
+
+
+@pytest.mark.parametrize("closing", [Darts(count=4, height_mm=Decimal(90)), Gathered(), Seam()])
+def test_crown_closing_survives_saving(closing: CrownClosing) -> None:
+    pattern = BeaniePattern(
+        construction=Construction.SEAMLESS,
+        palette=PALETTE,
+        sections=(BODY,),
+        crown_closing=closing,
+    )
+
+    assert BeaniePattern.model_validate_json(pattern.model_dump_json()).crown_closing == closing
+
+
+def test_gathered_crown_has_no_dart_count() -> None:
+    data = make_pattern(BODY).model_dump(mode="json")
+    data["crown_closing"] = {"kind": "gathered", "count": 4}
+
+    with pytest.raises(ValidationError, match="count"):
         BeaniePattern.model_validate(data)

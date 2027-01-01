@@ -6,6 +6,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from knit_engine.finishing import CrownClosing
 from knit_engine.palette import Palette
 from knit_engine.section import Section, SectionKind
 
@@ -21,15 +22,19 @@ class BeaniePattern(BaseModel):
     """Sections in knitting order, with the colour of every stitch.
 
     Seam stitches are counted here and are not part of the section grids.
+    The turn-up is the first rows knitted, folded outwards; it is part of the
+    grids. A crown closing of None means that it was not stated.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal["0.1"] = "0.1"
+    schema_version: Literal["0.2"] = "0.2"
     construction: Construction
     seam_stitches_per_side: int = Field(default=0, ge=0)
     palette: Palette
     sections: tuple[Section, ...]
+    turn_up_rows: int = Field(default=0, ge=0)
+    crown_closing: CrownClosing | None = None
 
     @property
     def total_rows(self) -> int:
@@ -41,6 +46,7 @@ class BeaniePattern(BaseModel):
         self._check_section_order()
         self._check_colors()
         self._check_widths()
+        self._check_turn_up()
         return self
 
     def _check_seam(self) -> None:
@@ -79,3 +85,10 @@ class BeaniePattern(BaseModel):
                     f"expected {expected}: the previous section has {previous.stitches}. "
                     "State the change as shaping."
                 )
+
+    def _check_turn_up(self) -> None:
+        if self.turn_up_rows >= self.total_rows:
+            raise ValueError(
+                f"The turn-up has {self.turn_up_rows} rows, "
+                f"but the whole beanie has only {self.total_rows}."
+            )

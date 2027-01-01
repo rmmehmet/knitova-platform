@@ -1,4 +1,4 @@
-"""Reference photos of a design. They are only shown; nothing is read from them."""
+"""Reference photos of a design. Reading them is in `photo_reading`."""
 
 import hashlib
 from collections.abc import Iterable
@@ -31,7 +31,7 @@ MAX_PHOTOS = 12
 SMALL_PIXELS = 480
 
 # An opened photo needs far more memory than its file, so they are opened one after another.
-_one_at_a_time = Lock()
+one_at_a_time = Lock()
 
 
 class View(StrEnum):
@@ -106,8 +106,8 @@ def add(
                 )
             )
             record(connection, company_id, user_id, Kind.PHOTO_ADDED, title)
-            storage.save(_file(company_id, photo.id, Size.FULL), full)
-            storage.save(_file(company_id, photo.id, Size.SMALL), small)
+            storage.save(file_name(company_id, photo.id, Size.FULL), full)
+            storage.save(file_name(company_id, photo.id, Size.SMALL), small)
     except BaseException:
         remove_files(company_id, [photo.id])
         raise
@@ -142,7 +142,7 @@ def read(
     if request.headers.get("if-none-match") == headers["ETag"]:
         return Response(status_code=304, headers=headers)
     try:
-        data = storage.read(_file(company_id, photo_id, size))
+        data = storage.read(file_name(company_id, photo_id, size))
     except FileNotFoundError:  # Removed since the check, or lost from the folder.
         raise ApiError(404, "not_found") from None
     return Response(data, media_type="image/jpeg", headers=headers)
@@ -205,10 +205,10 @@ def photos_of(
 
 def remove_files(company_id: UUID, photo_ids: Iterable[UUID]) -> None:
     """Call this after the transaction, so that an undone deletion keeps its files."""
-    storage.remove(_file(company_id, photo_id, size) for photo_id in photo_ids for size in Size)
+    storage.remove(file_name(company_id, photo_id, size) for photo_id in photo_ids for size in Size)
 
 
-def _file(company_id: UUID, photo_id: UUID, size: Size) -> str:
+def file_name(company_id: UUID, photo_id: UUID, size: Size) -> str:
     return f"{company_id}/{photo_id}-{size}.jpg"
 
 
@@ -238,7 +238,7 @@ def _check_room(connection: Connection, company_id: UUID, design_id: UUID) -> st
 
 def _copies(data: bytes) -> tuple[bytes, bytes, tuple[int, int]]:
     """A full and a small JPEG image made from the pixels alone."""
-    with _one_at_a_time:
+    with one_at_a_time:
         try:
             image = Image.fromarray(load_image(data, background_hex="#FFFFFF").pixels)
         except ImageInputError:

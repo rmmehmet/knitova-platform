@@ -19,6 +19,7 @@ from knitova_api.companies.invitations import router as invitations
 from knitova_api.companies.machines import router as machines
 from knitova_api.companies.routes import router as companies
 from knitova_api.config import settings
+from knitova_api.designs.photo_reading import router as photo_reading
 from knitova_api.designs.photos import router as photos
 from knitova_api.designs.projects import router as projects
 from knitova_api.designs.proposals import router as proposals
@@ -39,6 +40,7 @@ for router in (
     projects,
     designs,
     photos,
+    photo_reading,
     proposals,
     platform,
 ):

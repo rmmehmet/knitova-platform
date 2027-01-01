@@ -14,14 +14,15 @@ import {
   Wrench,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { ActivityText } from "@/components/app/activity";
 import { Empty } from "@/components/app/page";
 import { type NavItem, Shell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/menu";
-import { useDemo } from "@/demo/store";
+import { demo, useDemo } from "@/demo/store";
+import { useCompanies, useErrorText, useSession } from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
 import { useMembership } from "./use-company";
@@ -30,11 +31,17 @@ export function CompanyShell({ children }: { children: ReactNode }) {
   const t = useTranslations("workspace");
   const roles = useTranslations("roles");
   const membership = useMembership();
-  const { companies, members, user, activity } = useDemo();
+  const { data: me } = useSession();
+  const { data: companies, error, refetch } = useCompanies();
+  const errorText = useErrorText();
+  const { activity } = useDemo();
   const router = useRouter();
+  const path = `/c/${membership?.slug}`;
 
-  const own = members.filter((member) => member.email === user.email);
-  const path = `/c/${membership?.company.slug}`;
+  useEffect(() => {
+    if (me) demo.setActor(me.name);
+  }, [me]);
+
   const nav: NavItem[] = membership
     ? [
         { href: path, label: t("dashboard"), icon: LayoutDashboard },
@@ -46,12 +53,13 @@ export function CompanyShell({ children }: { children: ReactNode }) {
         { href: `${path}/settings`, label: t("settings"), icon: Settings },
       ]
     : [];
-  const recent = activity.filter((item) => item.companyId === membership?.company.id).slice(0, 5);
+  const recent = activity.filter((item) => item.companyId === membership?.id).slice(0, 5);
 
   return (
     <Shell
       nav={nav}
       navLabel={t("navigation")}
+      demoNotice={t("demoNotice")}
       context={
         <Menu
           align="start"
@@ -63,7 +71,7 @@ export function CompanyShell({ children }: { children: ReactNode }) {
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">
-                  {membership?.company.name ?? t("chooseCompany")}
+                  {membership?.name ?? t("chooseCompany")}
                 </span>
                 {membership && (
                   <span className="block text-xs text-on-navy-muted">{roles(membership.role)}</span>
@@ -74,16 +82,12 @@ export function CompanyShell({ children }: { children: ReactNode }) {
           }
         >
           <MenuLabel>{t("switchCompany")}</MenuLabel>
-          {own.map((member) => {
-            const company = companies.find((item) => item.id === member.companyId);
-            if (!company) return null;
-            return (
-              <MenuItem key={member.id} onSelect={() => router.push(`/c/${company.slug}`)}>
-                <span className="min-w-0 flex-1 truncate">{company.name}</span>
-                {company.id === membership?.company.id && <Check aria-hidden />}
-              </MenuItem>
-            );
-          })}
+          {companies?.map((company) => (
+            <MenuItem key={company.id} onSelect={() => router.push(`/c/${company.slug}`)}>
+              <span className="min-w-0 flex-1 truncate">{company.name}</span>
+              {company.id === membership?.id && <Check aria-hidden />}
+            </MenuItem>
+          ))}
           <MenuSeparator />
           <MenuItem onSelect={() => router.push("/onboarding")}>
             <Plus aria-hidden /> {t("newCompany")}
@@ -109,10 +113,17 @@ export function CompanyShell({ children }: { children: ReactNode }) {
         </Menu>
       }
     >
-      {membership?.company.status === "active" ? (
+      {membership ? (
         children
-      ) : membership ? (
-        <Empty title={t("suspendedTitle")}>{t("suspendedText")}</Empty>
+      ) : !companies && error ? (
+        <Empty
+          title={t("loadErrorTitle")}
+          action={<Button onClick={() => void refetch()}>{t("retry")}</Button>}
+        >
+          {errorText(error)}
+        </Empty>
+      ) : !companies ? (
+        <p className="text-sm text-ink-muted">{t("loading")}</p>
       ) : (
         <Empty
           title={t("noAccessTitle")}

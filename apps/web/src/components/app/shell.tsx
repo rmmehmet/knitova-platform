@@ -8,10 +8,12 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { demo, useDemo, useDemoReady } from "@/demo/store";
+import { demo } from "@/demo/store";
+import { useErrorText, useSession } from "@/features/session/api";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
+import { Empty } from "./page";
 import { UserMenu } from "./user-menu";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
@@ -22,22 +24,24 @@ type ShellProps = {
   /** Shown above the navigation, such as the company switcher. */
   context: ReactNode;
   headerActions?: ReactNode;
+  /** Says which parts of these pages are examples. Without it, everything is real. */
+  demoNotice?: string;
   children: ReactNode;
 };
 
 /** Navy sidebar, header and demo notice around every signed-in page. */
-export function Shell({ nav, navLabel, context, headerActions, children }: ShellProps) {
+export function Shell({ nav, navLabel, context, headerActions, demoNotice, children }: ShellProps) {
   const t = useTranslations("shell");
-  const { signedIn } = useDemo();
-  const ready = useDemoReady();
+  const { data: me, error, refetch } = useSession();
+  const errorText = useErrorText();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
-    if (ready && !signedIn) router.replace("/login");
-  }, [ready, signedIn, router]);
+    if (me === null) router.replace("/login");
+  }, [me, router]);
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +50,23 @@ export function Shell({ nav, navLabel, context, headerActions, children }: Shell
     return () => window.removeEventListener("keydown", close);
   }, [open]);
 
-  if (!ready || !signedIn) {
+  if (!me && error) {
+    return (
+      <main className="mx-auto max-w-2xl px-5 py-24">
+        <Empty
+          title={t("offlineTitle")}
+          action={
+            <Button variant="primary" onClick={() => void refetch()}>
+              {t("retry")}
+            </Button>
+          }
+        >
+          {errorText(error)}
+        </Empty>
+      </main>
+    );
+  }
+  if (!me) {
     return <p className="p-8 text-sm text-ink-muted">{t("loading")}</p>;
   }
 
@@ -103,12 +123,14 @@ export function Shell({ nav, navLabel, context, headerActions, children }: Shell
         </nav>
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warn-wash px-4 py-1.5 text-center text-xs text-warn-ink">
-          <span>{t("demoNotice")}</span>
-          <button type="button" className="underline" onClick={() => setResetting(true)}>
-            {t("reset")}
-          </button>
-        </div>
+        {demoNotice && (
+          <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warn-wash px-4 py-1.5 text-center text-xs text-warn-ink">
+            <span>{demoNotice}</span>
+            <button type="button" className="underline" onClick={() => setResetting(true)}>
+              {t("reset")}
+            </button>
+          </div>
+        )}
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-surface px-4">
           <Button
             variant="ghost"

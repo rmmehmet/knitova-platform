@@ -27,7 +27,7 @@ export function ContactForm() {
           { name: "message", label: t("message"), type: "textarea" },
         ]}
         submitLabel={t("check")}
-        onSubmit={() => toast(t("checked"))}
+        onSubmit={() => void toast(t("checked"))}
       />
     </>
   );

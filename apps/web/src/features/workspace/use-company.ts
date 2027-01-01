@@ -1,35 +1,29 @@
 import { useParams } from "next/navigation";
 
-import { can, type Permission } from "@/demo/permissions";
 import { useDemo } from "@/demo/store";
-import type { Company, Role } from "@/demo/types";
+import { type Company, useCompanies } from "@/features/session/api";
 
-/** The company in the address, if the user is a member. */
-export function useMembership(): { company: Company; role: Role } | null {
+import { can, type Permission } from "./permissions";
+
+/** The company in the address, if the signed-in person is a member. */
+export function useMembership(): Company | undefined {
   const { company: slug } = useParams<{ company: string }>();
-  const { companies, members, user } = useDemo();
-  const company = companies.find((item) => item.slug === slug);
-  const member = members.find(
-    (item) => item.companyId === company?.id && item.email === user.email,
-  );
-  return company && member ? { company, role: member.role } : null;
+  return useCompanies().data?.find((company) => company.slug === slug);
 }
 
 /** For pages inside the company layout, which only shows them to members. */
 export function useCompany() {
-  const membership = useMembership();
-  if (!membership) throw new Error("This page needs a company.");
-  const { company, role } = membership;
+  const company = useMembership();
+  if (!company) throw new Error("This page needs a company.");
   const state = useDemo();
   const own = <Item extends { companyId: string }>(items: Item[]) =>
     items.filter((item) => item.companyId === company.id);
   return {
     company,
-    role,
+    role: company.role,
     path: `/c/${company.slug}`,
-    may: (permission: Permission) => can(role, permission),
-    members: own(state.members),
-    invitations: own(state.invitations),
+    may: (permission: Permission) => can(company.role, permission),
+    // Examples in this browser, until the API stores them.
     projects: own(state.projects),
     designs: own(state.designs),
     machines: own(state.machines),

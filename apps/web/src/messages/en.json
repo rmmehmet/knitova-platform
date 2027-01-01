@@ -16,7 +16,8 @@
   "form": {
     "invalidEmail": "Enter an e-mail address, such as name@example.com.",
     "mismatch": "The two passwords are different.",
-    "required": "Fill in this field."
+    "required": "Fill in this field.",
+    "passwordLength": "Use 12 to 128 characters."
   },
   "theme": {
     "label": "Theme",
@@ -31,7 +32,7 @@
   },
   "error": {
     "title": "This page could not be shown",
-    "text": "Try again. If it keeps happening, reset the example data from the yellow bar.",
+    "text": "Try again. If it keeps happening, delete the browser data from the yellow bar.",
     "retry": "Try again"
   },
   "roles": {
@@ -61,10 +62,11 @@
     "skip": "Skip to content",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "demoNotice": "Demo: companies, people and saved designs are examples kept only in this browser.",
-    "reset": "Reset examples",
-    "resetTitle": "Reset the example data?",
-    "resetText": "Everything you added or changed in this browser is deleted."
+    "reset": "Delete browser data",
+    "resetTitle": "Delete the data in this browser?",
+    "resetText": "All projects, designs and machines in this browser are deleted. Your account and companies stay.",
+    "offlineTitle": "The server cannot be reached",
+    "retry": "Try again"
   },
   "userMenu": {
     "open": "Your account",
@@ -97,7 +99,7 @@
   "front": {
     "title": "From beanie design to a grid your technician can use",
     "lead": "Enter the size, gauge and motif. KNITOVA calculates every stitch and row, checks the pattern and prepares the technical sheet.",
-    "tryDemo": "Try the demo",
+    "tryDemo": "Create an account",
     "seeHow": "See how it works",
     "filesTitle": "What the technician receives",
     "filesText": "One package with everything needed to prepare the design in the machine software.",
@@ -155,8 +157,8 @@
         "text": "Change single stitches and colours on the grid."
       },
       "accounts": {
-        "title": "Accounts and shared storage",
-        "text": "The demo shows these screens, but keeps its data only in your browser."
+        "title": "Accounts and companies",
+        "text": "Each company has its own space, with five roles for its people."
       },
       "language": {
         "title": "Design by description",
@@ -165,6 +167,10 @@
       "machine": {
         "title": "Machine support",
         "text": "SHIMA SEIKI comes first. No machine file is produced yet, and none has been tested."
+      },
+      "storage": {
+        "title": "Shared designs and invitations",
+        "text": "Designs are kept only in your browser until then."
       }
     }
   },
@@ -239,60 +245,65 @@
     "checked": "The form is complete. Nothing was sent."
   },
   "auth": {
-    "demo": "Demo: there are no real accounts yet. No e-mail is sent, and passwords are neither checked nor saved.",
     "login": {
       "title": "Log in",
-      "text": "Continue with the example user.",
+      "text": "Use your KNITOVA account.",
       "email": "E-mail",
       "password": "Password",
-      "passwordHint": "Leave empty. Do not enter a real password.",
-      "submit": "Enter the demo",
+      "submit": "Log in",
       "forgot": "Forgot password",
-      "register": "Register company"
+      "register": "Create an account"
     },
     "register": {
-      "title": "Register your company",
-      "text": "First you, then your company.",
+      "title": "Create your account",
+      "text": "You add your company in the next step.",
       "name": "Your name",
       "email": "Work e-mail",
-      "submit": "Continue",
-      "login": "I already have an account"
-    },
-    "verify": {
-      "title": "Confirm your e-mail",
-      "text": "Later, a link will be sent to {email}. In the demo you can continue without it.",
-      "continue": "Continue without e-mail"
+      "submit": "Create account",
+      "login": "I already have an account",
+      "password": "Password",
+      "passwordHint": "At least 12 characters. A short sentence works well."
     },
     "forgot": {
       "title": "Forgot password",
-      "text": "Later, you will receive a link to set a new password.",
+      "text": "We send you a link to set a new password.",
       "email": "E-mail",
-      "submit": "Show the next step"
+      "submit": "Send link",
+      "sentTitle": "Look in your inbox",
+      "sentText": "If this address has an account, a link is on its way. It works for one hour."
     },
     "reset": {
       "title": "Set a new password",
-      "text": "Do not enter a real password. It is only compared, not saved.",
+      "text": "You will be logged out on every device.",
       "password": "New password",
       "repeat": "Repeat the password",
-      "submit": "Finish the step",
-      "done": "Demo: no password was saved."
-    },
-    "invite": {
-      "title": "Join Sample Textiles",
-      "text": "Example invitation. You join as {role}.",
-      "submit": "Accept invitation"
+      "submit": "Save password",
+      "done": "Password saved. Log in now.",
+      "passwordHint": "At least 12 characters.",
+      "noLink": "Open this page with the link from your message.",
+      "newLink": "Get a new link"
     },
     "companies": {
       "title": "Choose a company",
       "text": "Your role can be different in each company.",
-      "create": "Add a company"
+      "create": "Add a company",
+      "none": "You have no company yet. Create one to start."
     },
     "onboarding": {
       "title": "Set up your company",
-      "text": "You become its owner and can invite your team next.",
+      "text": "You become its owner.",
       "name": "Company name",
       "country": "Country",
       "submit": "Create company"
+    },
+    "development": "Development: no e-mail is sent yet. Messages are written to the folder output/mail in the project.",
+    "verify": {
+      "waitTitle": "Look in your inbox",
+      "waitText": "We sent a message to your address. Open the link in it to continue.",
+      "title": "Confirm your e-mail address",
+      "text": "One click, then you can log in.",
+      "submit": "Confirm address",
+      "done": "Address confirmed. Log in now."
     }
   },
   "workspace": {
@@ -312,8 +323,10 @@
     "noActivity": "Nothing has happened yet.",
     "noAccessTitle": "You have no access to this company",
     "noAccessText": "It does not exist, or you are not a member.",
-    "suspendedTitle": "This company is suspended",
-    "suspendedText": "A platform admin paused access. It can be reactivated in the platform admin panel."
+    "demoNotice": "Demo: projects, designs, machines and activity are kept only in this browser.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadErrorTitle": "Your companies could not be loaded"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -402,24 +415,16 @@
   "team": {
     "title": "Team",
     "text": "People in this company and what they may do.",
-    "invite": "Invite person",
-    "inviteText": "Demo: no e-mail is sent. The invitation only appears in the list.",
-    "addInvitation": "Add invitation",
-    "invited": "Invitation added. No e-mail was sent.",
     "name": "Name",
-    "email": "E-mail",
     "role": "Role",
     "you": "You",
     "joined": "Joined",
     "roleOf": "Role of {name}",
-    "roleChanged": "The role of {name} was changed.",
+    "roleChanged": "Role changed.",
     "remove": "Remove {name}",
     "removeTitle": "Remove {name}?",
     "removeText": "This person loses access to the company. Their saved versions stay.",
     "removeConfirm": "Remove person",
-    "pending": "Open invitations",
-    "seeInvitation": "See invitation page",
-    "cancelInvitation": "Cancel invitation",
     "rolesTitle": "What each role may do",
     "roleTexts": {
       "owner": "Everything, including other owners.",
@@ -427,7 +432,12 @@
       "designer": "Create, edit and download designs.",
       "technician": "Review, approve and download designs.",
       "viewer": "Look only."
-    }
+    },
+    "invitationsPlanned": "Planned: inviting people. Until then, a company has only the person who created it.",
+    "removed": "Person removed.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadErrorTitle": "The team could not be loaded"
   },
   "activity": {
     "title": "Activity",
@@ -449,12 +459,8 @@
     "design_returned": "Returned {target} to draft",
     "design_deleted": "Deleted design {target}",
     "member_invited": "Invited {target}",
-    "invitation_cancelled": "Cancelled the invitation of {target}",
-    "role_changed": "Changed the role of {target}",
-    "member_removed": "Removed {target}",
     "machine_added": "Added machine {target}",
     "machine_removed": "Removed machine {target}",
-    "company_created": "Created company {target}",
     "company_updated": "Changed the details of {target}",
     "company_suspended": "Suspended {target}",
     "company_reactivated": "Reactivated {target}",
@@ -467,9 +473,9 @@
     "name": "Company name",
     "country": "Country",
     "save": "Save changes",
-    "saved": "Changes saved in this browser.",
+    "saved": "Changes saved.",
     "subscription": "Plan",
-    "billing": "Example plan. Payment is planned and does not exist yet."
+    "billing": "Planned. There are no paid plans yet."
   },
   "account": {
     "title": "Account settings",
@@ -477,12 +483,13 @@
     "companies": "Your companies",
     "profile": "Profile",
     "name": "Name",
-    "email": "E-mail",
     "save": "Save profile",
-    "saved": "Profile saved in this browser.",
+    "saved": "Profile saved.",
     "appearance": "Appearance and language",
     "security": "Password and security",
-    "securityText": "Planned. Password change and two-step login come with real accounts."
+    "securityText": "Two-step login is planned.",
+    "emailFixed": "E-mail: {email}. Changing it is planned.",
+    "newPassword": "Set a new password"
   },
   "studio": {
     "designs": "Designs",
@@ -627,7 +634,7 @@
     },
     "companies": {
       "title": "Companies",
-      "text": "Pause or reopen the access of a company.",
+      "text": "Invented companies. Real ones are not shown here yet.",
       "name": "Company",
       "country": "Country",
       "members": "Members",
@@ -639,7 +646,7 @@
       "suspend": "Suspend",
       "reactivate": "Reactivate",
       "suspendTitle": "Suspend {name}?",
-      "suspendText": "Its members cannot open the workspace until you reactivate it. Nothing is deleted."
+      "suspendText": "Example only: nobody loses access."
     },
     "users": {
       "title": "Users",
@@ -692,8 +699,22 @@
       },
       "access": {
         "label": "Access control",
-        "value": "Shown in the demo only. The server does not enforce it yet."
+        "value": "The API checks login, company and role. Designs are not stored there yet."
       }
-    }
+    },
+    "demoNotice": "Demo: everything in the admin panel is an invented example."
+  },
+  "errors": {
+    "signed_out": "Your session has ended. Log in again.",
+    "wrong_login": "The e-mail address or password is wrong.",
+    "email_unconfirmed": "Open the link in the confirmation message first. To get a new link, register again.",
+    "link_invalid": "This link has expired or was already used. Ask for a new one.",
+    "too_many_attempts": "Too many attempts. Wait 15 minutes and try again.",
+    "other_site": "The API refuses requests from this address. Open http://localhost:3000.",
+    "not_found": "This item does not exist, or you have no access to it.",
+    "forbidden": "Your role does not allow this.",
+    "last_owner": "A company needs at least one owner.",
+    "invalid": "Check what you entered.",
+    "offline": "The server does not answer. Start it with “python start_api.py” and try again."
   }
 }

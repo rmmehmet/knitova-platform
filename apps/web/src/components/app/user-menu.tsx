@@ -5,12 +5,13 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/menu";
-import { demo, useDemo } from "@/demo/store";
+import { useSession, useSignOut } from "@/features/session/api";
 import { useRouter } from "@/i18n/routing";
 
 export function UserMenu() {
   const t = useTranslations("userMenu");
-  const { user } = useDemo();
+  const { data: me } = useSession();
+  const signOut = useSignOut();
   const router = useRouter();
   return (
     <Menu
@@ -21,8 +22,8 @@ export function UserMenu() {
       }
     >
       <MenuLabel>
-        <span className="block text-sm font-medium text-ink">{user.name}</span>
-        {user.email}
+        <span className="block text-sm font-medium text-ink">{me?.name}</span>
+        {me?.email}
       </MenuLabel>
       <MenuSeparator />
       <MenuItem onSelect={() => router.push("/account")}>
@@ -35,7 +36,7 @@ export function UserMenu() {
         <ShieldCheck aria-hidden /> {t("admin")}
       </MenuItem>
       <MenuSeparator />
-      <MenuItem onSelect={demo.signOut}>
+      <MenuItem onSelect={() => void signOut()}>
         <LogOut aria-hidden /> {t("signOut")}
       </MenuItem>
     </Menu>

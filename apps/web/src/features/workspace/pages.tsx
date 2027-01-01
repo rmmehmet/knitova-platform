@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Trash2, UserPlus } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -16,11 +17,20 @@ import { DataTable } from "@/components/ui/data-table";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EntityForm } from "@/components/ui/entity-form";
 import { Select } from "@/components/ui/field";
-import { demo, latest, titleOf, useDemo } from "@/demo/store";
-import { type Member, type Role, ROLES } from "@/demo/types";
+import { demo, latest, titleOf } from "@/demo/store";
+import {
+  api,
+  isAccountData,
+  type Member,
+  useChange,
+  useErrorText,
+  useMembers,
+  useSession,
+} from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
 import { DesignsTable, StatusBadge } from "./designs-table";
+import { ROLES } from "./permissions";
 import { useCompany } from "./use-company";
 
 const text = z.string().trim().min(1);
@@ -394,122 +404,111 @@ export function MachinesPage() {
 export function TeamPage() {
   const t = useTranslations("team");
   const roles = useTranslations("roles");
-  const { user } = useDemo();
-  const { company, role, may, members, invitations } = useCompany();
-  const [inviting, setInviting] = useState(false);
+  const errorText = useErrorText();
+  const { data: me } = useSession();
+  const { company, role, may } = useCompany();
+  const { data: members, error, refetch } = useMembers(company.id);
+  const changeRole = useChange(t("roleChanged"));
+  const remove = useChange(t("removed"));
   const [removing, setRemoving] = useState<Member | null>(null);
   const manage = may("manageMembers");
-  const owners = members.filter((member) => member.role === "owner").length;
-  // An admin cannot change an owner, and the last owner always stays.
+  const owners = members?.filter((member) => member.role === "owner").length;
+  // The API enforces the same: an admin cannot change an owner, and the last owner always stays.
   const locked = (member: Member) =>
     !manage || (member.role === "owner" && (role !== "owner" || owners === 1));
   const available = ROLES.filter((item) => item !== "owner" || role === "owner");
-  const options = available.map((value) => ({ value, label: roles(value) }));
+  const pathOf = (member: Member) => `/companies/${company.id}/members/${member.user_id}`;
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("text")}
-        actions={
-          manage && (
-            <Button variant="primary" onClick={() => setInviting(true)}>
-              <UserPlus aria-hidden /> {t("invite")}
-            </Button>
-          )
-        }
-      />
+      <PageHeader title={t("title")} description={t("text")} />
+      <Note>{t("invitationsPlanned")}</Note>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        <DataTable
-          label={t("title")}
-          rows={members}
-          rowKey={(member) => member.id}
-          search={(member) => `${member.name} ${member.email}`}
-          empty={null}
-          columns={[
-            {
-              key: "name",
-              label: t("name"),
-              sort: (member) => member.name,
-              cell: (member) => (
-                <>
-                  <span className="font-medium">{member.name}</span>{" "}
-                  {member.email === user.email && <Badge>{t("you")}</Badge>}
-                  <span className="block text-ink-muted">{member.email}</span>
-                </>
-              ),
-            },
-            {
-              key: "role",
-              label: t("role"),
-              cell: (member) =>
-                locked(member) ? (
-                  roles(member.role)
-                ) : (
-                  <Select
-                    aria-label={t("roleOf", { name: member.name })}
-                    className="w-36"
-                    value={member.role}
-                    onChange={(event) => {
-                      demo.changeRole(member.id, event.target.value as Role);
-                      toast(t("roleChanged", { name: member.name }));
-                    }}
-                  >
-                    {options.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
+        {!members && error && (
+          <Empty
+            title={t("loadErrorTitle")}
+            action={<Button onClick={() => void refetch()}>{t("retry")}</Button>}
+          >
+            {errorText(error)}
+          </Empty>
+        )}
+        {!members && !error && <p className="text-sm text-ink-muted">{t("loading")}</p>}
+        {members && (
+          <DataTable
+            label={t("title")}
+            rows={members}
+            rowKey={(member) => member.user_id}
+            search={(member) => `${member.name} ${member.email}`}
+            empty={null}
+            columns={[
+              {
+                key: "name",
+                label: t("name"),
+                sort: (member) => member.name,
+                cell: (member) => (
+                  <>
+                    <span className="font-medium">{member.name}</span>{" "}
+                    {member.user_id === me?.id && <Badge>{t("you")}</Badge>}
+                    <span className="block text-ink-muted">{member.email}</span>
+                  </>
                 ),
-            },
-            {
-              key: "joined",
-              label: t("joined"),
-              cell: (member) => <DateText value={member.joinedAt} />,
-              sort: (member) => member.joinedAt,
-            },
-            ...(manage
-              ? [
-                  {
-                    key: "remove",
-                    label: "",
-                    className: "text-right",
-                    cell: (member: Member) =>
-                      !locked(member) && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t("remove", { name: member.name })}
-                          onClick={() => setRemoving(member)}
-                        >
-                          <Trash2 aria-hidden />
-                        </Button>
-                      ),
-                  },
-                ]
-              : []),
-          ]}
-        />
-        {invitations.length > 0 && (
-          <Panel title={t("pending")}>
-            <ul className="divide-y divide-line text-sm">
-              {invitations.map((invitation) => (
-                <li key={invitation.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <span className="min-w-48 flex-1 font-medium">{invitation.email}</span>
-                  <Badge>{roles(invitation.role)}</Badge>
-                  <Button asChild variant="ghost">
-                    <Link href="/invite">{t("seeInvitation")}</Link>
-                  </Button>
-                  {manage && (
-                    <Button onClick={() => demo.cancelInvitation(invitation.id)}>
-                      {t("cancelInvitation")}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Panel>
+              },
+              {
+                key: "role",
+                label: t("role"),
+                cell: (member) =>
+                  locked(member) ? (
+                    roles(member.role)
+                  ) : (
+                    <Select
+                      aria-label={t("roleOf", { name: member.name })}
+                      className="w-36"
+                      value={member.role}
+                      disabled={changeRole.isPending}
+                      onChange={(event) =>
+                        changeRole.mutate({
+                          method: "PATCH",
+                          path: pathOf(member),
+                          body: { role: event.target.value },
+                        })
+                      }
+                    >
+                      {available.map((value) => (
+                        <option key={value} value={value}>
+                          {roles(value)}
+                        </option>
+                      ))}
+                    </Select>
+                  ),
+              },
+              {
+                key: "joined",
+                label: t("joined"),
+                cell: (member) => <DateText value={member.joined_at} />,
+                sort: (member) => member.joined_at,
+              },
+              ...(manage
+                ? [
+                    {
+                      key: "remove",
+                      label: "",
+                      className: "text-right",
+                      cell: (member: Member) =>
+                        !locked(member) && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t("remove", { name: member.name })}
+                            onClick={() => setRemoving(member)}
+                          >
+                            <Trash2 aria-hidden />
+                          </Button>
+                        ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         )}
         <Panel title={t("rolesTitle")}>
           <dl className="grid gap-x-8 gap-y-4 p-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
@@ -522,30 +521,13 @@ export function TeamPage() {
           </dl>
         </Panel>
       </div>
-      <FormDialog
-        open={inviting}
-        onOpenChange={setInviting}
-        title={t("invite")}
-        description={t("inviteText")}
-        schema={z.object({ email: z.email(), role: z.enum(ROLES) })}
-        defaultValues={{ email: "", role: "designer" as Role }}
-        fields={[
-          { name: "email", label: t("email"), type: "email", autoComplete: "off" },
-          { name: "role", label: t("role"), options },
-        ]}
-        submitLabel={t("addInvitation")}
-        onSubmit={({ email, role: invited }) => {
-          demo.invite(company.id, email, invited);
-          toast(t("invited"));
-        }}
-      />
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={() => setRemoving(null)}
         title={t("removeTitle", { name: removing?.name ?? "" })}
         description={t("removeText")}
         confirmLabel={t("removeConfirm")}
-        onConfirm={() => removing && demo.removeMember(removing.id)}
+        onConfirm={() => removing && remove.mutate({ method: "DELETE", path: pathOf(removing) })}
       />
     </>
   );
@@ -564,8 +546,8 @@ export function ActivityPage() {
 
 export function SettingsPage() {
   const t = useTranslations("companySettings");
-  const plans = useTranslations("plans");
   const { company, may } = useCompany();
+  const client = useQueryClient();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
@@ -574,7 +556,7 @@ export function SettingsPage() {
           <div className="p-4">
             <EntityForm
               key={company.id}
-              schema={z.object({ name: text, country: text })}
+              schema={z.object({ name: text.max(120), country: text.max(120) })}
               defaultValues={{ name: company.name, country: company.country }}
               fields={[
                 { name: "name", label: t("name") },
@@ -582,8 +564,9 @@ export function SettingsPage() {
               ]}
               submitLabel={t("save")}
               disabled={!may("manageCompany")}
-              onSubmit={(values) => {
-                demo.updateCompany(company.id, values);
+              onSubmit={async (values) => {
+                await api("PATCH", `/companies/${company.id}`, values);
+                await client.invalidateQueries({ predicate: isAccountData });
                 toast(t("saved"));
               }}
             />
@@ -591,7 +574,6 @@ export function SettingsPage() {
         </Panel>
         <Panel title={t("subscription")}>
           <div className="grid gap-1 p-4 text-sm">
-            <p className="font-medium">{plans(company.plan)}</p>
             <p className="text-ink-muted">{t("billing")}</p>
           </div>
         </Panel>

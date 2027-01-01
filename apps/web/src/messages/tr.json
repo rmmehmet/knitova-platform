@@ -16,7 +16,8 @@
   "form": {
     "invalidEmail": "ad@example.com gibi bir e-posta adresi yazın.",
     "mismatch": "İki şifre birbirinden farklı.",
-    "required": "Bu alanı doldurun."
+    "required": "Bu alanı doldurun.",
+    "passwordLength": "12 ile 128 karakter arasında yazın."
   },
   "theme": {
     "label": "Tema",
@@ -31,7 +32,7 @@
   },
   "error": {
     "title": "Bu sayfa gösterilemedi",
-    "text": "Yeniden deneyin. Sürerse sarı çubuktan örnek verileri sıfırlayın.",
+    "text": "Yeniden deneyin. Sürerse sarı çubuktan tarayıcı verilerini silin.",
     "retry": "Yeniden dene"
   },
   "roles": {
@@ -61,10 +62,11 @@
     "skip": "İçeriğe geç",
     "openMenu": "Menüyü aç",
     "closeMenu": "Menüyü kapat",
-    "demoNotice": "Demo: firmalar, kişiler ve kayıtlı tasarımlar örnektir, yalnızca bu tarayıcıda durur.",
-    "reset": "Örnekleri sıfırla",
-    "resetTitle": "Örnek veriler sıfırlansın mı?",
-    "resetText": "Bu tarayıcıda eklediğiniz ve değiştirdiğiniz her şey silinir."
+    "reset": "Tarayıcı verilerini sil",
+    "resetTitle": "Bu tarayıcıdaki veriler silinsin mi?",
+    "resetText": "Bu tarayıcıdaki bütün projeler, tasarımlar ve makineler silinir. Hesabınız ve firmalarınız kalır.",
+    "offlineTitle": "Sunucuya ulaşılamıyor",
+    "retry": "Yeniden dene"
   },
   "userMenu": {
     "open": "Hesabınız",
@@ -97,7 +99,7 @@
   "front": {
     "title": "Bere tasarımından teknisyenin kullanacağı ızgaraya",
     "lead": "Ölçüyü, örgü sıklığını ve motifi girin. KNITOVA her ilmeği ve sırayı hesaplar, deseni kontrol eder ve teknik föyü hazırlar.",
-    "tryDemo": "Demoyu dene",
+    "tryDemo": "Hesap oluştur",
     "seeHow": "Nasıl çalıştığını gör",
     "filesTitle": "Teknisyene ne gider",
     "filesText": "Tasarımı makine yazılımında hazırlamak için gereken her şey tek pakette.",
@@ -155,8 +157,8 @@
         "text": "Izgarada tek tek ilmek ve renk değiştirme."
       },
       "accounts": {
-        "title": "Hesaplar ve ortak kayıt",
-        "text": "Demo bu ekranları gösterir ama verileri yalnızca tarayıcınızda tutar."
+        "title": "Hesaplar ve firmalar",
+        "text": "Her firmanın kendi alanı ve kişileri için beş rolü vardır."
       },
       "language": {
         "title": "Anlatarak tasarım",
@@ -165,6 +167,10 @@
       "machine": {
         "title": "Makine desteği",
         "text": "İlk hedef SHIMA SEIKI. Henüz makine dosyası üretilmiyor ve hiçbiri denenmedi."
+      },
+      "storage": {
+        "title": "Ortak tasarımlar ve davetler",
+        "text": "O zamana kadar tasarımlar yalnızca tarayıcınızda durur."
       }
     }
   },
@@ -239,60 +245,65 @@
     "checked": "Form eksiksiz. Hiçbir şey gönderilmedi."
   },
   "auth": {
-    "demo": "Demo: henüz gerçek hesap yok. E-posta gönderilmez, şifre kontrol edilmez ve kaydedilmez.",
     "login": {
       "title": "Giriş yap",
-      "text": "Örnek kullanıcıyla devam edin.",
+      "text": "KNITOVA hesabınızı kullanın.",
       "email": "E-posta",
       "password": "Şifre",
-      "passwordHint": "Boş bırakın. Gerçek şifre yazmayın.",
-      "submit": "Demoya gir",
+      "submit": "Giriş yap",
       "forgot": "Şifremi unuttum",
-      "register": "Firma kaydı"
+      "register": "Hesap oluştur"
     },
     "register": {
-      "title": "Firmanızı kaydedin",
-      "text": "Önce siz, sonra firmanız.",
+      "title": "Hesabınızı oluşturun",
+      "text": "Firmanızı sonraki adımda eklersiniz.",
       "name": "Adınız",
       "email": "İş e-postası",
-      "submit": "Devam et",
-      "login": "Zaten hesabım var"
-    },
-    "verify": {
-      "title": "E-postanızı doğrulayın",
-      "text": "İleride {email} adresine bir bağlantı gönderilecek. Demoda bağlantı olmadan devam edebilirsiniz.",
-      "continue": "E-postasız devam et"
+      "submit": "Hesabı oluştur",
+      "login": "Zaten hesabım var",
+      "password": "Şifre",
+      "passwordHint": "En az 12 karakter. Kısa bir cümle iyi olur."
     },
     "forgot": {
       "title": "Şifremi unuttum",
-      "text": "İleride yeni şifre belirlemek için bir bağlantı alacaksınız.",
+      "text": "Yeni şifre belirlemeniz için bir bağlantı göndeririz.",
       "email": "E-posta",
-      "submit": "Sonraki adımı göster"
+      "submit": "Bağlantı gönder",
+      "sentTitle": "Gelen kutunuza bakın",
+      "sentText": "Bu adresin hesabı varsa bağlantı yolda. Bir saat geçerlidir."
     },
     "reset": {
       "title": "Yeni şifre belirleyin",
-      "text": "Gerçek şifre yazmayın. Yalnızca karşılaştırılır, kaydedilmez.",
+      "text": "Bütün cihazlarda oturumunuz kapanır.",
       "password": "Yeni şifre",
       "repeat": "Şifreyi tekrarlayın",
-      "submit": "Adımı bitir",
-      "done": "Demo: hiçbir şifre kaydedilmedi."
-    },
-    "invite": {
-      "title": "Sample Textiles firmasına katılın",
-      "text": "Örnek davet. Rolünüz: {role}.",
-      "submit": "Daveti kabul et"
+      "submit": "Şifreyi kaydet",
+      "done": "Şifre kaydedildi. Şimdi giriş yapın.",
+      "passwordHint": "En az 12 karakter.",
+      "noLink": "Bu sayfayı mesajınızdaki bağlantıyla açın.",
+      "newLink": "Yeni bağlantı al"
     },
     "companies": {
       "title": "Firma seçin",
       "text": "Her firmada rolünüz farklı olabilir.",
-      "create": "Firma ekle"
+      "create": "Firma ekle",
+      "none": "Henüz firmanız yok. Başlamak için bir firma oluşturun."
     },
     "onboarding": {
       "title": "Firmanızı oluşturun",
-      "text": "Firma sahibi siz olursunuz, sonra ekibinizi davet edebilirsiniz.",
+      "text": "Firmanın sahibi siz olursunuz.",
       "name": "Firma adı",
       "country": "Ülke",
       "submit": "Firmayı oluştur"
+    },
+    "development": "Geliştirme: henüz e-posta gönderilmiyor. Mesajlar projedeki output/mail klasörüne yazılır.",
+    "verify": {
+      "waitTitle": "Gelen kutunuza bakın",
+      "waitText": "Adresinize bir mesaj gönderdik. Devam etmek için içindeki bağlantıyı açın.",
+      "title": "E-posta adresinizi doğrulayın",
+      "text": "Tek tıklama, sonra giriş yapabilirsiniz.",
+      "submit": "Adresi doğrula",
+      "done": "Adres doğrulandı. Şimdi giriş yapın."
     }
   },
   "workspace": {
@@ -312,8 +323,10 @@
     "noActivity": "Henüz bir şey olmadı.",
     "noAccessTitle": "Bu firmaya erişiminiz yok",
     "noAccessText": "Böyle bir firma yok ya da üyesi değilsiniz.",
-    "suspendedTitle": "Bu firma askıya alındı",
-    "suspendedText": "Platform yöneticisi erişimi durdurdu. Platform yönetim panelinden yeniden açılabilir."
+    "demoNotice": "Demo: projeler, tasarımlar, makineler ve etkinlik yalnızca bu tarayıcıda durur.",
+    "loading": "Yükleniyor…",
+    "retry": "Yeniden dene",
+    "loadErrorTitle": "Firmalarınız yüklenemedi"
   },
   "dashboard": {
     "title": "Genel bakış",
@@ -402,24 +415,16 @@
   "team": {
     "title": "Ekip",
     "text": "Bu firmadaki kişiler ve yetkileri.",
-    "invite": "Kişi davet et",
-    "inviteText": "Demo: e-posta gönderilmez. Davet yalnızca listede görünür.",
-    "addInvitation": "Daveti ekle",
-    "invited": "Davet eklendi. E-posta gönderilmedi.",
     "name": "Ad",
-    "email": "E-posta",
     "role": "Rol",
     "you": "Siz",
     "joined": "Katılma",
     "roleOf": "{name} için rol",
-    "roleChanged": "{name} için rol değiştirildi.",
+    "roleChanged": "Rol değiştirildi.",
     "remove": "{name} kişisini çıkar",
     "removeTitle": "{name} çıkarılsın mı?",
     "removeText": "Bu kişinin firmaya erişimi kalkar. Kaydettiği sürümler kalır.",
     "removeConfirm": "Kişiyi çıkar",
-    "pending": "Açık davetler",
-    "seeInvitation": "Davet sayfasını gör",
-    "cancelInvitation": "Daveti iptal et",
     "rolesTitle": "Roller ne yapabilir",
     "roleTexts": {
       "owner": "Her şey; diğer firma sahipleri dahil.",
@@ -427,7 +432,12 @@
       "designer": "Tasarım oluşturur, düzenler ve indirir.",
       "technician": "Tasarımı inceler, onaylar ve indirir.",
       "viewer": "Yalnızca bakar."
-    }
+    },
+    "invitationsPlanned": "Planlanıyor: kişi daveti. O zamana kadar firmada yalnızca onu kuran kişi vardır.",
+    "removed": "Kişi çıkarıldı.",
+    "loading": "Yükleniyor…",
+    "retry": "Yeniden dene",
+    "loadErrorTitle": "Ekip yüklenemedi"
   },
   "activity": {
     "title": "Etkinlik",
@@ -449,12 +459,8 @@
     "design_returned": "{target} taslağa geri gönderildi",
     "design_deleted": "{target} tasarımı silindi",
     "member_invited": "{target} davet edildi",
-    "invitation_cancelled": "{target} daveti iptal edildi",
-    "role_changed": "{target} için rol değiştirildi",
-    "member_removed": "{target} çıkarıldı",
     "machine_added": "{target} makinesi eklendi",
     "machine_removed": "{target} makinesi kaldırıldı",
-    "company_created": "{target} firması oluşturuldu",
     "company_updated": "{target} bilgileri değiştirildi",
     "company_suspended": "{target} askıya alındı",
     "company_reactivated": "{target} yeniden açıldı",
@@ -467,9 +473,9 @@
     "name": "Firma adı",
     "country": "Ülke",
     "save": "Değişiklikleri kaydet",
-    "saved": "Değişiklikler bu tarayıcıya kaydedildi.",
+    "saved": "Değişiklikler kaydedildi.",
     "subscription": "Plan",
-    "billing": "Örnek plan. Ödeme planlanıyor, henüz yok."
+    "billing": "Planlanıyor. Henüz ücretli plan yok."
   },
   "account": {
     "title": "Hesap ayarları",
@@ -477,12 +483,13 @@
     "companies": "Firmalarınız",
     "profile": "Profil",
     "name": "Ad",
-    "email": "E-posta",
     "save": "Profili kaydet",
-    "saved": "Profil bu tarayıcıya kaydedildi.",
+    "saved": "Profil kaydedildi.",
     "appearance": "Görünüm ve dil",
     "security": "Şifre ve güvenlik",
-    "securityText": "Planlanıyor. Şifre değiştirme ve iki adımlı giriş, gerçek hesaplarla gelecek."
+    "securityText": "İki adımlı giriş planlanıyor.",
+    "emailFixed": "E-posta: {email}. Değiştirme planlanıyor.",
+    "newPassword": "Yeni şifre belirle"
   },
   "studio": {
     "designs": "Tasarımlar",
@@ -627,7 +634,7 @@
     },
     "companies": {
       "title": "Firmalar",
-      "text": "Bir firmanın erişimini durdurun ya da yeniden açın.",
+      "text": "Uydurma firmalar. Gerçek firmalar henüz burada görünmez.",
       "name": "Firma",
       "country": "Ülke",
       "members": "Üyeler",
@@ -639,7 +646,7 @@
       "suspend": "Askıya al",
       "reactivate": "Yeniden aç",
       "suspendTitle": "{name} askıya alınsın mı?",
-      "suspendText": "Yeniden açana kadar üyeleri çalışma alanını açamaz. Hiçbir şey silinmez."
+      "suspendText": "Yalnızca örnek: kimsenin erişimi kalkmaz."
     },
     "users": {
       "title": "Kullanıcılar",
@@ -692,8 +699,22 @@
       },
       "access": {
         "label": "Erişim kontrolü",
-        "value": "Yalnızca demoda gösterilir. Sunucu henüz uygulamıyor."
+        "value": "Sunucu girişi, firmayı ve rolü kontrol eder. Tasarımlar henüz orada saklanmıyor."
       }
-    }
+    },
+    "demoNotice": "Demo: yönetim panelindeki her şey uydurma örnektir."
+  },
+  "errors": {
+    "signed_out": "Oturumunuz kapandı. Yeniden giriş yapın.",
+    "wrong_login": "E-posta adresi ya da şifre yanlış.",
+    "email_unconfirmed": "Önce doğrulama mesajındaki bağlantıyı açın. Yeni bağlantı için yeniden kayıt olun.",
+    "link_invalid": "Bu bağlantının süresi dolmuş ya da kullanılmış. Yenisini isteyin.",
+    "too_many_attempts": "Çok fazla deneme yapıldı. 15 dakika bekleyip yeniden deneyin.",
+    "other_site": "Sunucu bu adresten gelen istekleri kabul etmiyor. http://localhost:3000 adresini açın.",
+    "not_found": "Böyle bir kayıt yok ya da erişiminiz yok.",
+    "forbidden": "Rolünüz buna izin vermiyor.",
+    "last_owner": "Firmanın en az bir sahibi olmalı.",
+    "invalid": "Yazdıklarınızı kontrol edin.",
+    "offline": "Sunucu yanıt vermiyor. “python start_api.py” ile başlatıp yeniden deneyin."
   }
 }

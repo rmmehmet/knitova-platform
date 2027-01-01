@@ -1,6 +1,10 @@
-import type { Role } from "./types";
+export const ROLES = ["owner", "admin", "designer", "technician", "viewer"] as const;
+export type Role = (typeof ROLES)[number];
 
-/** Mirrors the planned backend rules. The backend must enforce them once it exists. */
+/**
+ * Decides which buttons are shown. The API enforces the first two itself; the others follow when
+ * designs are stored there.
+ */
 const ALLOWED = {
   manageCompany: ["owner", "admin"],
   manageMembers: ["owner", "admin"],

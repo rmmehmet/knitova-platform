@@ -41,8 +41,6 @@ const company = (id: string, name: string, country: string, plan: "pilot" | "tea
 
 /** Invented companies and people. */
 export const SEED: DemoState = {
-  signedIn: false,
-  user: { name: "Demo User", email: "demo@example.com" },
   companies: [
     company("demo-knitwear", "Demo Knitwear", "Türkiye", "pilot", "2026-12-01T09:00:00Z"),
     company("sample-textiles", "Sample Textiles", "Italy", "team", "2026-12-10T09:00:00Z"),
@@ -61,15 +59,6 @@ export const SEED: DemoState = {
     role: role as DemoState["members"][number]["role"],
     joinedAt,
   })),
-  invitations: [
-    {
-      id: "i1",
-      companyId: "demo-knitwear",
-      email: "viewer@example.com",
-      role: "viewer",
-      createdAt: "2026-12-28T09:00:00Z",
-    },
-  ],
   projects: [
     {
       id: "p1",

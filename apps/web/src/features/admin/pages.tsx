@@ -20,15 +20,24 @@ const PLANS = ["pilot", "team", "enterprise"] as const;
 /** Changes to access, people and plans, apart from everyday design work. */
 const AUDITED: Activity["kind"][] = [
   "member_invited",
-  "invitation_cancelled",
-  "role_changed",
-  "member_removed",
-  "company_created",
   "company_updated",
   "company_suspended",
   "company_reactivated",
   "plan_changed",
 ];
+
+/** The example companies only. Real companies never appear on these demo pages. */
+function useExamples() {
+  const state = useDemo();
+  const own = <Item extends { companyId: string }>(items: Item[]) =>
+    items.filter((item) => state.companies.some((company) => company.id === item.companyId));
+  return {
+    ...state,
+    projects: own(state.projects),
+    designs: own(state.designs),
+    activity: own(state.activity),
+  };
+}
 
 function useApiHealth() {
   const { data, isPending } = useQuery({
@@ -57,7 +66,7 @@ function ApiHealth() {
 
 export function OverviewPage() {
   const t = useTranslations("admin.overview");
-  const { companies, members, designs, activity } = useDemo();
+  const { companies, members, designs, activity } = useExamples();
   const people = new Set(members.map((member) => member.email)).size;
   return (
     <>
@@ -97,7 +106,7 @@ export function OverviewPage() {
 export function CompaniesPage() {
   const t = useTranslations("admin.companies");
   const plans = useTranslations("plans");
-  const { companies, members } = useDemo();
+  const { companies, members } = useExamples();
   const [suspending, setSuspending] = useState<Company | null>(null);
   const count = (company: Company) =>
     members.filter((member) => member.companyId === company.id).length;
@@ -175,7 +184,7 @@ export function CompaniesPage() {
 export function UsersPage() {
   const t = useTranslations("admin.users");
   const roles = useTranslations("roles");
-  const { companies, members } = useDemo();
+  const { companies, members } = useExamples();
   const people = Object.values(Object.groupBy(members, (member) => member.email)).flatMap(
     (group) => (group ? [{ ...group[0], memberships: group }] : []),
   );
@@ -225,7 +234,7 @@ export function UsersPage() {
 export function SubscriptionsPage() {
   const t = useTranslations("admin.subscriptions");
   const plans = useTranslations("plans");
-  const { companies } = useDemo();
+  const { companies } = useExamples();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
@@ -275,7 +284,7 @@ export function SubscriptionsPage() {
 
 export function UsagePage() {
   const t = useTranslations("admin.usage");
-  const { companies, projects, designs, members } = useDemo();
+  const { companies, projects, designs, members } = useExamples();
   const of = (items: { companyId: string }[], company: Company) =>
     items.filter((item) => item.companyId === company.id).length;
   const versions = (company: Company) =>
@@ -316,7 +325,7 @@ export function UsagePage() {
 
 export function SystemActivityPage() {
   const t = useTranslations("admin.activity");
-  const { activity } = useDemo();
+  const { activity } = useExamples();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
@@ -327,7 +336,7 @@ export function SystemActivityPage() {
 
 export function AuditPage() {
   const t = useTranslations("admin.audit");
-  const { activity } = useDemo();
+  const { activity } = useExamples();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />

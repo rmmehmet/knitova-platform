@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { type DefaultValues, type FieldValues, type Path, type Resolver, useForm } from "react-hook-form";
 import type { z } from "zod";
 
+import { useErrorText } from "@/features/session/api";
+
 import { Button } from "./button";
 import { Field, Input, Select, Textarea } from "./field";
 
@@ -22,7 +24,8 @@ type EntityFormProps<Values extends FieldValues> = {
   fields: FormField<Values>[];
   defaultValues: DefaultValues<Values>;
   submitLabel: string;
-  onSubmit: (values: Values) => void;
+  /** May be slow. An error stays in the form, so that nothing typed is lost. */
+  onSubmit: (values: Values) => void | Promise<void>;
   wide?: boolean;
   disabled?: boolean;
 };
@@ -38,7 +41,8 @@ export function EntityForm<Values extends FieldValues>({
   disabled,
 }: EntityFormProps<Values>) {
   const t = useTranslations("form");
-  const { register, handleSubmit, formState } = useForm<Values>({
+  const errorText = useErrorText();
+  const { register, handleSubmit, formState, setError } = useForm<Values>({
     resolver: zodResolver(schema) as unknown as Resolver<Values>,
     defaultValues,
     mode: "onTouched",
@@ -47,13 +51,22 @@ export function EntityForm<Values extends FieldValues>({
   const message = (name: string) => {
     const error = formState.errors[name];
     if (!error) return undefined;
+    if (error.message === "passwordLength") return t("passwordLength");
     if (error.type === "invalid_format") return t("invalidEmail");
     if (error.type === "custom") return t("mismatch");
     return t("required");
   };
 
+  const submit = async (values: Values) => {
+    try {
+      await onSubmit(values);
+    } catch (error) {
+      setError("root", { message: errorText(error) });
+    }
+  };
+
   return (
-    <form onSubmit={handleSubmit((values) => onSubmit(values))} noValidate className="grid gap-4">
+    <form onSubmit={handleSubmit(submit)} noValidate className="grid gap-4">
       {fields.map(({ name, label, hint, type = "text", autoComplete, options }) => (
         <Field key={name} label={label} hint={hint} error={message(name)}>
           {(attributes) =>
@@ -79,9 +92,15 @@ export function EntityForm<Values extends FieldValues>({
           }
         </Field>
       ))}
+      {formState.errors.root && (
+        <p role="alert" className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">
+          {formState.errors.root.message}
+        </p>
+      )}
       {!disabled && (
         <Button
           type="submit"
+          disabled={formState.isSubmitting}
           variant="primary"
           size={wide ? "lg" : "md"}
           className={wide ? "mt-1 w-full" : "mt-1 justify-self-end"}

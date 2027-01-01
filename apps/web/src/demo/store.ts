@@ -12,13 +12,13 @@ import type {
   DesignVersion,
   Machine,
   Project,
-  Role,
 } from "./types";
 
-const KEY = "knitova-demo-v1";
+const KEY = "knitova-demo-v2";
 
 let state: DemoState = SEED;
 let loaded = false;
+let actor = "";
 const listeners = new Set<() => void>();
 
 function read(): DemoState {
@@ -79,65 +79,36 @@ const entry = (
   kind: Activity["kind"],
   target: string,
 ): Activity[] => [
-  { id: newId(), companyId, actor: current.user.name, kind, target, at: now() },
+  { id: newId(), companyId, actor, kind, target, at: now() },
   ...current.activity,
 ];
 
-export const slugFor = (name: string, taken: string[]) => {
-  const plain = name
+/** A file name made of plain letters. */
+export const slugFor = (name: string) =>
+  name
     .toLocaleLowerCase("en")
     .replaceAll("ı", "i")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const base = plain || "company";
-  let slug = base;
-  for (let number = 2; taken.includes(slug); number++) slug = `${base}-${number}`;
-  return slug;
-};
+    .replace(/^-|-$/g, "") || "design";
 
 export const titleOf = (design: { versions: DesignVersion[] }) => latest(design).settings.title;
 export const latest = (design: { versions: DesignVersion[] }) =>
   design.versions[design.versions.length - 1];
 
 export const demo = {
-  signIn: () => update(() => ({ signedIn: true })),
-  signOut: () => update(() => ({ signedIn: false })),
-  reset: () => update((current) => ({ ...SEED, signedIn: current.signedIn })),
-
-  updateUser(user: DemoState["user"]) {
-    update((current) => ({
-      user,
-      members: current.members.map((member) =>
-        member.email === current.user.email ? { ...member, ...user } : member,
-      ),
-    }));
+  /** The signed-in person, named in versions and activity. */
+  setActor(name: string) {
+    actor = name;
   },
 
-  addCompany(values: Pick<Company, "name" | "country">): string {
-    const slug = slugFor(
-      values.name,
-      read().companies.map((company) => company.slug),
-    );
-    update((current) => ({
-      companies: [
-        ...current.companies,
-        { ...values, id: slug, slug, plan: "pilot", status: "active", createdAt: now() },
-      ],
-      members: [
-        ...current.members,
-        { id: newId(), companyId: slug, ...current.user, role: "owner", joinedAt: now() },
-      ],
-      activity: entry(current, slug, "company_created", values.name),
-    }));
-    return slug;
-  },
+  reset: () => update(() => SEED),
 
   updateCompany(
     id: string,
-    values: Partial<Pick<Company, "name" | "country" | "plan" | "status">>,
-    kind: Activity["kind"] = "company_updated",
+    values: Partial<Pick<Company, "plan" | "status">>,
+    kind: Activity["kind"],
   ) {
     update((current) => {
       const companies = current.companies.map((company) =>
@@ -145,49 +116,6 @@ export const demo = {
       );
       const name = companies.find((company) => company.id === id)?.name ?? id;
       return { companies, activity: entry(current, id, kind, name) };
-    });
-  },
-
-  invite(companyId: string, email: string, role: Role) {
-    update((current) => ({
-      invitations: [
-        ...current.invitations,
-        { id: newId(), companyId, email, role, createdAt: now() },
-      ],
-      activity: entry(current, companyId, "member_invited", email),
-    }));
-  },
-
-  cancelInvitation(id: string) {
-    update((current) => {
-      const invitation = current.invitations.find((item) => item.id === id);
-      if (!invitation) return {};
-      return {
-        invitations: current.invitations.filter((item) => item.id !== id),
-        activity: entry(current, invitation.companyId, "invitation_cancelled", invitation.email),
-      };
-    });
-  },
-
-  changeRole(id: string, role: Role) {
-    update((current) => {
-      const member = current.members.find((item) => item.id === id);
-      if (!member) return {};
-      return {
-        members: current.members.map((item) => (item.id === id ? { ...item, role } : item)),
-        activity: entry(current, member.companyId, "role_changed", member.name),
-      };
-    });
-  },
-
-  removeMember(id: string) {
-    update((current) => {
-      const member = current.members.find((item) => item.id === id);
-      if (!member) return {};
-      return {
-        members: current.members.filter((item) => item.id !== id),
-        activity: entry(current, member.companyId, "member_removed", member.name),
-      };
     });
   },
 
@@ -222,7 +150,7 @@ export const demo = {
           projectId,
           status: "draft",
           versions: [
-            { number: 1, savedAt: now(), author: current.user.name, settings, motif },
+            { number: 1, savedAt: now(), author: actor, settings, motif },
           ],
         },
         ...current.designs,
@@ -240,7 +168,7 @@ export const demo = {
       const version = {
         number: latest(design).number + 1,
         savedAt: now(),
-        author: current.user.name,
+        author: actor,
         settings,
         motif,
       };

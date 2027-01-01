@@ -25,8 +25,8 @@ export function FormDialog<Values extends FieldValues>({
     <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description}>
       <EntityForm<Values>
         {...form}
-        onSubmit={(values) => {
-          onSubmit(values);
+        onSubmit={async (values) => {
+          await onSubmit(values);
           onOpenChange(false);
         }}
       />

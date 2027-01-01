@@ -22,9 +22,11 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         <main className="mx-auto grid w-full max-w-sm flex-1 content-center py-10">
           <div>
             {children}
-            <div className="mt-6">
-              <Note>{t("demo")}</Note>
-            </div>
+            {process.env.NODE_ENV === "development" && (
+              <div className="mt-6">
+                <Note>{t("development")}</Note>
+              </div>
+            )}
           </div>
         </main>
       </div>

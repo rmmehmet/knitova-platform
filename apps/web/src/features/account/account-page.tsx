@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Building2, CircleUser } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -10,11 +11,13 @@ import { Shell } from "@/components/app/shell";
 import { LanguageSwitch } from "@/components/language-switch";
 import { ThemeSelect } from "@/components/theme-select";
 import { EntityForm } from "@/components/ui/entity-form";
-import { demo, useDemo } from "@/demo/store";
+import { api, isAccountData, useSession } from "@/features/session/api";
+import { Link } from "@/i18n/routing";
 
 export function AccountPage() {
   const t = useTranslations("account");
-  const { user } = useDemo();
+  const { data: me } = useSession();
+  const client = useQueryClient();
   return (
     <Shell
       navLabel={t("title")}
@@ -29,18 +32,18 @@ export function AccountPage() {
         <Panel title={t("profile")}>
           <div className="p-4">
             <EntityForm
-              schema={z.object({ name: z.string().trim().min(1), email: z.email() })}
-              defaultValues={user}
-              fields={[
-                { name: "name", label: t("name"), autoComplete: "name" },
-                { name: "email", label: t("email"), type: "email", autoComplete: "email" },
-              ]}
+              key={me?.id}
+              schema={z.object({ name: z.string().trim().min(1).max(120) })}
+              defaultValues={{ name: me?.name ?? "" }}
+              fields={[{ name: "name", label: t("name"), autoComplete: "name" }]}
               submitLabel={t("save")}
-              onSubmit={(values) => {
-                demo.updateUser(values);
+              onSubmit={async (values) => {
+                await api("PATCH", "/me", values);
+                await client.invalidateQueries({ predicate: isAccountData });
                 toast(t("saved"));
               }}
             />
+            <p className="mt-4 text-sm text-ink-muted">{t("emailFixed", { email: me?.email ?? "" })}</p>
           </div>
         </Panel>
         <Panel title={t("appearance")}>
@@ -52,7 +55,12 @@ export function AccountPage() {
           </div>
         </Panel>
         <Panel title={t("security")}>
-          <p className="p-4 text-sm text-ink-muted">{t("securityText")}</p>
+          <p className="p-4 text-sm text-ink-muted">
+            {t("securityText")}{" "}
+            <Link href="/forgot-password" className="text-brand-ink underline">
+              {t("newPassword")}
+            </Link>
+          </p>
         </Panel>
       </div>
     </Shell>

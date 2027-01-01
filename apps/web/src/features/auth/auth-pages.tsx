@@ -1,49 +1,75 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EntityForm } from "@/components/ui/entity-form";
-import { demo, useDemo, useDemoReady } from "@/demo/store";
+import {
+  api,
+  type Company,
+  isAccountData,
+  useCompanies,
+  useErrorText,
+  useSession,
+  useSignIn,
+} from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
 import { AuthHeading } from "./auth-frame";
 
-const text = z.string().trim().min(1);
+const text = z.string().trim().min(1).max(120);
+const newPassword = z.string().min(12, "passwordLength").max(128, "passwordLength");
 const link = "font-medium text-brand-ink underline underline-offset-2";
 
-/** Passwords are never stored or sent: there is no account system yet. */
+/** The secret of an e-mail link. It stays behind the #, so it never reaches a server log. */
+const useLinkToken = () =>
+  useSyncExternalStore(
+    (listener) => {
+      window.addEventListener("hashchange", listener);
+      return () => window.removeEventListener("hashchange", listener);
+    },
+    () => new URLSearchParams(window.location.hash.slice(1)).get("token"),
+    () => null,
+  );
+
+function useRequiredSession() {
+  const session = useSession();
+  const router = useRouter();
+  useEffect(() => {
+    if (session.data === null) router.replace("/login");
+  }, [session.data, router]);
+  return session;
+}
+
 export function LoginPage() {
   const t = useTranslations("auth.login");
-  const { user } = useDemo();
-  const ready = useDemoReady();
+  const signIn = useSignIn();
   const router = useRouter();
   return (
     <>
       <AuthHeading title={t("title")} text={t("text")} />
       <EntityForm
-        key={ready ? user.email : ""}
-        schema={z.object({ email: z.email(), password: z.string() })}
-        defaultValues={{ email: user.email, password: "" }}
+        schema={z.object({ email: z.email(), password: z.string().min(1) })}
+        defaultValues={{ email: "", password: "" }}
         fields={[
-          { name: "email", label: t("email"), type: "email", autoComplete: "off" },
+          { name: "email", label: t("email"), type: "email", autoComplete: "username" },
           {
             name: "password",
             label: t("password"),
-            hint: t("passwordHint"),
             type: "password",
-            autoComplete: "off",
+            autoComplete: "current-password",
           },
         ]}
         submitLabel={t("submit")}
         wide
-        onSubmit={() => {
-          demo.signIn();
+        onSubmit={async (values) => {
+          await signIn(values);
           router.push("/companies");
         }}
       />
@@ -61,21 +87,29 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const t = useTranslations("auth.register");
+  const language = useLocale();
   const router = useRouter();
   return (
     <>
       <AuthHeading title={t("title")} text={t("text")} />
       <EntityForm
-        schema={z.object({ name: text, email: z.email() })}
-        defaultValues={{ name: "", email: "" }}
+        schema={z.object({ name: text, email: z.email(), password: newPassword })}
+        defaultValues={{ name: "", email: "", password: "" }}
         fields={[
           { name: "name", label: t("name"), autoComplete: "name" },
-          { name: "email", label: t("email"), type: "email", autoComplete: "email" },
+          { name: "email", label: t("email"), type: "email", autoComplete: "username" },
+          {
+            name: "password",
+            label: t("password"),
+            hint: t("passwordHint"),
+            type: "password",
+            autoComplete: "new-password",
+          },
         ]}
         submitLabel={t("submit")}
         wide
-        onSubmit={(values) => {
-          demo.updateUser(values);
+        onSubmit={async (values) => {
+          await api("POST", "/auth/register", { ...values, language });
           router.push("/verify-email");
         }}
       />
@@ -90,14 +124,35 @@ export function RegisterPage() {
 
 export function VerifyEmailPage() {
   const t = useTranslations("auth.verify");
-  const { user } = useDemo();
+  const errorText = useErrorText();
+  const token = useLinkToken();
+  const router = useRouter();
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!token) return <AuthHeading title={t("waitTitle")} text={t("waitText")} />;
+
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await api("POST", "/auth/confirm", { token });
+      toast(t("done"));
+      router.push("/login");
+    } catch (problem) {
+      setError(problem);
+      setBusy(false);
+    }
+  };
   return (
     <>
-      <AuthHeading title={t("title")} text={t("text", { email: user.email })} />
-      <Button asChild variant="primary" size="lg" className="w-full">
-        <Link href="/onboarding" onClick={demo.signIn}>
-          {t("continue")}
-        </Link>
+      <AuthHeading title={t("title")} text={t("text")} />
+      {error !== null && (
+        <p role="alert" className="mb-4 rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">
+          {errorText(error)}
+        </p>
+      )}
+      <Button variant="primary" size="lg" className="w-full" disabled={busy} onClick={confirm}>
+        {t("submit")}
       </Button>
     </>
   );
@@ -105,17 +160,22 @@ export function VerifyEmailPage() {
 
 export function ForgotPasswordPage() {
   const t = useTranslations("auth.forgot");
-  const router = useRouter();
+  const language = useLocale();
+  const [sent, setSent] = useState(false);
+  if (sent) return <AuthHeading title={t("sentTitle")} text={t("sentText")} />;
   return (
     <>
       <AuthHeading title={t("title")} text={t("text")} />
       <EntityForm
         schema={z.object({ email: z.email() })}
         defaultValues={{ email: "" }}
-        fields={[{ name: "email", label: t("email"), type: "email", autoComplete: "email" }]}
+        fields={[{ name: "email", label: t("email"), type: "email", autoComplete: "username" }]}
         submitLabel={t("submit")}
         wide
-        onSubmit={() => router.push("/reset-password")}
+        onSubmit={async (values) => {
+          await api("POST", "/auth/forgot", { ...values, language });
+          setSent(true);
+        }}
       />
     </>
   );
@@ -123,22 +183,42 @@ export function ForgotPasswordPage() {
 
 export function ResetPasswordPage() {
   const t = useTranslations("auth.reset");
+  const token = useLinkToken();
+  const client = useQueryClient();
   const router = useRouter();
+  if (!token) {
+    return (
+      <>
+        <AuthHeading title={t("title")} text={t("noLink")} />
+        <Button asChild>
+          <Link href="/forgot-password">{t("newLink")}</Link>
+        </Button>
+      </>
+    );
+  }
   return (
     <>
       <AuthHeading title={t("title")} text={t("text")} />
       <EntityForm
         schema={z
-          .object({ password: text, repeat: z.string() })
+          .object({ password: newPassword, repeat: z.string() })
           .refine((values) => values.password === values.repeat, { path: ["repeat"] })}
         defaultValues={{ password: "", repeat: "" }}
         fields={[
-          { name: "password", label: t("password"), type: "password", autoComplete: "off" },
-          { name: "repeat", label: t("repeat"), type: "password", autoComplete: "off" },
+          {
+            name: "password",
+            label: t("password"),
+            hint: t("passwordHint"),
+            type: "password",
+            autoComplete: "new-password",
+          },
+          { name: "repeat", label: t("repeat"), type: "password", autoComplete: "new-password" },
         ]}
         submitLabel={t("submit")}
         wide
-        onSubmit={() => {
+        onSubmit={async ({ password }) => {
+          await api("POST", "/auth/reset", { token, password });
+          await client.invalidateQueries({ predicate: isAccountData });
           toast(t("done"));
           router.push("/login");
         }}
@@ -147,63 +227,52 @@ export function ResetPasswordPage() {
   );
 }
 
-export function InvitePage() {
-  const t = useTranslations("auth.invite");
-  const roles = useTranslations("roles");
-  return (
-    <>
-      <AuthHeading title={t("title")} text={t("text", { role: roles("viewer") })} />
-      <Button asChild variant="primary" size="lg" className="w-full">
-        <Link href="/c/sample-textiles" onClick={demo.signIn}>
-          {t("submit")}
-        </Link>
-      </Button>
-    </>
-  );
-}
-
 export function CompaniesPage() {
   const t = useTranslations("auth.companies");
   const roles = useTranslations("roles");
-  const { companies, members, user, signedIn } = useDemo();
-  const ready = useDemoReady();
-  const router = useRouter();
-  useEffect(() => {
-    if (ready && !signedIn) router.replace("/login");
-  }, [ready, signedIn, router]);
+  const errorText = useErrorText();
+  const session = useRequiredSession();
+  const companies = useCompanies();
+  const error = session.error ?? companies.error;
 
-  const own = members.filter((member) => member.email === user.email);
   return (
     <>
-      <AuthHeading title={t("title")} text={t("text")} />
-      <ul className="divide-y divide-line border-y border-line">
-        {own.map((member) => {
-          const company = companies.find((item) => item.id === member.companyId);
-          if (!company) return null;
-          return (
-            <li key={member.id}>
+      <AuthHeading title={t("title")} text={companies.data?.length === 0 ? t("none") : t("text")} />
+      {error && (
+        <p role="alert" className="mb-4 rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">
+          {errorText(error)}
+        </p>
+      )}
+      {companies.data && companies.data.length > 0 && (
+        <ul className="divide-y divide-line border-y border-line">
+          {companies.data.map((company) => (
+            <li key={company.id}>
               <Link
                 href={`/c/${company.slug}`}
                 className="flex items-center gap-3 py-3.5 hover:text-brand-ink"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">{company.name}</span>
-                <Badge>{roles(member.role)}</Badge>
+                <Badge>{roles(company.role)}</Badge>
                 <ChevronRight aria-hidden className="size-4 text-ink-muted" />
               </Link>
             </li>
-          );
-        })}
-      </ul>
-      <Button asChild className="mt-5">
-        <Link href="/onboarding">{t("create")}</Link>
-      </Button>
+          ))}
+        </ul>
+      )}
+      {companies.data && (
+        <Button asChild className="mt-5">
+          <Link href="/onboarding">{t("create")}</Link>
+        </Button>
+      )}
     </>
   );
 }
 
 export function OnboardingPage() {
   const t = useTranslations("auth.onboarding");
+  const client = useQueryClient();
   const router = useRouter();
+  useRequiredSession();
   return (
     <>
       <AuthHeading title={t("title")} text={t("text")} />
@@ -216,9 +285,10 @@ export function OnboardingPage() {
         ]}
         submitLabel={t("submit")}
         wide
-        onSubmit={(values) => {
-          demo.signIn();
-          router.push(`/c/${demo.addCompany(values)}`);
+        onSubmit={async (values) => {
+          const company = await api<Company>("POST", "/companies", values);
+          await client.invalidateQueries({ predicate: isAccountData });
+          router.push(`/c/${company.slug}`);
         }}
       />
     </>

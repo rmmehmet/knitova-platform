@@ -26,7 +26,7 @@ export default function FrontPage() {
             <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-on-navy-muted">{t("lead")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="primary" size="lg">
-                <Link href="/login">{t("tryDemo")}</Link>
+                <Link href="/register">{t("tryDemo")}</Link>
               </Button>
               <Button asChild variant="navy" size="lg" className="border border-navy-line">
                 <Link href="/how-it-works">{t("seeHow")}</Link>

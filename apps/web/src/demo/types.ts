@@ -1,8 +1,8 @@
-/** Example data until accounts and storage exist. Nothing here reaches a server. */
+/** Example data until designs are stored by the API. Nothing here reaches a server. */
 
-export const ROLES = ["owner", "admin", "designer", "technician", "viewer"] as const;
-export type Role = (typeof ROLES)[number];
+import type { Role } from "@/features/workspace/permissions";
 
+/** An invented company for the platform admin pages. */
 export type Company = {
   id: string;
   slug: string;
@@ -20,14 +20,6 @@ export type Member = {
   email: string;
   role: Role;
   joinedAt: string;
-};
-
-export type Invitation = {
-  id: string;
-  companyId: string;
-  email: string;
-  role: Role;
-  createdAt: string;
 };
 
 export type Project = {
@@ -122,12 +114,8 @@ export const ACTIVITY_KINDS = [
   "design_returned",
   "design_deleted",
   "member_invited",
-  "invitation_cancelled",
-  "role_changed",
-  "member_removed",
   "machine_added",
   "machine_removed",
-  "company_created",
   "company_updated",
   "company_suspended",
   "company_reactivated",
@@ -144,11 +132,8 @@ export type Activity = {
 };
 
 export type DemoState = {
-  signedIn: boolean;
-  user: { name: string; email: string };
   companies: Company[];
   members: Member[];
-  invitations: Invitation[];
   projects: Project[];
   designs: Design[];
   machines: Machine[];

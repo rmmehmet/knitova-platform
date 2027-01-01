@@ -20,6 +20,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <Shell
       navLabel={t("navigation")}
+      demoNotice={t("demoNotice")}
       context={
         <p className="rounded-md bg-navy-raised px-3 py-2 text-sm">
           <span className="block font-medium">{t("label")}</span>

@@ -80,7 +80,7 @@ export function Studio({ design }: { design: Design }) {
   const download = async () => {
     setDownloading(true);
     try {
-      await downloadPackage({ ...draft, language }, slugFor(draft.settings.title, []));
+      await downloadPackage({ ...draft, language }, slugFor(draft.settings.title));
     } catch (problem) {
       toast.error(problem instanceof SettingsProblem ? problem.messages.join(" ") : t("offlineTitle"));
     } finally {

@@ -18,6 +18,7 @@ from handoff.texts import TEXTS, Language
 from knit_engine.pattern import BeaniePattern
 from knit_engine.validation import ValidationReport
 from pipeline.build import BuildResult, SectionSize, build_beanie
+from pipeline.problems import setting_problems
 from pipeline.settings import BeanieSettings
 from pipeline.texts import COMMAND_TEXTS, Problem, SettingsError
 from vision_engine.image_input import ImageInputError, load_image
@@ -36,7 +37,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     except SettingsError as error:
         return _fail(error.text(language))
     except ValidationError as error:
-        return _fail(texts.wrong_settings, *_setting_problems(error, language))
+        return _fail(texts.wrong_settings, *setting_problems(error, language))
     except ExportBlockedError as error:
         return _fail(texts.not_written, *_problems(result.pattern, error.report, language))
 
@@ -109,25 +110,6 @@ def _write(
         raise SettingsError(Problem.OUTPUT_EXISTS, folder=folder) from error
     except OSError as error:
         raise SettingsError(Problem.OUTPUT_FAILED, folder=folder, detail=error.strerror) from error
-
-
-def _setting_problems(error: ValidationError, language: Language) -> Iterator[str]:
-    texts = COMMAND_TEXTS[language]
-    for detail in error.errors():
-        name = ".".join(str(part) for part in detail["loc"])
-        if detail["type"] in ("missing", "union_tag_not_found"):
-            yield texts.missing.format(name=name)
-        elif detail["type"] == "extra_forbidden":
-            yield texts.unknown.format(name=name)
-        else:
-            line = texts.invalid.format(name=name, value=str(detail["input"])[:60])
-            expected = _expected(detail.get("ctx", {}))
-            yield f"{line} ({texts.expected.format(expected=expected)})" if expected else line
-
-
-def _expected(context: dict[str, Any]) -> str:
-    signs = {"expected": "", "expected_tags": "", "gt": "> ", "ge": "≥ ", "lt": "< ", "le": "≤ "}
-    return ", ".join(f"{sign}{context[key]}" for key, sign in signs.items() if key in context)
 
 
 def _sizes(result: BuildResult, language: Language) -> Iterator[str]:

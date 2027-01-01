@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, and the pattern checks.
-- **Next:** flat artwork to stitch grid.
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, and artwork conversion and placement. The Vision Engine opens image files safely.
+- **Next:** plan the exports: grid image, data file, technical sheet, preview.
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture

@@ -20,9 +20,12 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 
 ## Colour mapping
 1. Convert to a perceptual colour space (CIELAB).
-2. Reduce to the number of yarn colours the user allows, with a fixed random seed where one is needed.
-3. Let the user map each result to a real yarn.
-4. Assign each cell to one colour. Dithering is off: it creates isolated stitches.
+2. Reduce to the number of yarn colours the user allows. No randomness is used, so results repeat.
+3. Give each stitch the most common colour among 64 evenly spaced samples beneath it. Dithering is off: it creates isolated stitches. Lines thinner than about half a stitch can disappear.
+4. Let the user map each result to a real yarn.
+
+## Motif placement
+The user gives the motif width in stitches; its height follows from the gauge. A motif is centred once or repeated from row 0, stitch 0. If a repeat does not fit, it is cut at the far edge and the leftover stitches and rows are reported.
 
 ## Design IR, draft 0
 | Field | Meaning |

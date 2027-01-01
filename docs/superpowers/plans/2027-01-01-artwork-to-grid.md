@@ -59,7 +59,7 @@
 - `rows_for_artwork(pixel_width: int, pixel_height: int, stitches: int, gauge: Gauge) -> int` = stitches × height ÷ width × stitch aspect ratio, halves up; below 1 raises `DimensionError`
 - `artwork_to_grid(pixels: NDArray[np.uint8], stitches: int, rows: int, max_colors: int) -> ArtworkGrid`
 
-**Method:** convert to CIELAB; k-means from a fixed starting choice (most common colour first, then repeatedly the colour farthest from those chosen); each stitch takes the most common colour among its pixels, ties going to the lower index. Colours are ordered by number of stitches, most first, then by hex value. Colours that win no stitch are left out. When there are more stitches than pixels, each stitch takes its nearest pixel.
+**Method:** convert to CIELAB; k-means from a fixed starting choice (most common colour first, then repeatedly a common colour far from those chosen, so single noisy pixels are not picked); each stitch takes the most common colour among 64 evenly spaced samples, ties going to the lower index. Colours are ordered by number of stitches, most first, then by hex value. Colours that win no stitch are left out.
 
 - [ ] **Tests:** a square image at 20 × 28 gauge and 20 stitches needs 28 rows; an L-shaped motif comes out with its foot at row 0 and on its original side; a two-colour image with `max_colors=4` returns two colours with their exact hex values; softened edges between two colours with `max_colors=2` add no third colour; slight noise on a two-colour image gives the same cells as the clean image; 4 × 4 pixels to 10 × 10 stitches works; two runs are equal; `max_colors`, `stitches` or `rows` of 0 raise `ValueError`.
 - [ ] **Implement, run all checks.** Commit: `feat(knit): convert artwork to stitch grid`

@@ -1,22 +1,44 @@
-"""The API. For now it only calculates designs, for use on this computer.
+"""The API: accounts, companies and design calculation, for use on this computer.
 
-There are no accounts yet, so it must not be reachable from a network.
+Designs are not stored yet, and calculating one needs no login, so the API must not be
+reachable from a network.
 """
 
-from fastapi import FastAPI, Request
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from handoff.package import ExportBlockedError
 from handoff.texts import TEXTS, Language
-from knitova_api.designs import router
+from knitova_api.accounts.routes import router as accounts
+from knitova_api.companies.routes import router as companies
+from knitova_api.config import settings
+from knitova_api.designs import router as designs
+from knitova_api.errors import ApiError, api_error, invalid_request
 from pipeline.problems import setting_problems
 from pipeline.texts import COMMAND_TEXTS, SettingsError
 
 app = FastAPI(title="KNITOVA API", version="0.0.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-app.include_router(router)
+for router in (accounts, companies, designs):
+    app.include_router(router)
+app.exception_handler(ApiError)(api_error)
+app.exception_handler(RequestValidationError)(invalid_request)
+
+
+@app.middleware("http")
+async def _refuse_other_sites(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Browsers name the site that sends a change. Only the web interface may send one."""
+    origin = request.headers.get("origin")
+    if origin and request.method not in ("GET", "HEAD") and origin != settings().web_url:
+        return JSONResponse({"code": "other_site"}, status_code=403)
+    return await call_next(request)
 
 
 class Health(BaseModel):

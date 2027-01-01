@@ -1,0 +1,112 @@
+"""Database tables and transactions.
+
+Row-level security reads the user and company of the current transaction. Without them, no
+company or membership row is visible.
+"""
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from functools import cache
+from uuid import UUID
+
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKey,
+    LargeBinary,
+    MetaData,
+    Table,
+    Text,
+    Uuid,
+    create_engine,
+    func,
+    select,
+)
+from sqlalchemy.engine import Connection, Engine
+
+from knitova_api.config import settings
+
+metadata = MetaData()
+
+
+def _time(name: str, *, default: bool = False) -> Column[object]:
+    return Column(
+        name,
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now() if default else None,
+    )
+
+
+users = Table(
+    "users",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("email", Text, nullable=False, unique=True),
+    Column("name", Text, nullable=False),
+    Column("password_hash", Text, nullable=False),
+    Column("confirmed_at", DateTime(timezone=True)),
+    _time("created_at", default=True),
+)
+sessions = Table(
+    "sessions",
+    metadata,
+    Column("token_hash", LargeBinary, primary_key=True),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+    _time("created_at", default=True),
+    _time("expires_at"),
+)
+email_tokens = Table(
+    "email_tokens",
+    metadata,
+    Column("token_hash", LargeBinary, primary_key=True),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("purpose", Text, nullable=False),
+    _time("expires_at"),
+)
+attempts = Table(
+    "attempts",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("key", LargeBinary, nullable=False, index=True),
+    _time("at", default=True),
+)
+companies = Table(
+    "companies",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("slug", Text, nullable=False, unique=True),
+    Column("name", Text, nullable=False),
+    Column("country", Text, nullable=False),
+    _time("created_at", default=True),
+)
+memberships = Table(
+    "memberships",
+    metadata,
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), primary_key=True),
+    Column("user_id", ForeignKey("users.id"), primary_key=True, index=True),
+    Column("role", Text, nullable=False),
+    _time("joined_at", default=True),
+)
+
+
+@cache
+def _engine() -> Engine:
+    return create_engine(
+        settings().database_url.get_secret_value(), hide_parameters=True, pool_pre_ping=True
+    )
+
+
+@contextmanager
+def transaction(
+    *, user_id: UUID | str | None = None, company_id: UUID | str | None = None
+) -> Iterator[Connection]:
+    """One transaction that sees the rows of this user and company. An error undoes it."""
+    with _engine().begin() as connection:
+        connection.execute(
+            select(
+                func.set_config("app.user_id", str(user_id or ""), True),
+                func.set_config("app.company_id", str(company_id or ""), True),
+            )
+        )
+        yield connection

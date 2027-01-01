@@ -1,0 +1,22 @@
+from functools import cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """Values from the environment, or from the `.env` file in the repository."""
+
+    model_config = SettingsConfigDict(env_prefix="KNITOVA_", env_file=ROOT / ".env", extra="ignore")
+
+    database_url: SecretStr
+    migration_database_url: SecretStr
+    web_url: str = "http://localhost:3000"
+
+
+@cache
+def settings() -> Settings:
+    return Settings()

@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, and artwork conversion and placement. The Vision Engine opens image files safely.
-- **Next:** plan the exports: grid image, data file, technical sheet, preview.
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, and artwork conversion and placement. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview.
+- **Next:** command-line tool (`docs/superpowers/plans/2027-01-01-command-line-tool.md`), then photo analysis, which needs real beanie photos.
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -17,11 +17,13 @@ Photos and text → Vision/AI (proposes) → Design Spec (user confirms) → Kni
 | `apps/web` | Next.js interface |
 | `apps/api` | FastAPI backend |
 | `packages/knit_engine` | Deterministic textile logic |
+| `packages/handoff` | Technician handoff files |
 | `packages/vision_engine` | Photo analysis |
 | `packages/ai_engine` | Language to Design Spec |
 | `packages/machine_engine` | Machine profiles and adapters |
 | `infra` | Docker and CI/CD |
 | `fixtures` | Shareable test data |
+| `output/` | Generated packages; git-ignored |
 | `private/` | Confidential factory files; git-ignored |
 | `docs` | Project documents |
 

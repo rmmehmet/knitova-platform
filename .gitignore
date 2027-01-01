@@ -8,6 +8,9 @@
 # Confidential factory material: programs, customer designs, vendor manuals
 private/
 
+# Generated handoff packages
+/output/
+
 # Python
 __pycache__/
 *.py[cod]

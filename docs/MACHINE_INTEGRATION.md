@@ -12,9 +12,12 @@
 | Importable image or grid formats | Unconfirmed, requested from factory |
 
 ## Handoff package
-- **Grid image:** indexed colour, one pixel per stitch, no smoothing. PNG is provisional until O-002 is answered.
+- **Grid images:** one per section, indexed colour, one pixel per stitch, first knitted row at the bottom, no smoothing. PNG is provisional until O-002 is answered.
 - **Design IR (JSON):** complete structured pattern.
-- **Technical sheet (PDF):** counts, gauge, target and calculated size, yarns, sections, and all warnings.
+- **Technical sheet (PDF):** counts, gauge, target and calculated size, yarns, sections, all warnings, and the checks that did not run. Turkish by default, English on request.
+- **Preview (HTML):** the pattern with real stitch proportions; opens in any browser without internet.
+
+A pattern with errors produces no package.
 
 Every sheet states: **"Requires technician review – not a machine program."**
 

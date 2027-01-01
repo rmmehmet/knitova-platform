@@ -7,6 +7,7 @@ Exact versions are pinned when each component is first created.
 | Core engine | Python, Pydantic, NumPy | Phase 1 |
 | Image processing | OpenCV; Pillow for opening files | Phase 1 |
 | Product segmentation | Small pretrained model run locally; not chosen, licence must allow commercial use | Phase 1 |
+| Technical sheet | ReportLab with the DejaVu Sans font | Phase 1 |
 | Web | Next.js, React, TypeScript, Tailwind CSS | Phase 2 |
 | Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
 | API | FastAPI, SQLAlchemy, Alembic | Phase 3 |

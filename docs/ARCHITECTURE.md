@@ -22,6 +22,7 @@ One deployable backend with strict internal boundaries. Workers use the same cod
 | AI Engine | Language to proposed Design Spec, clarification questions | Produce stitches or machine commands |
 | Knit Engine | Stitch calculations, Design IR, textile validation | Import web, database, AI or manufacturer code |
 | Machine Engine | Profiles, constraints, adapters, file validation | Guess undocumented formats |
+| Handoff | Grid images, technical sheet, preview | Change the pattern or hide a check that did not run |
 | API | Accounts, tenancy, authorization, projects, files, jobs | Contain textile logic |
 | Design Studio | Editing, preview, versions | Be the only place a rule is enforced |
 

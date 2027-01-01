@@ -1,6 +1,6 @@
 # Motif Editor: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A. Changed: instead of a question, the image, width and number of colours are locked until the corrections are removed, which is confirmed. Konva.js was not needed (D-018).
 
 **Goal:** A designer corrects the motif stitch by stitch in the browser. Today the engine turns the image into stitches, and a wrong stitch can only be fixed by changing the image.
 

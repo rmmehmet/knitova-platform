@@ -13,7 +13,7 @@ Each phase starts only after the product owner approves it. No dates are given b
 | **6. Mobile** | Android and iOS app on the same API | Approved for store release |
 | **7. Expansion** | More products, machines and simulation | Defined later |
 
-The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine. Accounts, companies, roles, invitations, projects, saved designs, reference photos, machines and activity are real; the admin panel shows invented examples.
+The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine. Accounts, companies, roles, invitations, projects, saved designs, motif corrections, reference photos, machines and activity are real; the admin panel shows invented examples.
 
 Pilot use by a second company requires Phase 3. Machine-format research for Phase 5 can run alongside earlier phases.
 

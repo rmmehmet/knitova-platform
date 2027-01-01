@@ -21,6 +21,8 @@
 | D-014 | 2027-01-01 | Motif images are stored in the database, next to the design version | Nothing new to run, and the same row-level security protects them. Product photos will go to file storage when photo upload is built. |
 | D-015 | 2027-01-01 | Every member sees the activity on projects, designs and machines. Only Owner and Admin see changes to people and roles | Colleagues can follow the work, while access changes stay with those responsible. |
 | D-016 | 2027-01-01 | During development, photo files are kept in a private folder on the computer instead of MinIO | Nothing new to install. Only `storage.py` knows the folder; S3-compatible storage replaces it before the system is published. |
+| D-017 | 2027-01-01 | Corrections are made in one motif and appear in every repeat; while there are corrections, the image, width and number of colours are locked | A new fabric size keeps the corrections. One single repeat cannot be different. |
+| D-018 | 2027-01-01 | The motif editor draws with the browser's own canvas instead of Konva.js | A motif of 200 by 200 stitches reacts in about 7 ms (development build), and no new dependency is needed. Konva.js stays an option if the editor needs movable objects. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |

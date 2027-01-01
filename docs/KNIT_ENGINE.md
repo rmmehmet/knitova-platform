@@ -27,6 +27,8 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 ## Motif placement
 The user gives the motif width in stitches; its height follows from the gauge. A motif is centred once or repeated from row 0, stitch 0. If a repeat does not fit, it is cut at the far edge and the leftover stitches and rows are reported.
 
+A motif may carry a grid corrected by hand (`motif.grid` in the settings): its colours, and one text for each row with the first knitted row first. Each character is a colour position from 0, as a hexadecimal digit. The corrected grid replaces the one made from the image, so every repeat changes (D-017). It keeps its stitches and rows when the gauge changes; the number of rows that the image would need is reported with it.
+
 ## Design IR, version 0.3
 | Field | Meaning |
 |---|---|

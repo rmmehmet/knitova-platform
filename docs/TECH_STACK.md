@@ -9,7 +9,7 @@ Exact versions are pinned when each component is first created.
 | Product segmentation | Small pretrained model run locally; not chosen, licence must allow commercial use | Phase 1 |
 | Technical sheet | ReportLab with the DejaVu Sans font | Phase 1 |
 | Web | Next.js, React, TypeScript, Tailwind CSS, Radix UI, next-intl, TanStack Query, React Hook Form, Zod | In use |
-| Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
+| Pattern canvas | The browser's own canvas (D-018); Konva.js if movable objects are needed | In use |
 | API | FastAPI, SQLAlchemy, Alembic, argon2-cffi | In use, local only |
 | Data | PostgreSQL | In use, local only |
 | Files | Private folder `.storage/` during development (D-016); S3-compatible storage | Folder in use; S3 before publication |

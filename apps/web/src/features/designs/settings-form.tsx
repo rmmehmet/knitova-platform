@@ -1,22 +1,30 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { Grid3x3, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 
-import type { Draft } from "./engine";
+import type { Draft, MotifView } from "./engine";
+import { MotifEditor } from "./motif-editor";
 import { SAMPLE_MOTIF_IMAGE } from "./sample-motif-image";
 import type { BeanieSettings, CrownClosing, Structure } from "./types";
 
 const MAX_MOTIF_BYTES = 1024 * 1024;
 
-type FormProps = { draft: Draft; onChange: (draft: Draft) => void; disabled: boolean };
+type FormProps = {
+  draft: Draft;
+  onChange: (draft: Draft) => void;
+  disabled: boolean;
+  /** The calculated motif, once it belongs to this draft. */
+  motif?: MotifView;
+};
 
-export function SettingsForm({ draft, onChange, disabled }: FormProps) {
+export function SettingsForm({ draft, onChange, disabled, motif: calculated }: FormProps) {
   const t = useTranslations("studio.form");
   const { settings, motif } = draft;
   const { body, cuff } = settings;
@@ -129,6 +137,7 @@ export function SettingsForm({ draft, onChange, disabled }: FormProps) {
         <div className="col-span-2">
           <Choice
             label={t("colorSource")}
+            disabled={Boolean(settings.motif?.grid)}
             value={settings.motif ? "motif" : "single"}
             options={{ single: t("single"), motif: t("motif") }}
             onChange={setColorSource}
@@ -169,6 +178,7 @@ export function SettingsForm({ draft, onChange, disabled }: FormProps) {
         {settings.motif && (
           <MotifFields
             image={motif}
+            calculated={calculated}
             motif={settings.motif}
             onChange={(change, image) =>
               onChange({
@@ -265,18 +275,20 @@ const Group = ({ title, text, children }: { title: string; text?: string; childr
 
 type ChoiceProps<Value extends string> = {
   label: string;
+  disabled?: boolean;
   value: Value;
   options: Record<Value, string>;
   onChange: (value: Value) => void;
 };
 
-function Choice<Value extends string>({ label, value, options, onChange }: ChoiceProps<Value>) {
+function Choice<Value extends string>({ label, value, options, disabled, onChange }: ChoiceProps<Value>) {
   return (
     <Field label={label}>
       {(attributes) => (
         <Select
           {...attributes}
           value={value}
+          disabled={disabled}
           onChange={(event) => onChange(event.target.value as Value)}
         >
           {(Object.entries(options) as [Value, string][]).map(([key, text]) => (
@@ -290,13 +302,13 @@ function Choice<Value extends string>({ label, value, options, onChange }: Choic
   );
 }
 
-type NumberFieldProps = { label: string; whole?: boolean } & (
+type NumberFieldProps = { label: string; whole?: boolean; disabled?: boolean } & (
   | { optional: true; value?: number; onChange: (value: number | undefined) => void }
   | { optional?: false; value: number; onChange: (value: number) => void }
 );
 
 /** Keeps what is typed; passes on only complete numbers. */
-function NumberField({ label, whole, ...props }: NumberFieldProps) {
+function NumberField({ label, whole, disabled, ...props }: NumberFieldProps) {
   const t = useTranslations("studio.form");
   const decimal = useLocale() === "tr" ? "," : ".";
   const [typed, setTyped] = useState<string | null>(null);
@@ -317,6 +329,7 @@ function NumberField({ label, whole, ...props }: NumberFieldProps) {
           {...attributes}
           inputMode={whole ? "numeric" : "decimal"}
           className="tabular-nums"
+          disabled={disabled}
           value={shown}
           onChange={(event) => {
             const text = event.target.value;
@@ -460,12 +473,17 @@ type Motif = NonNullable<BeanieSettings["motif"]>;
 type MotifProps = {
   image?: string;
   motif: Motif;
+  calculated?: MotifView;
   onChange: (change: Partial<Motif>, image?: string) => void;
 };
 
-function MotifFields({ image, motif, onChange }: MotifProps) {
+function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
   const t = useTranslations("studio.form");
   const input = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState<MotifView>();
+  const [removing, setRemoving] = useState(false);
+  // A new image, width or number of colours makes a new grid, so corrections come off first.
+  const corrected = Boolean(motif.grid);
 
   const load = (file: File) => {
     if (!["image/png", "image/jpeg"].includes(file.type) || file.size > MAX_MOTIF_BYTES) {
@@ -491,7 +509,7 @@ function MotifFields({ image, motif, onChange }: MotifProps) {
         )}
         <div className="grid min-w-0 gap-1">
           <p className="truncate text-sm">{motif.image}</p>
-          <Button onClick={() => input.current?.click()}>
+          <Button disabled={corrected} onClick={() => input.current?.click()}>
             <Upload aria-hidden /> {t("chooseImage")}
           </Button>
           <input
@@ -512,12 +530,14 @@ function MotifFields({ image, motif, onChange }: MotifProps) {
       <NumberField
         label={t("motifStitches")}
         whole
+        disabled={corrected}
         value={motif.stitches}
         onChange={(stitches) => onChange({ stitches })}
       />
       <NumberField
         label={t("motifColors")}
         whole
+        disabled={corrected}
         value={motif.max_colors}
         onChange={(max_colors) => onChange({ max_colors })}
       />
@@ -529,6 +549,44 @@ function MotifFields({ image, motif, onChange }: MotifProps) {
           onChange={(placement) => onChange({ placement })}
         />
       </div>
+      <div className="col-span-2 grid justify-items-start gap-2">
+        <Button disabled={!calculated} onClick={() => setEditing(calculated)}>
+          <Grid3x3 aria-hidden /> {t("editStitches")}
+        </Button>
+        {corrected ? (
+          <>
+            <p className="text-xs text-ink-muted">{t("corrected")}</p>
+            {calculated && calculated.image_rows !== calculated.rows.length && (
+              <p className="text-xs text-warn-ink">
+                {t("stretched", { rows: calculated.rows.length, needed: calculated.image_rows })}
+              </p>
+            )}
+            <Button variant="danger" onClick={() => setRemoving(true)}>
+              {t("removeCorrections")}
+            </Button>
+          </>
+        ) : (
+          <p className="text-xs text-ink-muted">{t("editHint")}</p>
+        )}
+      </div>
+      {editing && (
+        <MotifEditor
+          motif={editing}
+          onApply={({ colors, rows }) => {
+            onChange({ grid: { colors, rows } });
+            setEditing(undefined);
+          }}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+      <ConfirmDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title={t("removeCorrectionsTitle")}
+        description={t("removeCorrectionsText")}
+        confirmLabel={t("removeCorrections")}
+        onConfirm={() => onChange({ grid: undefined })}
+      />
     </>
   );
 }

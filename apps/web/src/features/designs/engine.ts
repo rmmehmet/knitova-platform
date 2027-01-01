@@ -1,6 +1,9 @@
 import { api, send } from "@/features/session/api";
 
-import type { BeanieSettings } from "./types";
+import type { BeanieSettings, MotifGrid } from "./types";
+
+/** One motif, and the rows its image would need at this gauge. */
+export type MotifView = MotifGrid & { image_rows: number; width_mm: number; height_mm: number };
 
 /** The answer of the preview. Sections are in knitting order. */
 export type DesignPreview = {
@@ -18,6 +21,7 @@ export type DesignPreview = {
   differences: { kind: "cuff" | "body" | "crown"; width_mm: number | null; height_mm: number }[];
   leftover_stitches: number;
   leftover_rows: number;
+  motif: MotifView | null;
   problems: {
     severity: "error" | "warning";
     heading: string;

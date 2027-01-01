@@ -14,6 +14,9 @@ export type CrownClosing =
   | { kind: "gathered" }
   | { kind: "seam" };
 
+/** A motif corrected by hand. The first row is knitted first; see `MotifGrid` in the pipeline. */
+export type MotifGrid = { colors: string[]; rows: string[] };
+
 /** The settings file of the pipeline package, as JSON. */
 export type BeanieSettings = {
   title: string;
@@ -30,6 +33,7 @@ export type BeanieSettings = {
     stitches: number;
     placement: "repeated" | "centered";
     max_colors: number;
+    grid?: MotifGrid;
   };
   cuff?: { height_mm: number; structure: Structure; color: number; gauge: Gauge };
   body: { height_mm: number; structure: Structure; gauge: Gauge };

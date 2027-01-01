@@ -63,7 +63,7 @@ export function Studio({ design }: { design: Design }) {
   const project = projects.find((item) => item.id === design.project_id);
 
   const settled = useSettled(draft, 300);
-  const { data: current, error, isFetching, refetch } = useQuery({
+  const { data: current, error, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: ["preview", company.id, settled, language],
     queryFn: ({ signal }) => fetchPreview(company.id, settled, language, signal),
     placeholderData: keepPreviousData,
@@ -74,6 +74,9 @@ export function Studio({ design }: { design: Design }) {
   // Keep the last good drawing in view while the settings have an error.
   const [data, setData] = useState(current);
   if (current && current !== data) setData(current);
+
+  // The motif on the screen may be edited only when it belongs to these settings.
+  const motif = (settled === draft && !isPlaceholderData && !error && current?.motif) || undefined;
 
   useEffect(() => {
     if (!changed) return;
@@ -254,7 +257,7 @@ export function Studio({ design }: { design: Design }) {
 
       <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:max-xl:grid-rows-[32rem_auto] xl:h-[calc(100dvh-14.5rem)] xl:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
         <div className="min-h-0 overflow-y-auto border-line max-lg:order-2 max-lg:border-t lg:border-r">
-          <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} />
+          <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} motif={motif} />
         </div>
         <div
           className="relative flex h-[60dvh] min-w-0 flex-col max-lg:order-1 lg:h-auto lg:min-h-0"

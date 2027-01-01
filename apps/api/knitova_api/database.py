@@ -1,7 +1,7 @@
 """Database tables and transactions.
 
 Row-level security reads the user and company of the current transaction. Without them, no
-company or membership row is visible.
+row that belongs to a company is visible.
 """
 
 from collections.abc import Iterator
@@ -10,9 +10,11 @@ from functools import cache
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     Column,
     DateTime,
     ForeignKey,
+    Integer,
     LargeBinary,
     MetaData,
     Table,
@@ -87,6 +89,49 @@ memberships = Table(
     Column("user_id", ForeignKey("users.id"), primary_key=True, index=True),
     Column("role", Text, nullable=False),
     _time("joined_at", default=True),
+)
+
+invitations = Table(
+    "invitations",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    Column("email", Text, nullable=False),
+    Column("role", Text, nullable=False),
+    Column("token_hash", LargeBinary, nullable=False, unique=True),
+    _time("created_at", default=True),
+    _time("expires_at"),
+)
+projects = Table(
+    "projects",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("customer", Text, nullable=False),
+    Column("description", Text, nullable=False),
+    _time("created_at", default=True),
+)
+designs = Table(
+    "designs",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    Column("project_id", ForeignKey("projects.id", ondelete="CASCADE"), nullable=False),
+    Column("status", Text, nullable=False),
+    _time("created_at", default=True),
+)
+# JSON, not JSONB: the settings come back exactly as they were saved.
+design_versions = Table(
+    "design_versions",
+    metadata,
+    Column("design_id", ForeignKey("designs.id", ondelete="CASCADE"), primary_key=True),
+    Column("number", Integer, primary_key=True),
+    Column("company_id", Uuid, nullable=False),
+    _time("saved_at", default=True),
+    Column("author_id", ForeignKey("users.id"), nullable=False),
+    Column("settings", JSON, nullable=False),
+    Column("motif", LargeBinary),
 )
 
 

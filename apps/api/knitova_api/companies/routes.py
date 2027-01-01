@@ -1,19 +1,18 @@
 import re
 import secrets
 import unicodedata
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import datetime
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
 from knitova_api.accounts.security import SignedIn
-from knitova_api.companies.permissions import ALLOWED, Permission, Role
+from knitova_api.companies.access import as_member
+from knitova_api.companies.permissions import Permission, Role
 from knitova_api.database import companies, memberships, transaction, users
 from knitova_api.errors import ApiError
 from knitova_api.fields import Name
@@ -42,34 +41,6 @@ class Member(BaseModel):
 
 class RoleChange(BaseModel):
     role: Role
-
-
-@contextmanager
-def _as_member(
-    user_id: UUID, company_id: UUID, permission: Permission | None = None
-) -> Iterator[tuple[Connection, Role]]:
-    """A transaction inside one company, after checking membership and role.
-
-    Changes lock the company, so that they run one after another.
-    """
-    with transaction(user_id=user_id) as connection:
-        own = select(memberships.c.role).where(
-            memberships.c.user_id == user_id, memberships.c.company_id == company_id
-        )
-        if connection.execute(own).one_or_none() is None:
-            raise ApiError(404, "not_found")
-        connection.execute(select(func.set_config("app.company_id", str(company_id), True)))
-        if permission:
-            connection.execute(
-                select(companies.c.id).where(companies.c.id == company_id).with_for_update()
-            )
-        # Read again: an earlier change may have removed this member while we waited.
-        role = connection.execute(own).scalar_one_or_none()
-        if role is None:
-            raise ApiError(404, "not_found")
-        if permission and role not in ALLOWED[permission]:
-            raise ApiError(403, "forbidden")
-        yield connection, Role(role)
 
 
 def slug_for(name: str) -> str:
@@ -115,7 +86,7 @@ def create(body: CompanyDetails, user_id: SignedIn) -> Company:
 
 @router.patch("/{company_id}")
 def change(company_id: UUID, body: CompanyDetails, user_id: SignedIn) -> Company:
-    with _as_member(user_id, company_id, Permission.MANAGE_COMPANY) as (connection, role):
+    with as_member(user_id, company_id, Permission.MANAGE_COMPANY) as (connection, role):
         slug = connection.execute(
             update(companies)
             .where(companies.c.id == company_id)
@@ -127,7 +98,7 @@ def change(company_id: UUID, body: CompanyDetails, user_id: SignedIn) -> Company
 
 @router.get("/{company_id}/members")
 def list_members(company_id: UUID, user_id: SignedIn) -> list[Member]:
-    with _as_member(user_id, company_id) as (connection, _):
+    with as_member(user_id, company_id) as (connection, _):
         rows = connection.execute(
             select(memberships, users.c.name, users.c.email)
             .join(users, users.c.id == memberships.c.user_id)
@@ -139,7 +110,7 @@ def list_members(company_id: UUID, user_id: SignedIn) -> list[Member]:
 
 @router.patch("/{company_id}/members/{member_id}", status_code=204)
 def change_role(company_id: UUID, member_id: UUID, body: RoleChange, user_id: SignedIn) -> None:
-    with _as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, role):
+    with as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, role):
         if body.role is Role.OWNER and role is not Role.OWNER:
             raise ApiError(403, "forbidden")
         _check_may_lose_role(connection, company_id, member_id, role, body.role)
@@ -152,7 +123,7 @@ def change_role(company_id: UUID, member_id: UUID, body: RoleChange, user_id: Si
 
 @router.delete("/{company_id}/members/{member_id}", status_code=204)
 def remove_member(company_id: UUID, member_id: UUID, user_id: SignedIn) -> None:
-    with _as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, role):
+    with as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, role):
         _check_may_lose_role(connection, company_id, member_id, role, None)
         connection.execute(
             delete(memberships).where(

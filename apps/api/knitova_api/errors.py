@@ -16,6 +16,10 @@ Code = Literal[
     "not_found",
     "forbidden",
     "last_owner",
+    "already_member",
+    "other_address",
+    "version_conflict",
+    "status_changed",
 ]
 
 

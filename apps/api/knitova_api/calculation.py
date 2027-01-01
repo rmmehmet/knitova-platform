@@ -1,4 +1,4 @@
-"""Calculate a design with the engines. Nothing is stored."""
+"""Calculate a design with the engines."""
 
 import base64
 import binascii
@@ -9,7 +9,6 @@ from typing import Any, Literal
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
-from fastapi import APIRouter, Response
 from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,12 +25,10 @@ from pipeline.settings import BeanieSettings
 from pipeline.texts import Problem, SettingsError
 from vision_engine.image_input import ImageInputError, load_image
 
-router = APIRouter(prefix="/api/v1/designs", tags=["designs"])
-
 _MAX_MOTIF_BASE64 = 7_000_000  # About 5 MB of image data; a protective limit.
 
 
-class DesignRequest(BaseModel):
+class DesignInput(BaseModel):
     """Settings of one beanie. They are checked separately for readable messages."""
 
     model_config = ConfigDict(extra="forbid")
@@ -95,8 +92,7 @@ class DesignPreview(BaseModel):
     can_export: bool
 
 
-@router.post("/preview")
-def preview(request: DesignRequest) -> DesignPreview:
+def calculate_preview(request: DesignInput) -> DesignPreview:
     settings, result = _build(request)
     pattern = result.pattern
     report = validate_pattern(pattern, settings.limits)
@@ -145,8 +141,7 @@ def preview(request: DesignRequest) -> DesignPreview:
     )
 
 
-@router.post("/package", response_class=Response)
-def package(request: DesignRequest) -> Response:
+def zip_package(request: DesignInput) -> bytes:
     """Return the handoff package as one zip file."""
     settings, result = _build(request)
     buffer = BytesIO()
@@ -156,19 +151,21 @@ def package(request: DesignRequest) -> Response:
         with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
             for path in sorted(folder.iterdir()):
                 archive.write(path, path.name)
-    return Response(
-        buffer.getvalue(),
-        media_type="application/zip",
-        headers={"Content-Disposition": 'attachment; filename="knitova-package.zip"'},
-    )
+    return buffer.getvalue()
 
 
-def _build(request: DesignRequest) -> tuple[BeanieSettings, BuildResult]:
+def check(request: DesignInput) -> bytes | None:
+    """Refuse a design that cannot be calculated. Return the image data of its motif."""
+    settings, _ = _build(request)
+    return base64.b64decode(request.motif_base64 or "") if settings.motif else None
+
+
+def _build(request: DesignInput) -> tuple[BeanieSettings, BuildResult]:
     settings = BeanieSettings.model_validate(request.settings)
     return settings, build_beanie(settings, _motif(settings, request), request.language)
 
 
-def _motif(settings: BeanieSettings, request: DesignRequest) -> NDArray[np.uint8] | None:
+def _motif(settings: BeanieSettings, request: DesignInput) -> NDArray[np.uint8] | None:
     if not settings.motif:
         return None
     try:

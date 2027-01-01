@@ -2,6 +2,7 @@ import os
 import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -89,3 +90,28 @@ def person(visitor: Callable[[], TestClient], mailbox: Mailbox) -> Person:
         return browser
 
     return log_in
+
+
+def found(browser: TestClient, name: str) -> dict[str, Any]:
+    answer = browser.post("/api/v1/companies", json={"name": name, "country": "Türkiye"})
+    assert answer.status_code == 201
+    company: dict[str, Any] = answer.json()
+    return company
+
+
+def my_id(browser: TestClient) -> str:
+    return str(browser.get("/api/v1/me").json()["id"])
+
+
+def add(database: Engine, company: dict[str, Any], browser: TestClient, role: str) -> str:
+    """Add a member without an invitation."""
+    user = my_id(browser)
+    with database.begin() as connection:
+        connection.execute(
+            text("SELECT set_config('app.company_id', :company, true)"), {"company": company["id"]}
+        )
+        connection.execute(
+            text("INSERT INTO memberships (company_id, user_id, role) VALUES (:c, :u, :r)"),
+            {"c": company["id"], "u": user, "r": role},
+        )
+    return user

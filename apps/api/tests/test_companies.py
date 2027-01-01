@@ -3,38 +3,12 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from conftest import Person
-from fastapi.testclient import TestClient
+from conftest import Person, add, found, my_id
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from knitova_api.companies.permissions import ALLOWED, Permission, Role
 from knitova_api.database import transaction
-
-
-def found(browser: TestClient, name: str) -> dict[str, Any]:
-    answer = browser.post("/api/v1/companies", json={"name": name, "country": "Türkiye"})
-    assert answer.status_code == 201
-    company: dict[str, Any] = answer.json()
-    return company
-
-
-def my_id(browser: TestClient) -> str:
-    return str(browser.get("/api/v1/me").json()["id"])
-
-
-def add(database: Engine, company: dict[str, Any], browser: TestClient, role: str) -> str:
-    """Add a member directly, because invitations do not exist yet."""
-    user = my_id(browser)
-    with database.begin() as connection:
-        connection.execute(
-            text("SELECT set_config('app.company_id', :company, true)"), {"company": company["id"]}
-        )
-        connection.execute(
-            text("INSERT INTO memberships (company_id, user_id, role) VALUES (:c, :u, :r)"),
-            {"c": company["id"], "u": user, "r": role},
-        )
-    return user
 
 
 def test_create_and_list(person: Person) -> None:

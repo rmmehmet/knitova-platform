@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from knitova_api.accounts.security import SignedIn
 from knitova_api.companies.access import as_member
+from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission, Role
 from knitova_api.database import companies, memberships, transaction, users
 from knitova_api.errors import ApiError
@@ -76,6 +77,7 @@ def create(body: CompanyDetails, user_id: SignedIn) -> Company:
                         company_id=company_id, user_id=user_id, role=Role.OWNER.value
                     )
                 )
+                record(connection, company_id, user_id, Kind.COMPANY_CREATED, body.name)
         except IntegrityError as error:
             if "companies_slug_key" not in str(error.orig):
                 raise
@@ -93,6 +95,7 @@ def change(company_id: UUID, body: CompanyDetails, user_id: SignedIn) -> Company
             .values(body.model_dump())
             .returning(companies.c.slug)
         ).scalar_one()
+        record(connection, company_id, user_id, Kind.COMPANY_UPDATED, body.name)
     return Company(id=company_id, slug=slug, role=role, **body.model_dump())
 
 
@@ -113,12 +116,15 @@ def change_role(company_id: UUID, member_id: UUID, body: RoleChange, user_id: Si
     with as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, role):
         if body.role is Role.OWNER and role is not Role.OWNER:
             raise ApiError(403, "forbidden")
-        _check_may_lose_role(connection, company_id, member_id, role, body.role)
+        if _check_may_lose_role(connection, company_id, member_id, role, body.role) is body.role:
+            return
         connection.execute(
             update(memberships)
             .where(memberships.c.company_id == company_id, memberships.c.user_id == member_id)
             .values(role=body.role.value)
         )
+        name = _name(connection, member_id)
+        record(connection, company_id, user_id, Kind.ROLE_CHANGED, name, body.role)
 
 
 @router.delete("/{company_id}/members/{member_id}", status_code=204)
@@ -130,12 +136,13 @@ def remove_member(company_id: UUID, member_id: UUID, user_id: SignedIn) -> None:
                 memberships.c.company_id == company_id, memberships.c.user_id == member_id
             )
         )
+        record(connection, company_id, user_id, Kind.MEMBER_REMOVED, _name(connection, member_id))
 
 
 def _check_may_lose_role(
     connection: Connection, company_id: UUID, member_id: UUID, actor: Role, new: Role | None
-) -> None:
-    """Only owners change owners, and the last owner always stays."""
+) -> Role:
+    """Only owners change owners, and the last owner always stays. Returns the present role."""
     roles = {
         row.user_id: Role(row.role)
         for row in connection.execute(
@@ -145,8 +152,14 @@ def _check_may_lose_role(
     if member_id not in roles:
         raise ApiError(404, "not_found")
     if roles[member_id] is not Role.OWNER or new is Role.OWNER:
-        return
+        return roles[member_id]
     if actor is not Role.OWNER:
         raise ApiError(403, "forbidden")
     if list(roles.values()).count(Role.OWNER) == 1:
         raise ApiError(409, "last_owner")
+    return roles[member_id]
+
+
+def _name(connection: Connection, member_id: UUID) -> str:
+    name: str = connection.execute(select(users.c.name).where(users.c.id == member_id)).scalar_one()
+    return name

@@ -11,9 +11,11 @@ from uuid import UUID
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Column,
     DateTime,
     ForeignKey,
+    Identity,
     Integer,
     LargeBinary,
     MetaData,
@@ -132,6 +134,29 @@ design_versions = Table(
     Column("author_id", ForeignKey("users.id"), nullable=False),
     Column("settings", JSON, nullable=False),
     Column("motif", LargeBinary),
+)
+
+audit_logs = Table(
+    "audit_logs",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    _time("at", default=True),
+    Column("actor_id", ForeignKey("users.id"), nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("target", Text, nullable=False),
+    Column("role", Text),
+)
+machines = Table(
+    "machines",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("manufacturer", Text, nullable=False),
+    Column("model", Text, nullable=False),
+    Column("gauge", Text, nullable=False),
+    _time("created_at", default=True),
 )
 
 

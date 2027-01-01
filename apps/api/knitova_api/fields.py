@@ -32,6 +32,9 @@ Name = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1, max_length=120),
     AfterValidator(_one_line),
 ]
+OptionalName = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=120), AfterValidator(_one_line)
+]
 OptionalText = Annotated[
     str, StringConstraints(strip_whitespace=True, max_length=2000), AfterValidator(_no_control)
 ]

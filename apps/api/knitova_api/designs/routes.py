@@ -22,6 +22,7 @@ from knitova_api.calculation import (
     zip_package,
 )
 from knitova_api.companies.access import as_member
+from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission
 from knitova_api.database import design_versions, designs, projects, users
 from knitova_api.errors import ApiError
@@ -33,6 +34,13 @@ class Status(StrEnum):
     DRAFT = "draft"
     IN_REVIEW = "in_review"
     APPROVED = "approved"
+
+
+_KINDS = {
+    Status.DRAFT: Kind.DESIGN_RETURNED,
+    Status.IN_REVIEW: Kind.DESIGN_SENT,
+    Status.APPROVED: Kind.DESIGN_APPROVED,
+}
 
 
 class NewDesign(DesignInput):
@@ -137,6 +145,7 @@ def create(company_id: UUID, body: NewDesign, user_id: SignedIn) -> Design:
             )
         )
         _add_version(connection, company_id, design_id, 1, user_id, body, motif)
+        record(connection, company_id, user_id, Kind.DESIGN_CREATED, body.settings["title"])
         return _read(connection, company_id, design_id)
 
 
@@ -168,17 +177,19 @@ def change_status(
         if design.status is not (Status.DRAFT if sending else Status.IN_REVIEW):
             raise ApiError(409, "status_changed")
         _set_status(connection, company_id, design_id, body.status)
+        title = design.latest.settings["title"]
+        record(connection, company_id, user_id, _KINDS[body.status], title)
         return design.model_copy(update={"status": body.status})
 
 
 @router.delete("/{design_id}", status_code=204)
 def remove(company_id: UUID, design_id: UUID, user_id: SignedIn) -> None:
     with as_member(user_id, company_id, Permission.EDIT_DESIGNS) as (connection, _):
-        removed = connection.execute(
+        title = _read(connection, company_id, design_id).latest.settings["title"]
+        connection.execute(
             delete(designs).where(designs.c.company_id == company_id, designs.c.id == design_id)
-        ).rowcount
-        if not removed:
-            raise ApiError(404, "not_found")
+        )
+        record(connection, company_id, user_id, Kind.DESIGN_DELETED, title)
 
 
 @router.post("/{design_id}/versions", status_code=201)
@@ -199,6 +210,7 @@ def save(company_id: UUID, design_id: UUID, body: NewVersion, user_id: SignedIn)
             raise ApiError(409, "version_conflict")
         _add_version(connection, company_id, design_id, newest + 1, user_id, body, motif)
         _set_status(connection, company_id, design_id, Status.DRAFT)
+        record(connection, company_id, user_id, Kind.DESIGN_SAVED, body.settings["title"])
         return _read(connection, company_id, design_id)
 
 

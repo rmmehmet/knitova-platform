@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert as insert_if_new
 
 from knitova_api.accounts.security import SignedIn, fingerprint
 from knitova_api.companies.access import as_member
+from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission, Role
 from knitova_api.companies.routes import Company
 from knitova_api.database import companies, invitations, memberships, transaction, users
@@ -82,20 +83,22 @@ def invite(company_id: UUID, body: NewInvitation, user_id: SignedIn) -> CreatedI
                 **created.model_dump(exclude={"token"}),
             )
         )
+        record(connection, company_id, user_id, Kind.MEMBER_INVITED, body.email, body.role)
     return created
 
 
 @router.delete("/companies/{company_id}/invitations/{invitation_id}", status_code=204)
 def cancel(company_id: UUID, invitation_id: UUID, user_id: SignedIn) -> None:
     with as_member(user_id, company_id, Permission.MANAGE_MEMBERS) as (connection, actor):
-        role = connection.execute(
+        cancelled = connection.execute(
             delete(invitations)
             .where(invitations.c.company_id == company_id, invitations.c.id == invitation_id)
-            .returning(invitations.c.role)
-        ).scalar_one_or_none()
-        if role is None:
+            .returning(invitations.c.role, invitations.c.email)
+        ).one_or_none()
+        if cancelled is None:
             raise ApiError(404, "not_found")
-        _only_owners_handle_owners(actor, role)
+        _only_owners_handle_owners(actor, cancelled.role)
+        record(connection, company_id, user_id, Kind.INVITATION_CANCELLED, cancelled.email)
 
 
 @router.post("/invitations/accept")
@@ -111,8 +114,8 @@ def accept(body: Link, user_id: SignedIn) -> Company:
         ).one_or_none()
         if invitation is None:
             raise ApiError(400, "link_invalid")
-        address = select(users.c.email).where(users.c.id == user_id)
-        if connection.execute(address).scalar_one() != invitation.email:
+        person = connection.execute(select(users).where(users.c.id == user_id)).one()
+        if person.email != invitation.email:
             raise ApiError(403, "other_address")
 
         company_id = invitation.company_id
@@ -125,11 +128,14 @@ def accept(body: Link, user_id: SignedIn) -> Company:
         ).rowcount
         if not used:  # Cancelled or used while this request was waiting.
             raise ApiError(400, "link_invalid")
-        connection.execute(
+        joined = connection.execute(
             insert_if_new(memberships)
             .values(company_id=company_id, user_id=user_id, role=invitation.role)
             .on_conflict_do_nothing()
-        )
+        ).rowcount
+        if joined:
+            role = Role(invitation.role)
+            record(connection, company_id, user_id, Kind.MEMBER_JOINED, person.name, role)
         row = connection.execute(
             select(companies, memberships.c.role)
             .join(memberships, memberships.c.company_id == companies.c.id)

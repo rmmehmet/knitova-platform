@@ -14,7 +14,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from handoff.package import ExportBlockedError
 from handoff.texts import TEXTS, Language
 from knitova_api.accounts.routes import router as accounts
+from knitova_api.companies.activity import router as activity
 from knitova_api.companies.invitations import router as invitations
+from knitova_api.companies.machines import router as machines
 from knitova_api.companies.routes import router as companies
 from knitova_api.config import settings
 from knitova_api.designs.projects import router as projects
@@ -25,7 +27,7 @@ from pipeline.texts import COMMAND_TEXTS, SettingsError
 
 app = FastAPI(title="KNITOVA API", version="0.0.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-for router in (accounts, companies, invitations, projects, designs):
+for router in (accounts, companies, invitations, activity, machines, projects, designs):
     app.include_router(router)
 app.exception_handler(ApiError)(api_error)
 app.exception_handler(RequestValidationError)(invalid_request)

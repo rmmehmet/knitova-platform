@@ -5,10 +5,20 @@ import { ThemeProvider } from "next-themes";
 import { type ReactNode, useState } from "react";
 import { Toaster } from "sonner";
 
+// The theme script must run only in the page sent by the server. Changing the language draws it
+// again in the browser, where React reports an error unless it is marked as data.
+const THEME_SCRIPT = typeof window === "undefined" ? undefined : { type: "application/json" };
+
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient());
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      disableTransitionOnChange
+      scriptProps={THEME_SCRIPT}
+    >
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
       <Toaster
         position="bottom-right"

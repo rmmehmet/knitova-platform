@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     database_url: SecretStr
     migration_database_url: SecretStr
     web_url: str = "http://localhost:3000"
-    # Without a key, descriptions cannot be read and nothing is sent.
+    # Descriptions are read by this model on our own computer, or by Claude when only a key is
+    # given. Without both they cannot be read and nothing is sent.
+    local_model: str | None = None
     anthropic_api_key: SecretStr | None = None
     ai_daily_limit: int = 50  # Requests of one company in 24 hours.
 

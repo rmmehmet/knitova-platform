@@ -9,12 +9,15 @@ from fastapi import APIRouter, Depends
 from pydantic import AfterValidator, BaseModel, StringConstraints
 from sqlalchemy import func, insert, select, update
 
-from ai_engine.claude import PROMPT_VERSION, ClaudeProvider
+from ai_engine.claude import ClaudeProvider
+from ai_engine.instructions import PROMPT_VERSION
+from ai_engine.local import LocalProvider
 from ai_engine.proposal import Proposal, propose
 from ai_engine.provider import (
     Answer,
     LanguageProvider,
     ProviderError,
+    ProviderName,
     ProviderRefusedError,
     ProviderUnavailableError,
 )
@@ -34,8 +37,18 @@ def _claude(api_key: str) -> ClaudeProvider:
     return ClaudeProvider(api_key)
 
 
+@cache
+def _local(model: str) -> LocalProvider:
+    return LocalProvider(model)
+
+
 def language_provider() -> LanguageProvider | None:
-    """None when no key was entered in `.env`. Keys of other programs are not used."""
+    """None when `.env` names neither. The local model comes first: it is free and private.
+
+    Keys of other programs are not used.
+    """
+    if model := settings().local_model:
+        return _local(model)
     key = settings().anthropic_api_key
     return _claude(key.get_secret_value()) if key and key.get_secret_value() else None
 
@@ -55,13 +68,13 @@ class Description(BaseModel):
 
 
 class Availability(BaseModel):
-    configured: bool
+    provider: ProviderName | None
 
 
 @router.get("")
 def availability(company_id: UUID, user_id: SignedIn, provider: Provider) -> Availability:
     with as_member(user_id, company_id):
-        return Availability(configured=provider is not None)
+        return Availability(provider=provider.name if provider else None)
 
 
 @router.post("")

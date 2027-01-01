@@ -44,7 +44,7 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
 mypy_path = "apps/api,apps/api/tests,infra,packages/ai_engine,packages/handoff,packages/knit_engine,packages/pipeline,packages/vision_engine"
-files = ["knitova.py", "platform_admin.py", "start_api.py", "apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
+files = ["evaluate_ai.py", "knitova.py", "platform_admin.py", "start_api.py", "apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
 
 [[tool.mypy.overrides]]
 module = "reportlab.*"  # Published without type information.

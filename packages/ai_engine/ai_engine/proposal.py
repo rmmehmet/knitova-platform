@@ -1,5 +1,6 @@
 """Checks a reading and turns it into a proposal. Nothing here is confirmed by the user."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal
@@ -7,7 +8,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 from pydantic import Field as Limits
 
-from ai_engine.provider import Answer, Field, LanguageProvider, RawReading, RawSize
+from ai_engine.provider import Answer, Field, LanguageProvider, RawReading, RawSize, RawStructure
 
 __all__ = ["Field", "Proposal", "Result", "propose"]
 
@@ -168,19 +169,16 @@ def _check(description: str, reading: RawReading, current_layers: Literal[1, 2])
         turn_up_mm=take(
             Field.TURN_UP,
             reading.turn_up,
-            lambda raw: ProposedTurnUp(value=raw.millimetres, quote=raw.quote),
+            lambda raw: (
+                ProposedTurnUp(value=raw.millimetres, quote=raw.quote)
+                if _states_length(raw.quote, raw.millimetres)
+                else None
+            ),
         ),
         structure=take(
             Field.STRUCTURE,
             reading.structure,
-            lambda raw: ProposedStructure(
-                value=_STRUCTURE.validate_python(
-                    {"kind": "rib", "knit": raw.knit, "purl": raw.purl}
-                    if raw.kind == "rib"
-                    else {"kind": "plain"}
-                ),
-                quote=raw.quote,
-            ),
+            _structure,
         ),
         color=take(
             Field.COLOR,
@@ -206,9 +204,32 @@ def _check(description: str, reading: RawReading, current_layers: Literal[1, 2])
 _STRUCTURE: TypeAdapter[PlainStructure | RibStructure] = TypeAdapter(PlainStructure | RibStructure)
 
 
+def _structure(raw: RawStructure) -> ProposedStructure | None:
+    stated = re.search(r"(\d+)\s*[x×*/]\s*(\d+)", raw.quote.lower())
+    if stated and (raw.knit, raw.purl) != (int(stated[1]), int(stated[2])):
+        return None
+    shape = {"kind": "rib", "knit": raw.knit, "purl": raw.purl}
+    value = _STRUCTURE.validate_python(shape if raw.kind == "rib" else {"kind": "plain"})
+    return ProposedStructure(value=value, quote=raw.quote)
+
+
+_UNITS_MM = {"mm": 1, "milim": 1, "cm": 10, "santim": 10, "in": 25.4, "m": 1000}
+
+
+def _states_length(quote: str, millimetres: float) -> bool:
+    """Whether the quoted figure is this length. Number words cannot be compared."""
+    units = "|".join(_UNITS_MM)
+    figures = re.findall(rf"(\d+(?:[.,]\d+)?)\s*({units})?", quote.casefold())
+    return not figures or any(
+        abs(float(figure.replace(",", ".")) * factor - millimetres) < 0.5
+        for figure, unit in figures
+        for factor in ([_UNITS_MM[unit]] if unit else _UNITS_MM.values())
+    )
+
+
 def _size(raw: RawSize, times: int, layers: Literal[1, 2] | None = None) -> ProposedSize | None:
     """The size of the open fabric. An unclear size gives None."""
-    if raw.measured_on == "unclear":
+    if raw.measured_on == "unclear" or not _states_length(raw.quote, raw.millimetres):
         return None
     finished = raw.measured_on == "finished"
     return ProposedSize(

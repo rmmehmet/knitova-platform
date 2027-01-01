@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from conftest import Person, add, found
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import ProgrammingError
@@ -12,6 +13,7 @@ from sqlalchemy.exc import ProgrammingError
 from ai_engine.provider import (
     Answer,
     InvalidReadingError,
+    ProviderName,
     ProviderRefusedError,
     ProviderUnavailableError,
     RawReading,
@@ -26,6 +28,8 @@ SECRET = "gizli bere, çift kat, boy 30 cm"
 
 class FakeProvider:
     """Answers with a prepared reading. It is not a language model."""
+
+    name: ProviderName = "local"
 
     def __init__(self) -> None:
         self.calls = 0
@@ -172,14 +176,28 @@ def test_without_a_key_nothing_is_sent(
     # A key that other programs on this computer use must not count.
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-ours")
     monkeypatch.setattr(settings(), "anthropic_api_key", None)
+    monkeypatch.setattr(settings(), "local_model", None)
     anna = person("anna")
     company = found(anna, "A")
     path = f"/api/v1/companies/{company['id']}/proposals"
-    assert anna.get(path).json() == {"configured": False}
+    assert anna.get(path).json() == {"provider": None}
     answer = ask(anna, company)
     assert (answer.status_code, answer.json()) == (503, {"code": "ai_not_configured"})
     assert saved(database, company) == []
     assert person("outsider").get(path).status_code == 404
+
+
+def test_people_see_where_the_description_goes(
+    person: Person, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    anna = person("anna")
+    path = f"/api/v1/companies/{found(anna, 'A')['id']}/proposals"
+    monkeypatch.setattr(settings(), "local_model", None)
+    monkeypatch.setattr(settings(), "anthropic_api_key", SecretStr("test-key"))
+    assert anna.get(path).json() == {"provider": "claude"}
+    # With both, the one that keeps the description here is used.
+    monkeypatch.setattr(settings(), "local_model", "test-model")
+    assert anna.get(path).json() == {"provider": "local"}
 
 
 def test_the_description_has_a_length(person: Person, provider: FakeProvider) -> None:

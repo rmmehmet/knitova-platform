@@ -101,7 +101,13 @@ class InvalidReadingError(ProviderError):
     """The answer does not have the agreed structure."""
 
 
+ProviderName = Literal["claude", "local"]
+
+
 class LanguageProvider(Protocol):
+    name: ProviderName
+    """Tells people where their description goes."""
+
     def read(self, description: str) -> Answer:
         """Read one description, or raise a ProviderError."""
         ...

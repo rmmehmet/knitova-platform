@@ -4,13 +4,15 @@ import pytest
 from pydantic import ValidationError
 
 from ai_engine.proposal import Field, Proposal, propose
-from ai_engine.provider import Answer, RawReading
+from ai_engine.provider import Answer, ProviderName, RawReading
 
 TEXT = "Lacivert düz bere, çift kat. Bitmiş en 20 cm, boy 30 cm, kıvrım 7 cm."
 
 
 class FakeProvider:
     """Answers with a prepared reading. It is not a language model."""
+
+    name: ProviderName = "local"
 
     def __init__(self, **values: Any) -> None:
         self._reading = RawReading.model_validate(values)
@@ -135,3 +137,35 @@ def test_other_wishes_are_shown_only_in_the_words_of_the_person() -> None:
 def test_the_model_cannot_add_fields() -> None:
     with pytest.raises(ValidationError):
         RawReading.model_validate({"stitch_grid": [[1]]})
+
+
+@pytest.mark.parametrize(
+    ("quote", "millimetres", "is_proposed"),
+    [
+        ("en 20 cm", 200, True),
+        ("en 205 mm", 205, True),
+        ("en 20,5 cm", 205, True),
+        ("en 8 inç", 203.2, True),
+        ("en yirmi cm", 200, True),  # Without a figure there is nothing to compare.
+        ("en 20 cm", 400, False),
+        ("en 20 cm", 20, False),
+    ],
+)
+def test_a_length_must_be_the_number_in_its_quote(
+    quote: str, millimetres: float, is_proposed: bool
+) -> None:
+    result = proposal(quote, width=size(millimetres, "fabric", quote))
+    assert (result.width_mm is not None) == is_proposed
+    assert (Field.WIDTH in result.unclear) != is_proposed
+
+
+@pytest.mark.parametrize(
+    ("kind", "knit", "purl", "is_proposed"),
+    [("rib", 3, 2, True), ("rib", 2, 2, False), ("plain", None, None, False)],
+)
+def test_a_rib_must_be_the_one_in_its_quote(
+    kind: str, knit: int | None, purl: int | None, is_proposed: bool
+) -> None:
+    structure = {"kind": kind, "knit": knit, "purl": purl, "quote": "3x2 lastik"}
+    result = proposal("3x2 lastik", structure=structure)
+    assert (result.structure is not None) == is_proposed

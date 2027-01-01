@@ -54,10 +54,12 @@ Each message has a code, severity, location, plain explanation and suggested fix
 | Seamless patterns have no seam stitches | Schema |
 | Colours per course | User setting, later machine profile |
 | Float length, where the structure has floats | User setting, technician-reviewed |
-| Isolated stitches and very small details | User setting |
+| Isolated stitches: no neighbour of the same colour | Always checked |
 | Repeat divides the width | Structure parameters |
 | Gauge is estimated, not confirmed | Provenance |
 | Fits needle count and carriers | Verified machine profile only |
+
+A float is the gap between two uses of a colour in a row. In a flat section, stitches before the first use and after the last use are not counted. If the user gives no limit, that check is reported as **not checked**. These rules still need a technician's review.
 
 Without a verified machine profile, machine checks report **not checked**, never **passed**.
 

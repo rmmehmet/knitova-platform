@@ -6,9 +6,9 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 
 from knit_engine.gauge import ValueSource
-from knit_engine.pattern import BeaniePattern
+from knit_engine.pattern import BeaniePattern, Construction
 from knit_engine.section import Section, SectionKind
-from knit_engine.structure import Jacquard, Rib
+from knit_engine.structure import Jacquard, JacquardBack, Rib
 
 
 class Severity(StrEnum):
@@ -82,22 +82,28 @@ class ValidationReport(BaseModel):
 
 def validate_pattern(pattern: BeaniePattern, limits: ValidationLimits) -> ValidationReport:
     """Check a pattern without changing it."""
+    wraps = pattern.construction is Construction.SEAMLESS
     messages = tuple(
         message
         for index, section in enumerate(pattern.sections)
-        for message in _check_section(index, section, limits)
+        for message in _check_section(index, section, limits, wraps)
     )
-    return ValidationReport(messages=messages, not_checked=_not_checked(limits))
+    return ValidationReport(messages=messages, not_checked=_not_checked(pattern, limits))
 
 
-def _not_checked(limits: ValidationLimits) -> tuple[CheckCode, ...]:
-    skipped = [CheckCode.FLOAT_TOO_LONG, CheckCode.ISOLATED_STITCH, CheckCode.MACHINE_LIMITS]
+def _not_checked(pattern: BeaniePattern, limits: ValidationLimits) -> tuple[CheckCode, ...]:
+    skipped: list[CheckCode] = []
     if limits.max_colors_per_row is None:
-        skipped.insert(0, CheckCode.TOO_MANY_COLORS)
+        skipped.append(CheckCode.TOO_MANY_COLORS)
+    if limits.max_float_stitches is None and any(map(_has_floats, pattern.sections)):
+        skipped.append(CheckCode.FLOAT_TOO_LONG)
+    skipped.append(CheckCode.MACHINE_LIMITS)  # No verified machine profiles exist yet.
     return tuple(skipped)
 
 
-def _check_section(index: int, section: Section, limits: ValidationLimits) -> Iterator[Message]:
+def _check_section(
+    index: int, section: Section, limits: ValidationLimits, wraps: bool
+) -> Iterator[Message]:
     def message(
         code: CheckCode,
         severity: Severity,
@@ -136,6 +142,29 @@ def _check_section(index: int, section: Section, limits: ValidationLimits) -> It
             rows,
         )
 
+    max_float = limits.max_float_stitches
+    if (
+        max_float is not None
+        and _has_floats(section)
+        and (floats := tuple(_long_floats(section, max_float, wraps)))
+    ):
+        yield message(
+            CheckCode.FLOAT_TOO_LONG,
+            Severity.WARNING,
+            f"Some yarns float behind more than {max_float} stitches.",
+            "Add stitches of the missing colour, or use a knitted jacquard back.",
+            floats,
+        )
+
+    if isolated := tuple(_isolated_stitches(section, wraps)):
+        yield message(
+            CheckCode.ISOLATED_STITCH,
+            Severity.WARNING,
+            "Some stitches have no neighbour of the same colour.",
+            "Check whether they are part of the design or noise from the image.",
+            isolated,
+        )
+
     if isinstance(section.structure, Rib):
         repeat = section.structure.knit + section.structure.purl
         if section.stitches % repeat:
@@ -162,3 +191,43 @@ def _rows_where(section: Section, matches: Callable[[int], bool]) -> tuple[Locat
         for row, cells in enumerate(section.cells)
         if matches(len(set(cells)))
     )
+
+
+def _has_floats(section: Section) -> bool:
+    structure = section.structure
+    return isinstance(structure, Jacquard) and structure.back is JacquardBack.FLOATS
+
+
+def _long_floats(section: Section, limit: int, wraps: bool) -> Iterator[Location]:
+    """Find gaps between two uses of a colour in a row that exceed the limit.
+
+    When the section wraps, the last use in a row is followed by the first.
+    """
+    width = section.stitches
+    for row, cells in enumerate(section.cells):
+        found: list[Location] = []
+        for color in set(cells):
+            uses = [stitch for stitch, cell in enumerate(cells) if cell == color]
+            next_uses = uses[1:] + ([uses[0] + width] if wraps else [])
+            found.extend(
+                Location(row=row, first_stitch=(use + 1) % width, last_stitch=(after - 1) % width)
+                for use, after in zip(uses, next_uses, strict=False)
+                if after - use - 1 > limit
+            )
+        yield from sorted(found, key=lambda location: location.first_stitch)
+
+
+def _isolated_stitches(section: Section, wraps: bool) -> Iterator[Location]:
+    """Find stitches without the same colour directly left, right, above or below."""
+    cells, width = section.cells, section.stitches
+    for row, colors in enumerate(cells):
+        for stitch, color in enumerate(colors):
+            sides = {stitch - 1, stitch + 1}
+            if wraps:
+                sides = {side % width for side in sides} - {stitch}
+            neighbours = [colors[side] for side in sides if 0 <= side < width]
+            neighbours += [
+                cells[near][stitch] for near in (row - 1, row + 1) if 0 <= near < len(cells)
+            ]
+            if color not in neighbours:
+                yield Location(row=row, first_stitch=stitch, last_stitch=stitch)

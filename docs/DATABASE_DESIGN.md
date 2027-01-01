@@ -1,6 +1,6 @@
 # Database design
 
-`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs` and `design_versions` exist; see `apps/api/migrations`. The other tables are still a concept.
+`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
@@ -16,11 +16,11 @@
 | `designs` | Design within a project |
 | `design_versions` | Immutable settings, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
 | `machine_profiles` | Verified global specifications with sources |
-| `machines` | A company's own machine and configuration |
+| `machines` | A company's own machine, as its people describe it; not verified |
 | `jobs` | Background work and status |
 | `exports` | Files made from one design version, with validation level |
 | `production_runs` | Samples and production results |
-| `audit_logs` | Append-only sensitive actions |
+| `audit_logs` | Who did what, written with the change itself. The application can add and read entries, never change or delete them |
 
 All tables except `users`, `sessions`, `email_tokens`, `attempts`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
 
@@ -46,11 +46,12 @@ Platform Admins do not see company designs by default. Support access would need
 | Export | ✓ | ✓ | ✓ | ✓ | |
 | Record production result | ✓ | ✓ | ✓ | ✓ | |
 | View | ✓ | ✓ | ✓ | ✓ | ✓ |
+| See changes to people and roles | ✓ | ✓ | | | |
 
 An Admin cannot change or remove an Owner. Each company always has at least one Owner.
 
 ## Conventions
-UUID keys, UTC timestamps, migrations through Alembic, and IR stored as versioned JSON. Large files go to object storage. Retention and deletion rules are part of O-010.
+UUID keys (`audit_logs` counts upwards, to keep the order), UTC timestamps, migrations through Alembic, and IR stored as versioned JSON. Large files go to object storage. Retention and deletion rules are part of O-010.
 
 ## Required tests
 For every tenant resource: another company's read, list, update, delete, file access and job access must fail. Row-level security is also tested directly, without the API.

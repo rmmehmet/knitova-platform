@@ -18,6 +18,8 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `PATCH`, `DELETE /companies/{id}/members/{user_id}` | Change a role; remove a member |
 | `GET`, `POST /companies/{id}/invitations`, `DELETE …/{invitation_id}` | Open invitations; invite an address; cancel. The secret of the link is returned once |
 | `POST /invitations/accept` | Join with the link, signed in with the invited address |
+| `GET`, `POST /companies/{id}/machines`, `PATCH`, `DELETE …/{machine_id}` | The machines as the company describes them; not verified |
+| `GET /companies/{id}/activity?before=` | Who did what, newest first, 50 at a time; `next` starts the following page. Changes to people and roles only for Owner and Admin (D-015) |
 | `GET`, `POST /companies/{id}/projects`, `PATCH`, `DELETE …/{project_id}` | Projects; deleting one deletes its designs |
 | `GET`, `POST /companies/{id}/designs`, `GET`, `DELETE …/{design_id}` | Designs with their newest version |
 | `PATCH /companies/{id}/designs/{design_id}` | Send to review, approve or return |
@@ -34,7 +36,7 @@ The rest of this document is the draft for what follows.
 ## Conventions
 - Base path `/api/v1`; JSON; UTC timestamps; names include units.
 - Tenant resources sit under `/companies/{company_id}`.
-- Lists use cursor pagination. Today's lists are still returned whole.
+- Lists use cursor pagination. Today only the activity does; the other lists are returned whole.
 - Errors have a stable `code`. A request ID follows.
 - Another company's resource returns 404, so its existence is not revealed. A member without the required role gets 403.
 - Slow work returns 202 with a job. Creating jobs and exports accepts an idempotency key.
@@ -46,7 +48,7 @@ The rest of this document is the draft for what follows.
 | Files | `POST /assets` for an upload link, then `POST /assets/{id}/complete` to verify |
 | Processing | `POST /designs/{id}/analyze`, `GET /jobs/{id}` |
 | Validation | `POST /versions/{id}/validate` |
-| Machines | `/machines`, `GET /machine-profiles` |
+| Machines | `GET /machine-profiles` |
 | Exports | `POST /versions/{id}/exports`, `GET /exports/{id}` |
 | Health | `GET /health/live`, `GET /health/ready` |
 
@@ -54,4 +56,4 @@ The rest of this document is the draft for what follows.
 - Login is our own (D-013): Argon2id password hashes, sessions that can be ended on the server, and an HTTP-only, SameSite cookie. Changes sent by another site are refused.
 - Rate limits on login, upload, AI and export.
 - Uploads: allowed types only, real content checked, size and pixel limits, re-encoded before processing.
-- Audit login events, membership and role changes, exports and deletions.
+- Changes to companies, people, projects, designs and machines are recorded. Login events and exports are not recorded yet.

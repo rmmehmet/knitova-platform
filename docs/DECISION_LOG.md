@@ -19,6 +19,7 @@
 | D-012 | 2027-01-01 | Navy navigation, white and light grey surfaces, one restrained green accent. Light theme by default, dark as an option | Applied as shared colour tokens in the web application. |
 | D-013 | 2027-01-01 | Login is part of our own API (closes O-007) | Personal data stays with us and there is no monthly cost. We maintain the security code; established libraries do the sensitive parts. |
 | D-014 | 2027-01-01 | Motif images are stored in the database, next to the design version | Nothing new to run, and the same row-level security protects them. Product photos will go to file storage when photo upload is built. |
+| D-015 | 2027-01-01 | Every member sees the activity on projects, designs and machines. Only Owner and Admin see changes to people and roles | Colleagues can follow the work, while access changes stay with those responsible. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |

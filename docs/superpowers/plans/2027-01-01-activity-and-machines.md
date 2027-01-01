@@ -1,6 +1,6 @@
 # Shared Activity Log and Company Machines: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A.
 
 **Goal:** Everyone in a company sees the same activity and the same machine list. After this, no company page depends on data in one browser.
 

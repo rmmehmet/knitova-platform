@@ -5,7 +5,7 @@ Exact versions are pinned when each component is first created.
 | Area | Choice | First needed |
 |---|---|---|
 | Core engine | Python, Pydantic, NumPy | Phase 1 |
-| Image processing | OpenCV | Phase 1 |
+| Image processing | OpenCV; Pillow for opening files | Phase 1 |
 | Product segmentation | Small pretrained model run locally; not chosen, licence must allow commercial use | Phase 1 |
 | Web | Next.js, React, TypeScript, Tailwind CSS | Phase 2 |
 | Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |

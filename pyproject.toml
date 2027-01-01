@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy",
     "opencv-python-headless",
+    "pillow",
     "pydantic",
     "reportlab",
 ]
@@ -24,18 +25,18 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/knit_engine"]
+src = ["packages/knit_engine", "packages/vision_engine"]
 extend-exclude = ["docs"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "packages/knit_engine"
-files = ["packages/knit_engine"]
+mypy_path = "packages/knit_engine,packages/vision_engine"
+files = ["packages/knit_engine", "packages/vision_engine"]
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/knit_engine"]
+pythonpath = ["packages/knit_engine", "packages/vision_engine"]
 testpaths = ["packages"]
 
 [tool.pyright]
-extraPaths = ["packages/knit_engine"]
+extraPaths = ["packages/knit_engine", "packages/vision_engine"]

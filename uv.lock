@@ -177,6 +177,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "numpy" },
     { name = "opencv-python-headless" },
+    { name = "pillow" },
     { name = "pydantic" },
     { name = "reportlab" },
 ]
@@ -193,6 +194,7 @@ dev = [
 requires-dist = [
     { name = "numpy" },
     { name = "opencv-python-headless" },
+    { name = "pillow" },
     { name = "pydantic" },
     { name = "reportlab" },
 ]

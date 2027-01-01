@@ -1,6 +1,6 @@
 # Database design
 
-`users`, `sessions`, `email_tokens`, `attempts`, `companies` and `memberships` exist; see `apps/api/migrations`. The other tables are still a concept.
+`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs` and `design_versions` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
@@ -14,7 +14,7 @@
 | `projects` | Work container |
 | `assets` | Uploaded file metadata, hash and storage key |
 | `designs` | Design within a project |
-| `design_versions` | Immutable Design Spec and Design IR |
+| `design_versions` | Immutable settings, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
 | `machine_profiles` | Verified global specifications with sources |
 | `machines` | A company's own machine and configuration |
 | `jobs` | Background work and status |

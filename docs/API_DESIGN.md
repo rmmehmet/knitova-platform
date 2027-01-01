@@ -8,7 +8,6 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | Endpoint | Result |
 |---|---|
 | `GET /health` | The service is running |
-| `POST /designs/preview`, `POST /designs/package` | Calculated design, or the handoff package as a ZIP file. No login needed yet; nothing is stored |
 | `POST /auth/register`, `/auth/confirm` | Create an account and confirm the address |
 | `POST /auth/login`, `/auth/logout` | Start and end a session |
 | `POST /auth/forgot`, `/auth/reset` | Send a link and set a new password, which ends every session |
@@ -17,17 +16,25 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `PATCH /companies/{id}` | Change name and country |
 | `GET /companies/{id}/members` | The team |
 | `PATCH`, `DELETE /companies/{id}/members/{user_id}` | Change a role; remove a member |
+| `GET`, `POST /companies/{id}/invitations`, `DELETE …/{invitation_id}` | Open invitations; invite an address; cancel. The secret of the link is returned once |
+| `POST /invitations/accept` | Join with the link, signed in with the invited address |
+| `GET`, `POST /companies/{id}/projects`, `PATCH`, `DELETE …/{project_id}` | Projects; deleting one deletes its designs |
+| `GET`, `POST /companies/{id}/designs`, `GET`, `DELETE …/{design_id}` | Designs with their newest version |
+| `PATCH /companies/{id}/designs/{design_id}` | Send to review, approve or return |
+| `POST …/{design_id}/versions`, `GET …/versions/{number}` | Save a version; read an earlier one |
+| `GET …/versions/{number}/package` | The handoff package of a saved version as a ZIP file |
+| `POST /companies/{id}/designs/preview` | Calculate without saving |
 
 Errors have a stable `code`, and 422 also names the `fields`. Design settings that cannot be calculated return 422 with `messages`.
 
-Login allows 10 attempts and e-mail requests allow 5 per address in 15 minutes. A session lasts 14 days, a confirmation link two days, a password link one hour. There is no limit per sender yet; it is needed before the API is reachable from a network.
+Login allows 10 attempts and e-mail requests allow 5 per address in 15 minutes. An invitation lasts seven days and works once. A session lasts 14 days, a confirmation link two days, a password link one hour. There is no limit per sender yet; it is needed before the API is reachable from a network.
 
 The rest of this document is the draft for what follows.
 
 ## Conventions
 - Base path `/api/v1`; JSON; UTC timestamps; names include units.
 - Tenant resources sit under `/companies/{company_id}`.
-- Lists use cursor pagination.
+- Lists use cursor pagination. Today's lists are still returned whole.
 - Errors have a stable `code`. A request ID follows.
 - Another company's resource returns 404, so its existence is not revealed. A member without the required role gets 403.
 - Slow work returns 202 with a job. Creating jobs and exports accepts an idempotency key.
@@ -36,11 +43,7 @@ The rest of this document is the draft for what follows.
 ## Resources
 | Area | Examples (tenant paths shortened) |
 |---|---|
-| Session | `POST /auth/login`, `POST /auth/logout`, `GET /me` |
-| Companies | `POST /companies`, `/members`, `/invitations` |
-| Projects | `/projects`, `/projects/{id}` |
 | Files | `POST /assets` for an upload link, then `POST /assets/{id}/complete` to verify |
-| Designs | `/projects/{id}/designs`, `/designs/{id}/versions` |
 | Processing | `POST /designs/{id}/analyze`, `GET /jobs/{id}` |
 | Validation | `POST /versions/{id}/validate` |
 | Machines | `/machines`, `GET /machine-profiles` |

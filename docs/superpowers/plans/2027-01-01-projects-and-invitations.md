@@ -1,6 +1,6 @@
 # Stored Projects, Designs and Invitations: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A.
 
 **Goal:** A company's projects and designs are stored by the API instead of one browser, and an owner can bring colleagues in. Two people of one company see and continue the same design.
 

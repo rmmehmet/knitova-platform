@@ -22,7 +22,7 @@ python start_api.py
 npx pnpm@12.31.0 --dir apps/web dev
 ```
 
-Then open `http://localhost:3000`. Accounts and companies are stored in a local database; [PostgreSQL](https://www.postgresql.org) must be installed. Projects and saved designs are kept only in the browser.
+Then open `http://localhost:3000`. Accounts, companies, projects and designs are stored in a local database; [PostgreSQL](https://www.postgresql.org) must be installed.
 
 - [Vision](docs/PROJECT_VISION.md)
 - [Architecture](docs/ARCHITECTURE.md)

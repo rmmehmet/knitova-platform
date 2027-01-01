@@ -10,7 +10,14 @@ from test_designs import Workspace
 from knitova_api.companies.permissions import ALLOWED, Permission, Role
 from knitova_api.database import transaction
 
-MACHINE = {"name": "Hall 1", "manufacturer": "SHIMA SEIKI", "model": "", "gauge": ""}
+MACHINE: dict[str, Any] = {
+    "name": "Hall 1",
+    "manufacturer": "SHIMA SEIKI",
+    "model": "",
+    "gauge": "",
+    "needles": None,
+    "yarn_carriers": None,
+}
 
 
 def test_add_change_and_remove(person: Person) -> None:
@@ -22,7 +29,7 @@ def test_add_change_and_remove(person: Person) -> None:
     machine = answer.json()
     assert machine == MACHINE | {"id": machine["id"]}
 
-    changed = machine | {"name": "Hall 2", "gauge": "as on the plate"}
+    changed = machine | {"name": "Hall 2", "gauge": "as on the plate", "needles": 1000}
     path = f"/machines/{machine['id']}"
     assert work.call("PATCH", path, changed).json() == changed
     assert work.call("GET", "/machines").json() == [changed]
@@ -33,8 +40,17 @@ def test_add_change_and_remove(person: Person) -> None:
     assert kinds(anna, company)[1:] == ["machine_added", "machine_updated", "machine_removed"]
 
 
-@pytest.mark.parametrize("change", [{"name": " "}, {"gauge": "x" * 121}, {"model": "a\nb"}])
-def test_unusable_details(person: Person, change: dict[str, str]) -> None:
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"name": " "},
+        {"gauge": "x" * 121},
+        {"model": "a\nb"},
+        {"needles": 0},
+        {"yarn_carriers": 5001},
+    ],
+)
+def test_unusable_details(person: Person, change: dict[str, Any]) -> None:
     anna = person("anna")
     answer = Workspace(anna, found(anna, "A")).call("POST", "/machines", MACHINE | change)
     assert (answer.status_code, answer.json()["fields"]) == (422, list(change))

@@ -54,7 +54,12 @@ def test_preview_of_a_double_beanie(client: TestClient) -> None:
         ("turn_up", 370),
         ("turn_up", 230),
     ]
-    assert data["not_checked"] == ["Colours per row", "Machine limits"]
+    assert data["not_checked"] == [
+        "Colours per row",
+        "Needles",
+        "Yarn carriers",
+        "Other machine limits",
+    ]
     assert data["can_export"] is True
     image = Image.open(BytesIO(base64.b64decode(body["png_base64"])))
     assert image.size == (160, 360)
@@ -200,3 +205,18 @@ def test_yarns_are_saved_and_reach_the_package(client: TestClient) -> None:
         )
     assert "Red &lt;wool&gt; &amp; silk" in page and "RW-7" in page
     assert "Red <wool> & silk" in " ".join(sheet.split()) and "RW-7" in sheet
+
+
+def test_a_design_is_checked_against_its_machine(client: TestClient) -> None:
+    body = request("plain.toml")
+    machine = {"name": "Hall 1", "gauge": "12", "needles": 160, "yarn_carriers": 1}
+    limits = body["settings"].get("limits", {})
+    body["settings"]["limits"] = limits | {"machine": machine}
+    fits = client.post("designs/preview", json=body).json()
+    assert fits["can_export"] is True
+    assert "Needles" not in fits["not_checked"] and "Yarn carriers" not in fits["not_checked"]
+
+    machine["needles"] = 159
+    refused = client.post("designs/preview", json=body).json()
+    assert refused["can_export"] is False
+    assert any("needles of the chosen machine" in item["heading"] for item in refused["problems"])

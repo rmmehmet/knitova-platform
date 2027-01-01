@@ -1,9 +1,10 @@
 """The machines of a company, as its people describe them. Nothing here is verified."""
 
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import delete, insert, select, update
 
 from knitova_api.accounts.security import SignedIn
@@ -17,11 +18,19 @@ from knitova_api.fields import Name, OptionalName
 router = APIRouter(prefix="/api/v1/companies/{company_id}/machines", tags=["machines"])
 
 
+# The Knit Engine has the same limit. It only catches typing errors.
+_Count = Annotated[int, Field(ge=1, le=5000)]
+
+
 class MachineDetails(BaseModel):
+    """`needles` counts the needles of one bed that one piece of fabric can use."""
+
     name: Name
     manufacturer: Name
     model: OptionalName = ""
     gauge: OptionalName = ""
+    needles: _Count | None = None
+    yarn_carriers: _Count | None = None
 
 
 class Machine(MachineDetails):

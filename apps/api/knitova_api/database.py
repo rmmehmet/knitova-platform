@@ -184,6 +184,8 @@ machines = Table(
     Column("manufacturer", Text, nullable=False),
     Column("model", Text, nullable=False),
     Column("gauge", Text, nullable=False),
+    Column("needles", Integer),
+    Column("yarn_carriers", Integer),
     _time("created_at", default=True),
 )
 

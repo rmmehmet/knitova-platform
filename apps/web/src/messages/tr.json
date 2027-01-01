@@ -678,12 +678,15 @@
     "text": "Nasıl bir bere istediğinizi yazın. Bulunan değerler aşağıda görünür, hangilerini kullanacağınızı siz seçersiniz.",
     "description": "Açıklama",
     "example": "Örneğin: lacivert düz bere, çift kat, bitmiş en 20 cm, boy 30 cm, kıvrım 7 cm.",
-    "privacy": "Bu yazı, Anthropic'in Claude hizmetine gönderilir ve orada 30 gün saklanır. Müşteri ya da kişi adı yazmayın.",
+    "privacy": {
+      "claude": "Bu yazı, Anthropic'in Claude hizmetine gönderilir ve orada 30 gün saklanır. Müşteri ya da kişi adı yazmayın.",
+      "local": "Bu yazıyı KNITOVA'nın kendi bilgisayarındaki bir model okur, başka bir firmaya gönderilmez. Bir dakikaya kadar sürebilir. Küçük modeller hata yapabilir, her değeri kontrol edin."
+    },
     "descriptionNeeded": "Önce bir açıklama yazın.",
     "read": "Değerleri bul",
     "reading": "Okunuyor…",
     "notConfiguredTitle": "Bu bölüm henüz kurulmadı",
-    "notConfiguredText": "Claude bağlantısının anahtarı girilmedi; bu yüzden yazı okunamaz ve hiçbir yere gönderilmez. Bütün değerleri eskisi gibi forma girebilirsiniz.",
+    "notConfiguredText": "Bir dil modeli bağlı değil; bu yüzden yazı okunamaz ve hiçbir yere gönderilmez. Bütün değerleri eskisi gibi forma girebilirsiniz.",
     "values": "Bulunan değerler",
     "valuesText": "Bunlar öneridir. Kullanmadan önce açıklamanızla karşılaştırın.",
     "nothing": "Kullanılabilir bir değer bulunamadı. Ölçü, kat ya da renk yazın veya formu kullanın.",

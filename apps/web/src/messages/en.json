@@ -678,12 +678,15 @@
     "text": "Write what you want. The values that are found appear below, and you choose which ones to use.",
     "description": "Description",
     "example": "For example: plain navy beanie, two layers, 20 cm wide and 30 cm long when finished, 7 cm turn-up.",
-    "privacy": "This text is sent to Claude, a service by Anthropic, which keeps it for 30 days. Do not write names of customers or people.",
+    "privacy": {
+      "claude": "This text is sent to Claude, a service by Anthropic, which keeps it for 30 days. Do not write names of customers or people.",
+      "local": "This text is read by a model on KNITOVA's own computer and is not sent to another company. It can take up to a minute, and small models make mistakes, so check every value."
+    },
     "descriptionNeeded": "Write a description first.",
     "read": "Find the values",
     "reading": "Reading…",
     "notConfiguredTitle": "This part is not set up yet",
-    "notConfiguredText": "The connection to Claude has no key, so nothing can be read or sent. You can enter all values in the form as before.",
+    "notConfiguredText": "No language model is connected, so nothing can be read or sent. You can enter all values in the form as before.",
     "values": "Values found",
     "valuesText": "These are suggestions. Compare them with your description before you use them.",
     "nothing": "No usable value was found. Write sizes, layers or a colour, or use the form.",

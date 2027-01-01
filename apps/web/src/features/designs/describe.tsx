@@ -72,7 +72,7 @@ function DescribeForm({ companyId, settings, description, onDescription, onApply
 
   const { data: availability, error: unreachable } = useQuery({
     queryKey: ["proposals", companyId],
-    queryFn: () => api<{ configured: boolean }>("GET", address),
+    queryFn: () => api<{ provider: "claude" | "local" | null }>("GET", address),
     retry: false,
   });
 
@@ -108,7 +108,7 @@ function DescribeForm({ companyId, settings, description, onDescription, onApply
       >
         <Field
           label={t("description")}
-          hint={t("privacy")}
+          hint={availability?.provider ? t(`privacy.${availability.provider}`) : undefined}
           error={empty && !description.trim() ? t("descriptionNeeded") : undefined}
         >
           {(attributes) => (
@@ -126,7 +126,7 @@ function DescribeForm({ companyId, settings, description, onDescription, onApply
             />
           )}
         </Field>
-        {availability?.configured && (
+        {availability?.provider && (
           <div className="flex justify-end">
             <Button type="submit" variant={proposal ? "secondary" : "primary"} disabled={busy}>
               {busy ? t("reading") : t("read")}
@@ -134,7 +134,7 @@ function DescribeForm({ companyId, settings, description, onDescription, onApply
           </div>
         )}
       </form>
-      {availability && !availability.configured && (
+      {availability?.provider === null && (
         <div role="status" className="rounded-lg bg-warn-wash px-4 py-3 text-sm text-warn-ink">
           <p className="font-semibold">{t("notConfiguredTitle")}</p>
           <p className="mt-1">{t("notConfiguredText")}</p>

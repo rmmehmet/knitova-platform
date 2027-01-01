@@ -11,12 +11,18 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { Shell } from "@/components/app/shell";
+import { demo } from "@/demo/store";
+import { useSession } from "@/features/session/api";
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin");
+  const { data: me } = useSession();
+  useEffect(() => {
+    if (me) demo.setActor(me.name);
+  }, [me]);
   return (
     <Shell
       navLabel={t("navigation")}

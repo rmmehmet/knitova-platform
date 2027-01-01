@@ -32,7 +32,7 @@
   },
   "error": {
     "title": "This page could not be shown",
-    "text": "Try again. If it keeps happening, delete the browser data from the yellow bar.",
+    "text": "Try again. If it keeps happening, reload the page.",
     "retry": "Try again"
   },
   "roles": {
@@ -64,7 +64,7 @@
     "closeMenu": "Close menu",
     "reset": "Delete browser data",
     "resetTitle": "Delete the data in this browser?",
-    "resetText": "The machines and activity in this browser are deleted. Your account, companies, projects and designs stay.",
+    "resetText": "The examples of the admin panel return to how they were. Your account, companies and everything in them stay.",
     "offlineTitle": "The server cannot be reached",
     "retry": "Try again"
   },
@@ -329,11 +329,10 @@
     "switchCompany": "Switch company",
     "newCompany": "Add a company",
     "notifications": "Recent activity",
-    "recent": "Recent activity in this browser",
+    "recent": "Recent activity",
     "noActivity": "Nothing has happened yet.",
     "noAccessTitle": "You have no access to this company",
     "noAccessText": "It does not exist, or you are not a member.",
-    "demoNotice": "Demo: machines and activity are kept only in this browser.",
     "loading": "Loading…",
     "retry": "Try again",
     "loadErrorTitle": "This could not be loaded"
@@ -347,7 +346,7 @@
     "waiting": "Waiting for review",
     "nothingWaiting": "No design is waiting for review.",
     "open": "Open",
-    "activity": "Activity in this browser",
+    "activity": "Recent activity",
     "startTitle": "Start with a project",
     "startText": "A project groups the designs for one customer or collection."
   },
@@ -408,7 +407,7 @@
   },
   "machines": {
     "title": "Machines",
-    "text": "The knitting machines in your factory.",
+    "text": "The knitting machines in your factory. Everyone in the company sees this list.",
     "unverified": "Machines are only a list for now. KNITOVA does not check designs against a machine and does not produce machine files.",
     "add": "Add machine",
     "addText": "Copy the details from the machine plate. Leave out what you do not know.",
@@ -423,7 +422,15 @@
     "emptyTitle": "No machines yet",
     "emptyText": "Add a machine to keep its details in one place.",
     "remove": "Remove {name}",
-    "removed": "{name} was removed."
+    "removed": "{name} was removed.",
+    "edit": "Change machine",
+    "editNamed": "Change {name}",
+    "save": "Save changes",
+    "added": "{name} was added.",
+    "changed": "{name} was changed.",
+    "removeTitle": "Remove {name}?",
+    "removeText": "The machine disappears from the list for everyone in the company.",
+    "removeConfirm": "Remove machine"
   },
   "team": {
     "title": "Team",
@@ -471,13 +478,16 @@
   },
   "activity": {
     "title": "Activity",
-    "text": "Demo: only what was done in this browser. A shared log is planned.",
+    "text": "What people in this company did. Entries cannot be changed or deleted.",
     "what": "What",
     "who": "Who",
     "when": "When",
     "company": "Company",
     "emptyTitle": "No activity yet",
-    "emptyText": "Changes made in this browser appear here."
+    "emptyText": "Changes in the company appear here.",
+    "textWork": "Work on projects, designs and machines in this company. Owners and admins also see changes to people and roles.",
+    "older": "Show older entries",
+    "searchLimit": "Search looks only in the entries shown."
   },
   "activityKinds": {
     "project_created": "Created project {target}",
@@ -488,13 +498,20 @@
     "design_approved": "Approved {target}",
     "design_returned": "Returned {target} to draft",
     "design_deleted": "Deleted design {target}",
-    "member_invited": "Invited {target}",
+    "member_invited": "Invited {target}{role, select, none {} other { as {role}}}",
     "machine_added": "Added machine {target}",
     "machine_removed": "Removed machine {target}",
     "company_updated": "Changed the details of {target}",
     "company_suspended": "Suspended {target}",
     "company_reactivated": "Reactivated {target}",
-    "plan_changed": "Changed the plan of {target}"
+    "plan_changed": "Changed the plan of {target}",
+    "company_created": "Created company {target}",
+    "project_updated": "Changed project {target}",
+    "machine_updated": "Changed machine {target}",
+    "invitation_cancelled": "Cancelled the invitation for {target}",
+    "member_joined": "{target} joined as {role}",
+    "role_changed": "Changed the role of {target} to {role}",
+    "member_removed": "Removed {target} from the company"
   },
   "companySettings": {
     "title": "Company settings",

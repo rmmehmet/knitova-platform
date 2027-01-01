@@ -1,5 +1,6 @@
-/** Machines, activity and the invented companies of the admin panel. Kept only in the browser. */
+/** The invented companies of the admin panel. Kept only in the browser. */
 
+import type { ActivityItem } from "@/components/app/activity";
 import type { BeanieSettings, DesignStatus } from "@/features/designs/types";
 import type { Role } from "@/features/workspace/permissions";
 
@@ -50,47 +51,12 @@ export type Design = {
   versions: DesignVersion[];
 };
 
-export type Machine = {
-  id: string;
-  companyId: string;
-  name: string;
-  manufacturer: string;
-  model: string;
-  gauge: string;
-};
-
-export const ACTIVITY_KINDS = [
-  "project_created",
-  "project_deleted",
-  "design_created",
-  "design_saved",
-  "design_sent",
-  "design_approved",
-  "design_returned",
-  "design_deleted",
-  "member_invited",
-  "machine_added",
-  "machine_removed",
-  "company_updated",
-  "company_suspended",
-  "company_reactivated",
-  "plan_changed",
-] as const;
-
-export type Activity = {
-  id: string;
-  companyId: string;
-  actor: string;
-  kind: (typeof ACTIVITY_KINDS)[number];
-  target: string;
-  at: string;
-};
+export type Activity = ActivityItem & { companyId: string };
 
 export type DemoState = {
   companies: Company[];
   members: Member[];
   projects: Project[];
   designs: Design[];
-  machines: Machine[];
   activity: Activity[];
 };

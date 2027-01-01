@@ -9,14 +9,13 @@ import { z } from "zod";
 
 import { ActivityTable, ActivityText, DateText } from "@/components/app/activity";
 import { FormDialog } from "@/components/app/form-dialog";
-import { Empty, Note, PageHeader, Panel } from "@/components/app/page";
+import { Empty, PageHeader, Panel } from "@/components/app/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EntityForm } from "@/components/ui/entity-form";
 import { Select } from "@/components/ui/field";
-import { demo } from "@/demo/store";
 import type { Project } from "@/features/designs/types";
 import {
   api,
@@ -29,10 +28,12 @@ import {
 } from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
+import { useActivity } from "./data";
 import { DesignsTable, StatusBadge } from "./designs-table";
 import { Invitations, InviteButton } from "./invitations";
 import { ROLES } from "./permissions";
 import { useCompany } from "./use-company";
+import { Waiting } from "./waiting";
 
 const text = z.string().trim().min(1);
 
@@ -92,7 +93,6 @@ function ProjectDialog({
           toast(t("changed"));
         } else {
           const created = await api<Project>("POST", list, values);
-          demo.log(company.id, "project_created", created.name);
           // The page of the project needs the new list.
           await refresh();
           router.push(`${path}/projects/${created.id}`);
@@ -118,7 +118,8 @@ function NewProject({ primary }: { primary?: boolean }) {
 
 export function DashboardPage() {
   const t = useTranslations("dashboard");
-  const { path, may, designs, projects, activity } = useCompany();
+  const { company, path, may, designs, projects } = useCompany();
+  const activity = useActivity(company.id);
   const waiting = designs.filter((design) => design.status === "in_review");
   const recent = designs.slice(0, 5); // The API lists the last saved first.
   return (
@@ -192,13 +193,17 @@ export function DashboardPage() {
               </Link>
             }
           >
-            <ul className="divide-y divide-line text-sm">
-              {activity.slice(0, 6).map((item) => (
-                <li key={item.id} className="px-4 py-3">
-                  <ActivityText item={item} />
-                </li>
-              ))}
-            </ul>
+            {activity.data ? (
+              <ul className="divide-y divide-line text-sm">
+                {activity.data.slice(0, 6).map((item) => (
+                  <li key={item.id} className="px-4 py-3">
+                    <ActivityText item={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Waiting query={activity} />
+            )}
           </Panel>
         </div>
       )}
@@ -295,7 +300,6 @@ export function ProjectPage() {
   const remove = async () => {
     const address = `/companies/${company.id}/projects/${id}`;
     if (!(await attempt(() => api("DELETE", address)))) return;
-    demo.log(company.id, "project_deleted", project.name);
     router.push(`${path}/projects`);
     await refresh();
   };
@@ -369,83 +373,6 @@ export function DesignsPage() {
             {projects.length > 0 ? t("emptyText") : t("projectFirst")}
           </Empty>
         }
-      />
-    </>
-  );
-}
-
-export function MachinesPage() {
-  const t = useTranslations("machines");
-  const { company, may, machines } = useCompany();
-  const [open, setOpen] = useState(false);
-  const add = may("manageMachines") && (
-    <Button variant="primary" onClick={() => setOpen(true)}>
-      <Plus aria-hidden /> {t("add")}
-    </Button>
-  );
-  return (
-    <>
-      <PageHeader title={t("title")} description={t("text")} actions={machines.length > 0 && add} />
-      <Note>{t("unverified")}</Note>
-      <DataTable
-        label={t("title")}
-        rows={machines}
-        rowKey={(machine) => machine.id}
-        empty={
-          <Empty title={t("emptyTitle")} action={add}>
-            {t("emptyText")}
-          </Empty>
-        }
-        columns={[
-          { key: "name", label: t("name"), cell: (machine) => machine.name },
-          { key: "manufacturer", label: t("manufacturer"), cell: (machine) => machine.manufacturer },
-          { key: "model", label: t("model"), cell: (machine) => machine.model || "–" },
-          { key: "gauge", label: t("gauge"), cell: (machine) => machine.gauge || "–" },
-          { key: "state", label: t("state"), cell: () => <Badge tone="warn">{t("notVerified")}</Badge> },
-          ...(may("manageMachines")
-            ? [
-                {
-                  key: "remove",
-                  label: "",
-                  className: "text-right",
-                  cell: (machine: (typeof machines)[number]) => (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("remove", { name: machine.name })}
-                      onClick={() => {
-                        demo.removeMachine(machine.id);
-                        toast(t("removed", { name: machine.name }));
-                      }}
-                    >
-                      <Trash2 aria-hidden />
-                    </Button>
-                  ),
-                },
-              ]
-            : []),
-        ]}
-      />
-      <FormDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t("add")}
-        description={t("addText")}
-        schema={z.object({
-          name: text,
-          manufacturer: text,
-          model: z.string().trim(),
-          gauge: z.string().trim(),
-        })}
-        defaultValues={{ name: "", manufacturer: "SHIMA SEIKI", model: "", gauge: "" }}
-        fields={[
-          { name: "name", label: t("name"), hint: t("nameHint") },
-          { name: "manufacturer", label: t("manufacturer") },
-          { name: "model", label: t("model"), hint: t("plateHint") },
-          { name: "gauge", label: t("gauge"), hint: t("plateHint") },
-        ]}
-        submitLabel={t("add")}
-        onSubmit={(values) => demo.addMachine(company.id, values)}
       />
     </>
   );
@@ -594,11 +521,23 @@ export function TeamPage() {
 
 export function ActivityPage() {
   const t = useTranslations("activity");
-  const { activity } = useCompany();
+  const { company, may } = useCompany();
+  const activity = useActivity(company.id);
   return (
     <>
-      <PageHeader title={t("title")} description={t("text")} />
-      <ActivityTable items={activity} />
+      <PageHeader title={t("title")} description={t(may("manageMembers") ? "text" : "textWork")} />
+      {activity.data ? <ActivityTable items={activity.data} /> : <Waiting query={activity} />}
+      {activity.hasNextPage && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
+          <Button
+            disabled={activity.isFetchingNextPage}
+            onClick={() => void activity.fetchNextPage()}
+          >
+            {t("older")}
+          </Button>
+          <p>{t("searchLimit")}</p>
+        </div>
+      )}
     </>
   );
 }

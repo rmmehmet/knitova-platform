@@ -1,10 +1,7 @@
 export const ROLES = ["owner", "admin", "designer", "technician", "viewer"] as const;
 export type Role = (typeof ROLES)[number];
 
-/**
- * Decides which buttons are shown. The API has its own table and enforces it; only machines are not
- * stored there yet.
- */
+/** Decides which buttons are shown. The API has its own table and enforces it. */
 const ALLOWED = {
   manageCompany: ["owner", "admin"],
   manageMembers: ["owner", "admin"],

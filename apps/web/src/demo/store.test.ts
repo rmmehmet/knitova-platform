@@ -28,11 +28,11 @@ test("roles limit what a person may do", () => {
 test("activity names the person and the change", async () => {
   const { demo } = await import("./store");
   demo.setActor("Anna");
-  demo.log("c1", "design_saved", "Changed");
+  demo.updateCompany("demo-knitwear", { plan: "team" }, "plan_changed");
   expect(stored().activity[0]).toMatchObject({
-    companyId: "c1",
-    kind: "design_saved",
-    target: "Changed",
+    companyId: "demo-knitwear",
+    kind: "plan_changed",
+    target: "Demo Knitwear",
     actor: "Anna",
   });
 });

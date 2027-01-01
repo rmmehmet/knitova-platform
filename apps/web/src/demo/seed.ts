@@ -102,7 +102,6 @@ export const SEED: DemoState = {
       ],
     },
   ],
-  machines: [],
   activity: [
     ["a1", "demo-knitwear", "Example Designer", "design_sent", "Pine tree beanie", "2026-12-30T14:05:00Z"],
     ["a2", "demo-knitwear", "Demo User", "design_saved", "Plain navy beanie", "2026-12-29T10:30:00Z"],

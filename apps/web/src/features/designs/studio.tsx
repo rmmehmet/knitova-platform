@@ -10,7 +10,6 @@ import { DateText } from "@/components/app/activity";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Menu, MenuItem, MenuLabel } from "@/components/ui/menu";
-import { demo } from "@/demo/store";
 import { api, ApiError, useAttempt, useErrorText, useRefresh } from "@/features/session/api";
 import { StatusBadge } from "@/features/workspace/designs-table";
 import { useCompany } from "@/features/workspace/use-company";
@@ -23,12 +22,6 @@ import { FabricDrawing } from "./fabric-drawing";
 import { slugFor } from "./file-name";
 import { SettingsForm } from "./settings-form";
 import type { Design, Version } from "./types";
-
-const STATUS_ACTIVITY = {
-  draft: "design_returned",
-  in_review: "design_sent",
-  approved: "design_approved",
-} as const;
 
 function useSettled<Value>(value: Value, milliseconds: number) {
   const [settled, setSettled] = useState(value);
@@ -122,7 +115,6 @@ export function Studio({ design }: { design: Design }) {
     const body = { ...designBody(draft, language), parent };
     await change("POST", `${address}/versions`, body, ({ latest }) => {
       setBase({ number: latest.number, draft });
-      demo.log(company.id, "design_saved", draft.settings.title);
       toast(t("saved", { number: latest.number }));
     });
   };
@@ -148,14 +140,12 @@ export function Studio({ design }: { design: Design }) {
       return;
     }
     await change("PATCH", address, { status, version: base.number }, () => {
-      demo.log(company.id, STATUS_ACTIVITY[status], draft.settings.title);
       toast(t(`statusSet.${status}`));
     });
   };
 
   const remove = async () => {
     if (!(await attempt(() => api("DELETE", address)))) return;
-    demo.log(company.id, "design_deleted", design.latest.settings.title);
     router.push(`${path}/designs`);
     await refresh();
   };

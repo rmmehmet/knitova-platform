@@ -204,4 +204,4 @@ export function useRefresh() {
     client.invalidateQueries({ predicate: ({ queryKey }) => STORED.includes(String(queryKey[0])) });
 }
 
-const STORED = ["me", "companies", "members", "invitations", "projects", "designs", "design"];
+const STORED = ["me", "companies", "members", "invitations", "projects", "designs", "design", "machines", "activity"];

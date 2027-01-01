@@ -3,12 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { SEED } from "./seed";
-import type {
-  Activity,
-  Company,
-  DemoState,
-  Machine,
-} from "./types";
+import type { Activity, Company, DemoState } from "./types";
 
 const KEY = "knitova-demo-v2";
 
@@ -85,11 +80,6 @@ export const demo = {
     actor = name;
   },
 
-  /** Note a change in the activity of this browser, after the API has accepted it. */
-  log(companyId: string, kind: Activity["kind"], target: string) {
-    update((current) => ({ activity: entry(current, companyId, kind, target) }));
-  },
-
   reset: () => update(() => SEED),
 
   updateCompany(
@@ -103,24 +93,6 @@ export const demo = {
       );
       const name = companies.find((company) => company.id === id)?.name ?? id;
       return { companies, activity: entry(current, id, kind, name) };
-    });
-  },
-
-  addMachine(companyId: string, values: Omit<Machine, "id" | "companyId">) {
-    update((current) => ({
-      machines: [...current.machines, { id: newId(), companyId, ...values }],
-      activity: entry(current, companyId, "machine_added", values.name),
-    }));
-  },
-
-  removeMachine(id: string) {
-    update((current) => {
-      const machine = current.machines.find((item) => item.id === id);
-      if (!machine) return {};
-      return {
-        machines: current.machines.filter((item) => item.id !== id),
-        activity: entry(current, machine.companyId, "machine_removed", machine.name),
-      };
     });
   },
 };

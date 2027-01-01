@@ -7,7 +7,6 @@ import { z } from "zod";
 import { Empty, PageHeader, Panel } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { EntityForm } from "@/components/ui/entity-form";
-import { demo } from "@/demo/store";
 import { api, ApiError, useErrorText, useRefresh } from "@/features/session/api";
 import { useCompany } from "@/features/workspace/use-company";
 import { Link, useRouter } from "@/i18n/routing";
@@ -115,7 +114,6 @@ export function NewDesignPage() {
                   ...designBody(draft, language),
                   project_id: project,
                 });
-                demo.log(company.id, "design_created", name);
                 router.push(`${path}/designs/${design.id}`);
                 await refresh();
               }}

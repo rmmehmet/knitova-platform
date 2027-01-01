@@ -3,16 +3,58 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { DataTable } from "@/components/ui/data-table";
-import { useDemo } from "@/demo/store";
-import type { Activity } from "@/demo/types";
+import type { Role } from "@/features/workspace/permissions";
 
 import { Empty } from "./page";
 
-export function ActivityText({ item }: { item: Activity }) {
+export const ACTIVITY_KINDS = [
+  "company_created",
+  "company_updated",
+  "project_created",
+  "project_updated",
+  "project_deleted",
+  "design_created",
+  "design_saved",
+  "design_sent",
+  "design_approved",
+  "design_returned",
+  "design_deleted",
+  "machine_added",
+  "machine_updated",
+  "machine_removed",
+  "member_invited",
+  "invitation_cancelled",
+  "member_joined",
+  "role_changed",
+  "member_removed",
+  // Only in the examples of the admin panel.
+  "company_suspended",
+  "company_reactivated",
+  "plan_changed",
+] as const;
+
+export type ActivityItem = {
+  id: string | number;
+  at: string;
+  actor: string;
+  kind: (typeof ACTIVITY_KINDS)[number];
+  target: string;
+  /** The role that a person was given. */
+  role?: Role | null;
+};
+
+function useSentence() {
   const t = useTranslations("activityKinds");
+  const roles = useTranslations("roles");
+  return ({ kind, target, role }: ActivityItem) =>
+    t(kind, { target, role: role ? roles(role) : "none" });
+}
+
+export function ActivityText({ item }: { item: ActivityItem }) {
+  const sentence = useSentence();
   return (
     <span className="min-w-0 break-words">
-      <span className="block">{t(item.kind, { target: item.target })}</span>
+      <span className="block">{sentence(item)}</span>
       <span className="text-xs text-ink-muted">
         {item.actor}, <DateText value={item.at} time />
       </span>
@@ -20,6 +62,7 @@ export function ActivityText({ item }: { item: Activity }) {
   );
 }
 
+/** In the time zone of the reader. Only for pages drawn in the browser, which knows the zone. */
 export function DateText({ value, time }: { value: string; time?: boolean }) {
   const format = useFormatter();
   return (
@@ -27,39 +70,35 @@ export function DateText({ value, time }: { value: string; time?: boolean }) {
       {format.dateTime(new Date(value), {
         dateStyle: "medium",
         timeStyle: time ? "short" : undefined,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       })}
     </time>
   );
 }
 
-export function ActivityTable({ items, showCompany }: { items: Activity[]; showCompany?: boolean }) {
+type ActivityTableProps<Item> = {
+  items: Item[];
+  /** Adds a column with the name of the company. */
+  companyOf?: (item: Item) => string;
+};
+
+export function ActivityTable<Item extends ActivityItem>({
+  items,
+  companyOf,
+}: ActivityTableProps<Item>) {
   const t = useTranslations("activity");
-  const kinds = useTranslations("activityKinds");
-  const { companies } = useDemo();
-  const companyName = (id: string) => companies.find((company) => company.id === id)?.name ?? id;
+  const sentence = useSentence();
   return (
     <DataTable
       label={t("title")}
       rows={items}
-      rowKey={(item) => item.id}
-      search={(item) => `${kinds(item.kind, { target: item.target })} ${item.actor}`}
+      rowKey={(item) => String(item.id)}
+      search={(item) => `${sentence(item)} ${item.actor}`}
       empty={<Empty title={t("emptyTitle")}>{t("emptyText")}</Empty>}
       columns={[
-        {
-          key: "what",
-          label: t("what"),
-          cell: (item) => kinds(item.kind, { target: item.target }),
-          className: "min-w-56",
-        },
-        ...(showCompany
-          ? [
-              {
-                key: "company",
-                label: t("company"),
-                cell: (item: Activity) => companyName(item.companyId),
-                sort: (item: Activity) => companyName(item.companyId),
-              },
-            ]
+        { key: "what", label: t("what"), cell: sentence, className: "min-w-56" },
+        ...(companyOf
+          ? [{ key: "company", label: t("company"), cell: companyOf, sort: companyOf }]
           : []),
         { key: "who", label: t("who"), cell: (item) => item.actor, sort: (item) => item.actor },
         {

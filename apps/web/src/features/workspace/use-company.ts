@@ -1,6 +1,5 @@
 import { useParams } from "next/navigation";
 
-import { useDemo } from "@/demo/store";
 import { useDesigns, useProjects } from "@/features/designs/data";
 import { type Company, useCompanies } from "@/features/session/api";
 
@@ -18,9 +17,6 @@ export function useCompany() {
   if (!company) throw new Error("This page needs a company.");
   const { data: projects } = useProjects(company.id);
   const { data: designs } = useDesigns(company.id);
-  const state = useDemo();
-  const own = <Item extends { companyId: string }>(items: Item[]) =>
-    items.filter((item) => item.companyId === company.id);
   return {
     company,
     role: company.role,
@@ -28,8 +24,5 @@ export function useCompany() {
     may: (permission: Permission) => can(company.role, permission),
     projects: projects ?? [],
     designs: designs ?? [],
-    // Kept only in this browser, until the API stores them.
-    machines: own(state.machines),
-    activity: own(state.activity),
   };
 }

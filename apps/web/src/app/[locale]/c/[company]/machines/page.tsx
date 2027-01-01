@@ -1,1 +1,1 @@
-export { MachinesPage as default } from "@/features/workspace/pages";
+export { MachinesPage as default } from "@/features/workspace/machines";

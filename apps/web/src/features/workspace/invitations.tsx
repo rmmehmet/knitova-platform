@@ -12,7 +12,6 @@ import { Panel } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/field";
-import { demo } from "@/demo/store";
 import {
   api,
   type Invitation,
@@ -72,7 +71,6 @@ export function InviteButton({ roles: available }: { roles: readonly Role[] }) {
           const prefix = language === routing.defaultLocale ? "" : `/${language}`;
           // The part after # never reaches a server or its logs.
           setCreated({ email, link: `${window.location.origin}${prefix}/invite#token=${token}` });
-          demo.log(company.id, "member_invited", email);
           await refresh();
         }}
       />

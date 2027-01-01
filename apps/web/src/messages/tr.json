@@ -32,7 +32,7 @@
   },
   "error": {
     "title": "Bu sayfa gösterilemedi",
-    "text": "Yeniden deneyin. Sürerse sarı çubuktan tarayıcı verilerini silin.",
+    "text": "Yeniden deneyin. Sürerse sayfayı yenileyin.",
     "retry": "Yeniden dene"
   },
   "roles": {
@@ -64,7 +64,7 @@
     "closeMenu": "Menüyü kapat",
     "reset": "Tarayıcı verilerini sil",
     "resetTitle": "Bu tarayıcıdaki veriler silinsin mi?",
-    "resetText": "Bu tarayıcıdaki makineler ve etkinlik silinir. Hesabınız, firmalarınız, projeleriniz ve tasarımlarınız kalır.",
+    "resetText": "Yönetim panelindeki örnekler ilk hâline döner. Hesabınız, firmalarınız ve içlerindeki her şey kalır.",
     "offlineTitle": "Sunucuya ulaşılamıyor",
     "retry": "Yeniden dene"
   },
@@ -329,11 +329,10 @@
     "switchCompany": "Firma değiştir",
     "newCompany": "Firma ekle",
     "notifications": "Son etkinlikler",
-    "recent": "Bu tarayıcıdaki son etkinlik",
+    "recent": "Son etkinlikler",
     "noActivity": "Henüz bir şey olmadı.",
     "noAccessTitle": "Bu firmaya erişiminiz yok",
     "noAccessText": "Böyle bir firma yok ya da üyesi değilsiniz.",
-    "demoNotice": "Demo: makineler ve etkinlik yalnızca bu tarayıcıda durur.",
     "loading": "Yükleniyor…",
     "retry": "Yeniden dene",
     "loadErrorTitle": "Veriler yüklenemedi"
@@ -347,7 +346,7 @@
     "waiting": "İnceleme bekleyenler",
     "nothingWaiting": "İnceleme bekleyen tasarım yok.",
     "open": "Aç",
-    "activity": "Bu tarayıcıdaki etkinlik",
+    "activity": "Son etkinlikler",
     "startTitle": "Bir projeyle başlayın",
     "startText": "Proje, bir müşterinin ya da koleksiyonun tasarımlarını bir araya toplar."
   },
@@ -408,7 +407,7 @@
   },
   "machines": {
     "title": "Makineler",
-    "text": "Fabrikanızdaki örgü makineleri.",
+    "text": "Fabrikanızdaki örgü makineleri. Bu listeyi firmadaki herkes görür.",
     "unverified": "Makineler şimdilik yalnızca bir listedir. KNITOVA tasarımı makineye göre kontrol etmez ve makine dosyası üretmez.",
     "add": "Makine ekle",
     "addText": "Bilgileri makine etiketinden yazın. Bilmediğinizi boş bırakın.",
@@ -423,7 +422,15 @@
     "emptyTitle": "Henüz makine yok",
     "emptyText": "Bilgilerini bir arada tutmak için makine ekleyin.",
     "remove": "{name} makinesini kaldır",
-    "removed": "{name} kaldırıldı."
+    "removed": "{name} kaldırıldı.",
+    "edit": "Makineyi değiştir",
+    "editNamed": "{name} makinesini değiştir",
+    "save": "Değişiklikleri kaydet",
+    "added": "{name} eklendi.",
+    "changed": "{name} değiştirildi.",
+    "removeTitle": "{name} kaldırılsın mı?",
+    "removeText": "Makine, firmadaki herkesin listesinden kalkar.",
+    "removeConfirm": "Makineyi kaldır"
   },
   "team": {
     "title": "Ekip",
@@ -471,13 +478,16 @@
   },
   "activity": {
     "title": "Etkinlik",
-    "text": "Demo: yalnızca bu tarayıcıda yapılanlar. Ortak kayıt planlanıyor.",
+    "text": "Bu firmadaki kişilerin yaptıkları. Kayıtlar değiştirilemez ve silinemez.",
     "what": "Ne oldu",
     "who": "Kim",
     "when": "Ne zaman",
     "company": "Firma",
     "emptyTitle": "Henüz etkinlik yok",
-    "emptyText": "Bu tarayıcıda yapılan değişiklikler burada görünür."
+    "emptyText": "Firmadaki değişiklikler burada görünür.",
+    "textWork": "Bu firmadaki proje, tasarım ve makine işleri. Kişi ve rol değişikliklerini yalnızca firma sahipleri ve yöneticiler görür.",
+    "older": "Daha eski kayıtları göster",
+    "searchLimit": "Arama yalnızca görünen kayıtlarda yapılır."
   },
   "activityKinds": {
     "project_created": "{target} projesi oluşturuldu",
@@ -488,13 +498,20 @@
     "design_approved": "{target} onaylandı",
     "design_returned": "{target} taslağa geri gönderildi",
     "design_deleted": "{target} tasarımı silindi",
-    "member_invited": "{target} davet edildi",
+    "member_invited": "{target} davet edildi{role, select, none {} other { ({role})}}",
     "machine_added": "{target} makinesi eklendi",
     "machine_removed": "{target} makinesi kaldırıldı",
     "company_updated": "{target} bilgileri değiştirildi",
     "company_suspended": "{target} askıya alındı",
     "company_reactivated": "{target} yeniden açıldı",
-    "plan_changed": "{target} için plan değiştirildi"
+    "plan_changed": "{target} için plan değiştirildi",
+    "company_created": "{target} firması oluşturuldu",
+    "project_updated": "{target} projesi değiştirildi",
+    "machine_updated": "{target} makinesi değiştirildi",
+    "invitation_cancelled": "{target} için davet iptal edildi",
+    "member_joined": "{target} firmaya katıldı ({role})",
+    "role_changed": "{target} için rol değişti: {role}",
+    "member_removed": "{target} firmadan çıkarıldı"
   },
   "companySettings": {
     "title": "Firma ayarları",

@@ -36,6 +36,8 @@ function useExamples() {
     projects: own(state.projects),
     designs: own(state.designs),
     activity: own(state.activity),
+    companyOf: ({ companyId }: Activity) =>
+      state.companies.find((company) => company.id === companyId)?.name ?? companyId,
   };
 }
 
@@ -325,22 +327,22 @@ export function UsagePage() {
 
 export function SystemActivityPage() {
   const t = useTranslations("admin.activity");
-  const { activity } = useExamples();
+  const { activity, companyOf } = useExamples();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
-      <ActivityTable items={activity} showCompany />
+      <ActivityTable items={activity} companyOf={companyOf} />
     </>
   );
 }
 
 export function AuditPage() {
   const t = useTranslations("admin.audit");
-  const { activity } = useExamples();
+  const { activity, companyOf } = useExamples();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
-      <ActivityTable items={activity.filter((item) => AUDITED.includes(item.kind))} showCompany />
+      <ActivityTable items={activity.filter((item) => AUDITED.includes(item.kind))} companyOf={companyOf} />
     </>
   );
 }

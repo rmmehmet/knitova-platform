@@ -29,6 +29,7 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `POST …/photos/{photo_id}/beanie`, `/motif` | Read a marked rectangle, for people who edit designs: sizes, colour and density of a beanie whose `width_mm` is given, or the motif as a PNG. Estimates; nothing is saved (D-024) |
 | `POST …/{design_id}/versions`, `GET …/versions/{number}` | Save a version; read an earlier one |
 | `GET …/versions/{number}/package` | The handoff package of a saved version as a ZIP file |
+| `GET …/versions/{number}/machine-trial` | Untested `.000` and `.DOT` files with a warning, as a ZIP file. Needs `gauge`, `carrier`, `speed` and `stitch_length` (D-027, D-028) |
 | `POST /companies/{id}/designs/preview` | Calculate without saving |
 | `GET`, `POST /companies/{id}/proposals` | Which `provider` reads descriptions (`local`, `claude` or null); read one `description` into proposed settings, for people who edit designs. Nothing is saved in a design. 50 in 24 hours for each company (D-022, D-023) |
 

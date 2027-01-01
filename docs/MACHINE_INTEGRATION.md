@@ -1,7 +1,7 @@
 # Machine integration
 
 ## Current position
-**No verified machine output exists.** The first release provides a technician handoff. On request the command line also writes **trial files** in the form of two samples (D-027). They are at level 0 below and must not be sent to a machine.
+**No verified machine output exists.** The first release provides a technician handoff. On request the command line and the design page also write **trial files** in the form of two samples (D-027, D-028). They are at level 0 below and must not be sent to a machine.
 
 ## Trial files
 | Seen in the samples | Our reading, unconfirmed |

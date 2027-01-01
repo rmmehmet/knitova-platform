@@ -62,8 +62,31 @@ export const fetchPreview = (
   );
 
 /** Download the package of a saved version. `versionPath` is its address in the API. */
-export async function downloadPackage(versionPath: string, language: string, fileName: string) {
-  const answer = await send("GET", `${versionPath}/package?language=${language}`);
+export const downloadPackage = (versionPath: string, language: string, fileName: string) =>
+  download(`${versionPath}/package?language=${language}`, fileName);
+
+/** What the person states about the machine. There are no defaults. */
+export type TrialValues = {
+  gauge: string;
+  carrier: string;
+  speed: string;
+  stitch_length: string;
+};
+
+/** Download untested machine files of a saved version. */
+export const downloadMachineTrial = (
+  versionPath: string,
+  language: string,
+  fileName: string,
+  values: TrialValues,
+) =>
+  download(
+    `${versionPath}/machine-trial?${new URLSearchParams({ ...values, language })}`,
+    `${fileName}-machine-trial`,
+  );
+
+async function download(path: string, fileName: string) {
+  const answer = await send("GET", path);
   const url = URL.createObjectURL(await answer.blob());
   const link = document.createElement("a");
   link.href = url;

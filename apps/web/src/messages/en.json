@@ -18,7 +18,8 @@
     "mismatch": "The two passwords are different.",
     "required": "Fill in this field.",
     "passwordLength": "Use 12 to 128 characters.",
-    "wholeNumber": "Enter a whole number from 1 to 5000, or leave it empty."
+    "wholeNumber": "Enter a whole number from 1 to 5000, or leave it empty.",
+    "machineValue": "Enter a whole number from 1 to 999."
   },
   "theme": {
     "label": "Theme",
@@ -507,7 +508,8 @@
     "member_removed": "Removed {target} from the company",
     "photo_added": "Added a photo to {target}",
     "photo_removed": "Removed a photo from {target}",
-    "package_downloaded": "Downloaded the package of {target}"
+    "package_downloaded": "Downloaded the package of {target}",
+    "machine_trial_downloaded": "Downloaded a machine trial file of {target}"
   },
   "companySettings": {
     "title": "Company settings",
@@ -686,7 +688,8 @@
     "outdatedChanges": "Your own changes are not saved yet.",
     "openNewest": "Show the newest version",
     "discardAndOpen": "Discard mine, show the newest",
-    "saveMine": "Save mine as the next version"
+    "saveMine": "Save mine as the next version",
+    "machineTrial": "Machine trial file"
   },
   "describe": {
     "open": "Describe in words",
@@ -986,7 +989,8 @@
       "invitation_cancelled": "Cancelled an invitation",
       "member_joined": "Joined the company",
       "role_changed": "Changed a role",
-      "member_removed": "Removed a member"
+      "member_removed": "Removed a member",
+      "machine_trial_downloaded": "Downloaded a machine trial file"
     }
   },
   "errors": {
@@ -1014,5 +1018,18 @@
     "ai_unavailable": "The description could not be read, because the service does not answer. Try again later, or use the form.",
     "ai_invalid_reading": "No usable answer came back. Write the description differently, or use the form.",
     "photo_unclear": "No clear beanie or motif was found in the marked part. Leave some background around a beanie, or use a photo where it differs more from the background."
+  },
+  "machineTrial": {
+    "title": "Download machine trial file",
+    "text": "A .000 and a .DOT file of the saved version, in one ZIP file.",
+    "warning": "Not tested in KnitPaint or on a machine. Cast-on, waste yarn and bind-off are missing. Do not send it to a machine; open it in KnitPaint first and check it with a technician.",
+    "gauge": "Machine gauge",
+    "carrier": "Yarn carrier",
+    "carrierHint": "The number of the carrier that holds the yarn",
+    "speed": "Speed",
+    "stitchLength": "Stitch setting",
+    "valueHint": "The value as your technician writes it in KnitPaint",
+    "download": "Download trial file",
+    "done": "The trial file was downloaded. Open it in KnitPaint first."
   }
 }

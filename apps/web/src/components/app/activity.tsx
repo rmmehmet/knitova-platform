@@ -20,6 +20,7 @@ export const ACTIVITY_KINDS = [
   "design_returned",
   "design_deleted",
   "package_downloaded",
+  "machine_trial_downloaded",
   "photo_added",
   "photo_removed",
   "machine_added",

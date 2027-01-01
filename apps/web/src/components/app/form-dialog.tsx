@@ -11,6 +11,8 @@ type FormDialogProps<Values extends FieldValues> = ComponentProps<typeof EntityF
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** A warning that stays in view above the fields. */
+  notice?: string;
 };
 
 export function FormDialog<Values extends FieldValues>({
@@ -18,11 +20,15 @@ export function FormDialog<Values extends FieldValues>({
   onOpenChange,
   title,
   description,
+  notice,
   onSubmit,
   ...form
 }: FormDialogProps<Values>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description}>
+      {notice && (
+        <p className="mb-4 rounded-md bg-warn-wash px-3 py-2 text-sm text-warn-ink">{notice}</p>
+      )}
       <EntityForm<Values>
         {...form}
         onSubmit={async (values) => {

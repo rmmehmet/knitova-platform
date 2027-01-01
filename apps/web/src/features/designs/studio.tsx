@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Download, History, Save, Trash2, TriangleAlert } from "lucide-react";
+import { CircleAlert, Download, FlaskConical, History, Save, Trash2, TriangleAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import { Describe } from "./describe";
 import { designBody, type DesignPreview, downloadPackage, type Draft, fetchPreview } from "./engine";
 import { FabricDrawing } from "./fabric-drawing";
 import { slugFor } from "./file-name";
+import { MachineTrialDialog } from "./machine-trial";
 import { Photos } from "./photos";
 import { ReturnedNotice, Reviews, StepDialog } from "./reviews";
 import { SettingsForm } from "./settings-form";
@@ -58,6 +59,7 @@ export function Studio({ design }: { design: Design }) {
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<Design["status"]>();
   const [downloading, setDownloading] = useState(false);
+  const [trial, setTrial] = useState(false);
 
   const address = `/companies/${company.id}/designs/${design.id}`;
   const canEdit = may("editDesigns");
@@ -240,6 +242,14 @@ export function Studio({ design }: { design: Design }) {
             <Download aria-hidden /> {downloading ? t("preparing") : t("download")}
           </Button>
         )}
+        {may("exportDesigns") && (
+          <Button
+            onClick={() => (changed ? toast.error(t("saveFirst")) : setTrial(true))}
+            disabled={!data?.can_export || Boolean(error)}
+          >
+            <FlaskConical aria-hidden /> {t("machineTrial")}
+          </Button>
+        )}
       </div>
 
       <ReturnedNotice design={design} />
@@ -304,6 +314,14 @@ export function Studio({ design }: { design: Design }) {
           busy={busy}
           onClose={() => setStep(undefined)}
           onConfirm={(note) => void takeStep(step, note)}
+        />
+      )}
+      {trial && (
+        <MachineTrialDialog
+          versionPath={`${address}/versions/${base.number}`}
+          fileName={slugFor(draft.settings.title)}
+          machineGauge={draft.settings.limits?.machine?.gauge}
+          onClose={() => setTrial(false)}
         />
       )}
       <ConfirmDialog

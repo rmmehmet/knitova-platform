@@ -18,7 +18,8 @@
     "mismatch": "İki şifre birbirinden farklı.",
     "required": "Bu alanı doldurun.",
     "passwordLength": "12 ile 128 karakter arasında yazın.",
-    "wholeNumber": "1 ile 5000 arasında bir tam sayı yazın ya da boş bırakın."
+    "wholeNumber": "1 ile 5000 arasında bir tam sayı yazın ya da boş bırakın.",
+    "machineValue": "1 ile 999 arasında bir tam sayı yazın."
   },
   "theme": {
     "label": "Tema",
@@ -507,7 +508,8 @@
     "member_removed": "{target} firmadan çıkarıldı",
     "photo_added": "{target} tasarımına fotoğraf eklendi",
     "photo_removed": "{target} tasarımından fotoğraf kaldırıldı",
-    "package_downloaded": "{target} paketi indirildi"
+    "package_downloaded": "{target} paketi indirildi",
+    "machine_trial_downloaded": "{target} için makine deneme dosyası indirildi"
   },
   "companySettings": {
     "title": "Firma ayarları",
@@ -686,7 +688,8 @@
     "outdatedChanges": "Sizin değişiklikleriniz henüz kaydedilmedi.",
     "openNewest": "En yeni sürümü göster",
     "discardAndOpen": "Benimkini bırak, en yeniyi göster",
-    "saveMine": "Benimkini sonraki sürüm olarak kaydet"
+    "saveMine": "Benimkini sonraki sürüm olarak kaydet",
+    "machineTrial": "Makine deneme dosyası"
   },
   "describe": {
     "open": "Yazıyla anlat",
@@ -986,7 +989,8 @@
       "invitation_cancelled": "Davet iptal edildi",
       "member_joined": "Firmaya katıldı",
       "role_changed": "Rol değiştirildi",
-      "member_removed": "Üye çıkarıldı"
+      "member_removed": "Üye çıkarıldı",
+      "machine_trial_downloaded": "Makine deneme dosyası indirildi"
     }
   },
   "errors": {
@@ -1014,5 +1018,18 @@
     "ai_unavailable": "Hizmet yanıt vermediği için açıklama okunamadı. Daha sonra deneyin ya da formu kullanın.",
     "ai_invalid_reading": "Kullanılabilir bir yanıt gelmedi. Açıklamayı başka türlü yazın ya da formu kullanın.",
     "photo_unclear": "İşaretli yerde net bir bere ya da motif bulunamadı. Berenin çevresinde biraz zemin bırakın ya da berenin zeminden daha çok ayrıldığı bir fotoğraf kullanın."
+  },
+  "machineTrial": {
+    "title": "Makine deneme dosyası indir",
+    "text": "Kaydedilmiş sürümün .000 ve .DOT dosyaları, tek bir ZIP içinde.",
+    "warning": "KnitPaint'te ve makinede denenmedi. Başlangıç, atık iplik ve bitiş sıraları yok. Makineye vermeyin; önce KnitPaint'te açıp teknisyenle kontrol edin.",
+    "gauge": "Makine inceliği",
+    "carrier": "Mekik",
+    "carrierHint": "İpliğin takılı olduğu mekiğin numarası",
+    "speed": "Hız",
+    "stitchLength": "İlmek ayarı",
+    "valueHint": "Teknisyeninizin KnitPaint'te yazdığı değer",
+    "download": "Deneme dosyasını indir",
+    "done": "Deneme dosyası indirildi. Önce KnitPaint'te açın."
   }
 }

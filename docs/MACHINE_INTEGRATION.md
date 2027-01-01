@@ -1,7 +1,17 @@
 # Machine integration
 
 ## Current position
-**No machine output exists.** The first release provides a technician handoff.
+**No verified machine output exists.** The first release provides a technician handoff. On request the command line also writes **trial files** in the form of two samples (D-027). They are at level 0 below and must not be sent to a machine.
+
+## Trial files
+| Seen in the samples | Our reading, unconfirmed |
+|---|---|
+| `1` and `2` in `.DOT`, `F1` and `B2` in `.000`, in the same order | Front and back stitch |
+| `Y3`, `S10`, `V1` | Carrier, stitch length and speed, as in the header |
+| First row of both files | First row knitted |
+| 16 rows stated, 4 written in `.000` | Unknown. We write every row |
+
+Front stitches side by side (`F1F1`) do not occur in the samples. Cast-on, waste yarn and bind-off are missing. Several colours, jacquard, seamless and shaped fabric are refused. The program reproduces the sample `.DOT` file exactly, and the header and the four rows of the `.000` file.
 
 ## Target machine
 | Item | Value |
@@ -11,7 +21,7 @@
 | Knitting width | 90 inches according to web text pasted by the product owner; unconfirmed |
 | Yarn carriers | Unconfirmed. The same text says 16; used-machine listings found earlier gave 13, 14 and 16 |
 | Software and version | The product owner names "Knit Paint A52 SDK"; unconfirmed (O-002) |
-| Importable image or grid formats | A KnitPaint `.dat` file is wanted (D-025); format not published, no sample yet |
+| Importable image or grid formats | A KnitPaint `.dat` file is wanted (D-025); format not published, no sample yet. A `.000` and a `.DOT` text file were received on 2027-01-02, stated to come from KnitPaint |
 
 Nothing above is filled in for the user. The company enters needles and carriers itself, and designs are checked against those numbers (D-026).
 

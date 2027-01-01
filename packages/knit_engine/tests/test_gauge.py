@@ -50,4 +50,4 @@ def test_rejects_unknown_fields() -> None:
 def test_cannot_be_changed_after_creation() -> None:
     gauge = make_gauge()
     with pytest.raises(ValidationError, match="frozen"):
-        gauge.wales_per_10cm = Decimal(30)
+        gauge.wales_per_10cm = Decimal(30)  # type: ignore[misc]

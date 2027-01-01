@@ -8,8 +8,11 @@
 # Confidential factory material: programs, customer designs, vendor manuals
 private/
 
-# Generated handoff packages
+# Generated handoff packages and development e-mails
 /output/
+
+# Development database
+/.postgres/
 
 # Python
 __pycache__/

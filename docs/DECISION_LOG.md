@@ -43,7 +43,7 @@
 ## Open
 | ID | Question | Blocks |
 |---|---|---|
-| O-001 | Machine: the product owner names a "Shima 234 S" and says the year matters little. Exact model name, gauge and carriers are unconfirmed | Machine profile |
+| O-001 | Machines: the product owner has two, gauge 10 and gauge 12, and names them "Shima 234 S"; the year matters little. Still open: the model name on the plate (probably SES234-S), which of the two knits beanies, and the number of yarn carriers. Needle count and carriers must come from the machine or its manual | Machine profile |
 | O-002 | Design software: the product owner names "Knit Paint A52 SDK" and needs a `.dat` file. Needed: a small `.dat` file saved there, with a picture of the same pattern, and whether the program also opens an indexed BMP | The `.dat` file (D-025), final grid file format |
 | O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |

@@ -7,7 +7,9 @@
 | Item | Value |
 |---|---|
 | Manufacturer | SHIMA SEIKI |
-| Model, gauge, carriers | The product owner names a "Shima 234 S"; exact model, gauge and carriers unconfirmed (O-001) |
+| Machines | Two, gauge 10 and gauge 12, stated by the product owner on 2027-01-02. Model "Shima 234 S", probably SES234-S; plate not seen (O-001) |
+| Knitting width | 90 inches according to web text pasted by the product owner; unconfirmed |
+| Yarn carriers | Unconfirmed. The same text says 16; used-machine listings found earlier gave 13, 14 and 16 |
 | Software and version | The product owner names "Knit Paint A52 SDK"; unconfirmed (O-002) |
 | Importable image or grid formats | A KnitPaint `.dat` file is wanted (D-025); format not published, no sample yet |
 

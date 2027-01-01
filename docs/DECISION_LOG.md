@@ -28,6 +28,8 @@
 | D-021 | 2027-01-01 | The admin panel only shows companies, people, counts, activity and logins. Companies are not suspended. Only a command on the server makes a platform admin | The work of a company stays private, and no web request can give this access. Suspending can be added later. |
 | D-022 | 2027-01-01 | Claude (`claude-opus-5-6`) reads typed descriptions, for now. It sits behind an interface, and a free model that runs by itself is looked at later. No key is entered until the product owner decides about paying | The feature is complete and sends nothing until then, so its quality with a real model is not measured yet. Only the description leaves our server; the provider keeps it for 30 days. Photos need their own decision. |
 | D-023 | 2027-01-01 | A free model can read descriptions on our own computer through Ollama: `llama3.1:8b`, which was already installed. When both are set up, it is used instead of Claude | No cost per request, and the description does not leave the computer. It is slower and makes mistakes, so the user still accepts each value. Other models can be measured with `evaluate_ai.py`. |
+| D-024 | 2027-01-02 | The user marks one beanie or one motif on a photo and says where the crown points. Ordinary image processing on our own computer reads it, without an AI model. Every value is shown as an estimate, and the knitting density is never chosen beforehand | Works in crowded photos, costs nothing and sends no photo away. It changes the order of D-005 and D-007: marking comes before automatic extraction, which is not built. Accuracy is not known: no photo has measured values beside it, and there is no photo of a patterned beanie. |
+| D-025 | 2027-01-02 | The first machine file to aim for is the `.dat` file of KnitPaint. The product owner is the factory for now | The product owner's own program and machine can test it. The format is not published, so nothing is written before a real sample file is understood. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -41,8 +43,8 @@
 ## Open
 | ID | Question | Blocks |
 |---|---|---|
-| O-001 | Machine model, year, gauge and carriers | Machine profile |
-| O-002 | Design software, version and importable file types | Final grid file format |
+| O-001 | Machine: the product owner names a "Shima 234 S" and says the year matters little. Exact model name, gauge and carriers are unconfirmed | Machine profile |
+| O-002 | Design software: the product owner names "Knit Paint A52 SDK" and needs a `.dat` file. Needed: a small `.dat` file saved there, with a picture of the same pattern, and whether the program also opens an indexed BMP | The `.dat` file (D-025), final grid file format |
 | O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |

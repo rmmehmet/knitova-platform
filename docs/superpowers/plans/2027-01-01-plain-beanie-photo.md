@@ -10,6 +10,14 @@
 
 **Spec:** [Phase 1 design](../specs/2026-12-26-phase-1-knit-core-design.md)
 
+**Status:** done on 2027-01-02, with these changes:
+- The user marks the beanie and says where the crown points, because most photos show several beanies.
+- Density is part of `beanie_photo.py`; patches must agree within 8 %, not 5 %, because knitted fabric is stretched unevenly.
+- The web interface draws the outline over the photo, instead of a separate picture or the command-line tool.
+- A motif can be cut out of a photo as well (D-024).
+
+**Trial with the private photos**, assuming a width of 195 mm: the outline was found for 10 of 11 marked beanies; dark brown on dark wood was refused. Columns were 37 to 48 per 10 cm and rows 59 to 71, where they were reported. Several of these beanies touch the edge of their photo; the program refuses to measure those, and they were measured for this trial only. Nobody has counted the stitches, so this shows agreement, not accuracy. When the marking was moved by up to 25 pixels, sizes changed by a few per cent and the turn-up was found in 35 of 36 tries.
+
 ## What the trial showed
 One private photo, 377 × 507 pixels, was tried outside the project. The beanie's width was assumed to be 195 mm.
 

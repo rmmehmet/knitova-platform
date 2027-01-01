@@ -15,9 +15,9 @@ Each phase starts only after the product owner approves it. No dates are given b
 
 The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine. Accounts, companies, roles, invitations, projects, saved designs, motif corrections, yarn details, review notes, reference photos, machines, activity and the admin panel are real; no invented examples are left.
 
-Open in Phases 2 and 3, each waiting for an answer from outside: sending e-mails (O-013), verified machine profiles (O-001), and a designer correcting one real pattern. User-marked photo regions follow with the photo analysis, because marking alone would do nothing.
+Open in Phases 2 and 3, each waiting for an answer from outside: sending e-mails (O-013), verified machine profiles (O-001), and a designer correcting one real pattern. User-marked photo regions came with the photo analysis, because marking alone would do nothing.
 
-Phase 4 has started: a typed description becomes proposed settings, read by a free local model (D-023) or Claude (D-022). It was measured with invented descriptions only. Photo analysis has not started and waits for suitable photos. Phase 5 waits for O-001, O-002, O-004 and O-009.
+Phase 4 has started: a typed description becomes proposed settings, read by a free local model (D-023) or Claude (D-022). It was measured with invented descriptions only. A marked beanie or motif on a photo is read too (D-024), without measured accuracy. Analysing several photos together has not started.
 
 Pilot use by a second company requires Phase 3. Machine-format research for Phase 5 can run alongside earlier phases.
 

@@ -17,7 +17,7 @@ Models propose; schemas check; users confirm; deterministic code calculates.
 3. Extract colours and motif.
 4. Return estimates with confidence and the image region used.
 
-Phase 1 finds the product and motif automatically from one front photo, running locally. Phase 2 adds user-marked regions that are analysed separately. Combining several photos is Phase 4.
+Built so far (D-024): the user marks one beanie or one motif, and ordinary image processing reads it on our own computer. Perspective is not corrected, so the photo must be taken from directly above. Finding the product and motif automatically, and combining several photos, are not built.
 
 ## Language flow (Phase 4)
 Text → model → proposed Design Spec → schema and range checks → clarification for missing or conflicting values → user confirmation.

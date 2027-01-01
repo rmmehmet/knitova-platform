@@ -7,9 +7,9 @@
 | Item | Value |
 |---|---|
 | Manufacturer | SHIMA SEIKI |
-| Model, year, gauge, carriers | Unconfirmed, requested from factory |
-| Software and version | Unconfirmed, requested from factory |
-| Importable image or grid formats | Unconfirmed, requested from factory |
+| Model, gauge, carriers | The product owner names a "Shima 234 S"; exact model, gauge and carriers unconfirmed (O-001) |
+| Software and version | The product owner names "Knit Paint A52 SDK"; unconfirmed (O-002) |
+| Importable image or grid formats | A KnitPaint `.dat` file is wanted (D-025); format not published, no sample yet |
 
 ## Handoff package
 - **Grid images:** one per section, indexed colour, one pixel per stitch, first knitted row at the bottom, no smoothing. PNG is provisional until O-002 is answered.
@@ -27,6 +27,7 @@ Every sheet states: **"Requires technician review – not a machine program."**
 | No public SHIMA SEIKI specification for DAT files was found | Limited search; absence is not proof |
 | Carnegie Mellon's converter for SHIMA machines is private at SHIMA SEIKI's request | From a search summary of [Knitout backends](https://knit.work/knitout-backends); not confirmed on the page |
 | An MIT-licensed, pre-alpha Python converter to DAT exists. Support for our machine is unknown | Licence and status confirmed on [PyPI](https://pypi.org/project/knitout-to-dat-python/); not tested or reviewed |
+| A hobby project reports reading KnitPaint `.dat` files, and opening an indexed BMP in KnitPaint A-51 | Its own claim, seen in a web search on 2027-01-02: [Knit_AI_Studio](https://github.com/davidngo242/Knit_AI_Studio/pull/130). Not tested, licence not checked, other program version |
 | KnitPaint-Online was released in June 2025 and generates knitting data from styles and dimensions | [Trade press](https://www.knittingindustry.com/shima-seiki-launches-knitpaintonline), via search summary |
 
 An open-source licence does not settle SHIMA SEIKI's own rights or contract terms. Take legal advice and consider approaching SHIMA SEIKI for an official route before Phase 5.

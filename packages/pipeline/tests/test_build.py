@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 from numpy.typing import NDArray
+from pydantic import ValidationError
 
 from handoff.texts import Language
 from knit_engine.finishing import Darts
@@ -214,3 +215,56 @@ def test_every_problem_has_a_text_in_each_language() -> None:
 
     for language in Language:
         assert set(COMMAND_TEXTS[language].problems) == set(Problem)
+
+
+def corrected(rows: list[str], colors: tuple[str, ...] = ("#FFFFFF", "#141E3C")) -> dict[str, Any]:
+    data = example("motif.toml")
+    data["motif"] |= {"stitches": 4, "grid": {"colors": colors, "rows": rows}}
+    return data
+
+
+def test_corrected_motif_appears_in_every_repeat() -> None:
+    result = build(corrected(["0000", "0100", "0011"]), two_colors())
+
+    body = result.pattern.sections[1]
+    assert body.cells[0] == (0,) * body.stitches
+    assert body.cells[1] == (0, 1, 0, 0) * (body.stitches // 4)
+    assert body.cells[3 * 5 + 2] == (0, 0, 1, 1) * (body.stitches // 4)
+    assert [color.display_hex for color in result.pattern.palette.colors] == ["#FFFFFF", "#141E3C"]
+
+
+def test_result_has_the_motif_and_the_rows_the_image_would_need() -> None:
+    result = build(corrected(["0000", "0100", "0011"]), two_colors())
+
+    assert result.motif is not None
+    assert result.motif.grid.cells == ((0, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 1))
+    assert result.motif.image_rows == 6  # 4 stitches of a square image, 28 rows to 20 stitches.
+
+
+def test_unchanged_correction_gives_the_same_pattern_as_the_image() -> None:
+    data = example("motif.toml")
+    first = build(data, two_colors())
+    assert first.motif is not None
+    grid = first.motif.grid
+    data["motif"]["grid"] = {
+        "colors": grid.colors_hex,
+        "rows": ["".join(f"{cell:x}" for cell in row) for row in grid.cells],
+    }
+
+    assert build(data, two_colors()).pattern == first.pattern
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [["000"], ["00000"], ["0000", "000"], ["0002"], ["00 0"], ["00-1"], ["000٠"], ["000A"]],
+)
+def test_correction_that_does_not_fit_is_refused(rows: list[str]) -> None:
+    assert problem_in(corrected(rows), two_colors()).problem is Problem.GRID_UNUSABLE
+
+
+@pytest.mark.parametrize(
+    ("rows", "colors"), [([], ("#FFFFFF",)), (["0000"], ()), (["0000"], ("white",))]
+)
+def test_incomplete_correction_is_refused(rows: list[str], colors: tuple[str, ...]) -> None:
+    with pytest.raises(ValidationError):
+        BeanieSettings.model_validate(corrected(rows, colors))

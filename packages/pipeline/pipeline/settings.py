@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from knit_engine.finishing import CrownClosing
 from knit_engine.gauge import Gauge
-from knit_engine.palette import YarnColor
+from knit_engine.palette import HexColor, YarnColor
 from knit_engine.pattern import Construction
 from knit_engine.placement import Placement
 from knit_engine.section import Shaping
@@ -25,13 +25,25 @@ class _Settings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class MotifGrid(_Settings):
+    """A motif corrected by hand.
+
+    The first row is knitted first. Each character is the position of a colour,
+    counted from 0 and written as a hexadecimal digit.
+    """
+
+    colors: tuple[HexColor, ...] = Field(min_length=1, max_length=16)
+    rows: tuple[str, ...] = Field(min_length=1, max_length=5000)
+
+
 class MotifSettings(_Settings):
-    """A flat image, and how it fills the body."""
+    """A flat image, and how it fills the body. A corrected grid replaces the image."""
 
     image: _Text
     stitches: _Count
     placement: Placement
     max_colors: int = Field(ge=1, le=16)
+    grid: MotifGrid | None = None
 
 
 class CuffSettings(_Settings):

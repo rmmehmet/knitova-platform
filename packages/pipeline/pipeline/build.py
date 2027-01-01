@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from handoff.texts import Language
-from knit_engine.artwork import artwork_to_grid, rows_for_artwork
+from knit_engine.artwork import ArtworkGrid, artwork_to_grid, rows_for_artwork
 from knit_engine.errors import DimensionError
 from knit_engine.gauge import Gauge
 from knit_engine.palette import Palette, YarnColor
@@ -22,7 +22,7 @@ from knit_engine.sizing import (
     length_mm,
     round_half_up,
 )
-from pipeline.settings import BeanieSettings, MotifSettings
+from pipeline.settings import BeanieSettings, MotifGrid, MotifSettings
 from pipeline.texts import COMMAND_TEXTS, Problem, SettingsError
 
 # A protective limit against typing errors, not a technical fact.
@@ -46,6 +46,14 @@ class SectionSize:
 
 
 @dataclass(frozen=True)
+class MotifResult:
+    """One motif, and the rows that the proportions of its image need."""
+
+    grid: ArtworkGrid
+    image_rows: int
+
+
+@dataclass(frozen=True)
 class BuildResult:
     """The pattern, and what differs from the request."""
 
@@ -53,6 +61,7 @@ class BuildResult:
     sizes: tuple[SectionSize, ...]
     leftover_stitches: int
     leftover_rows: int
+    motif: MotifResult | None = None
 
 
 def build_beanie(
@@ -71,10 +80,13 @@ def build_beanie(
     sizes = (cuff, body) if cuff else (body,)
     _check_cell_count(settings, sizes)
 
+    motif = None
     if settings.motif:
         if pixels is None:
             raise ValueError("The pixels of the motif are missing.")
-        placed, palette = _place(settings.motif, settings.body.gauge, body, pixels, language)
+        motif = _motif(settings.motif, settings.body.gauge, pixels)
+        placed = _place(settings.motif, motif.grid, body)
+        palette = _palette(motif.grid, language)
     else:
         palette = Palette(colors=settings.colors)
         color = _color_index("body", settings.body.color or 1, palette)
@@ -91,7 +103,7 @@ def build_beanie(
         turn_up_rows=_turn_up_rows(settings.turn_up_mm, sections, inner_rows),
         crown_closing=settings.crown_closing,
     )
-    return BuildResult(pattern, sizes, placed.leftover_stitches, placed.leftover_rows)
+    return BuildResult(pattern, sizes, placed.leftover_stitches, placed.leftover_rows, motif)
 
 
 def _check_combinations(settings: BeanieSettings) -> None:
@@ -170,13 +182,7 @@ def _check_cell_count(settings: BeanieSettings, sizes: Iterable[SectionSize]) ->
         raise SettingsError(Problem.TOO_LARGE, cells=cells, limit=MAX_CELLS)
 
 
-def _place(
-    motif: MotifSettings,
-    gauge: Gauge,
-    body: SectionSize,
-    pixels: NDArray[np.uint8],
-    language: Language,
-) -> tuple[PlacedMotif, Palette]:
+def _motif(motif: MotifSettings, gauge: Gauge, pixels: NDArray[np.uint8]) -> MotifResult:
     height, width = pixels.shape[:2]
     try:
         rows = rows_for_artwork(width, height, motif.stitches, gauge)
@@ -184,17 +190,37 @@ def _place(
         raise SettingsError(Problem.TOO_SMALL, name="motif.stitches") from error
     if motif.stitches * rows > MAX_CELLS:
         raise SettingsError(Problem.TOO_LARGE, cells=motif.stitches * rows, limit=MAX_CELLS)
-    grid = artwork_to_grid(pixels, motif.stitches, rows, motif.max_colors)
+    if motif.grid:
+        return MotifResult(_corrected(motif.grid, motif.stitches), rows)
+    return MotifResult(artwork_to_grid(pixels, motif.stitches, rows, motif.max_colors), rows)
+
+
+def _corrected(grid: MotifGrid, stitches: int) -> ArtworkGrid:
+    numbers = {f"{number:x}": number for number in range(len(grid.colors))}
+    if any(len(row) != stitches or not numbers.keys() >= set(row) for row in grid.rows):
+        last = f"{len(grid.colors) - 1:x}"
+        raise SettingsError(Problem.GRID_UNUSABLE, stitches=stitches, last=last)
+    if stitches * len(grid.rows) > MAX_CELLS:
+        raise SettingsError(Problem.TOO_LARGE, cells=stitches * len(grid.rows), limit=MAX_CELLS)
+    return ArtworkGrid(
+        tuple(tuple(numbers[cell] for cell in row) for row in grid.rows), grid.colors
+    )
+
+
+def _place(motif: MotifSettings, grid: ArtworkGrid, body: SectionSize) -> PlacedMotif:
     try:
-        placed = place_motif(grid.cells, body.stitches, body.rows, motif.placement)
+        return place_motif(grid.cells, body.stitches, body.rows, motif.placement)
     except DimensionError as error:
         raise SettingsError(Problem.MOTIF_TOO_LARGE) from error
+
+
+def _palette(grid: ArtworkGrid, language: Language) -> Palette:
     name = COMMAND_TEXTS[language].color_name
     colors = tuple(
         YarnColor(name=name.format(number=number), display_hex=color)
         for number, color in enumerate(grid.colors_hex, start=1)
     )
-    return placed, Palette(colors=colors)
+    return Palette(colors=colors)
 
 
 def _sections(

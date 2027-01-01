@@ -5,7 +5,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 _Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-_HexColor = Annotated[str, StringConstraints(to_upper=True, pattern=r"^#[0-9A-Fa-f]{6}$")]
+HexColor = Annotated[str, StringConstraints(to_upper=True, pattern=r"^#[0-9A-Fa-f]{6}$")]
 
 
 class YarnColor(BaseModel):
@@ -14,7 +14,7 @@ class YarnColor(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: _Name
-    display_hex: _HexColor
+    display_hex: HexColor
     yarn_reference: str | None = None
 
 

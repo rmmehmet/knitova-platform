@@ -15,6 +15,7 @@ class Problem(StrEnum):
     CROWN_TOO_NARROW = "crown_too_narrow"
     DUPLICATE_COLOR = "duplicate_color"
     FILE_UNREADABLE = "file_unreadable"
+    GRID_UNUSABLE = "grid_unusable"
     IMAGE_UNUSABLE = "image_unusable"
     LAYERS_WITH_PARTS = "layers_with_parts"
     MOTIF_TOO_LARGE = "motif_too_large"
@@ -82,6 +83,10 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             Problem.CROWN_TOO_NARROW: "crown: {step}. adımda geriye {stitches} ilmek kalıyor.",
             Problem.DUPLICATE_COLOR: "colors: aynı renk adı iki kez yazılmış.",
             Problem.FILE_UNREADABLE: "Dosya okunamadı: {path}",
+            Problem.GRID_UNUSABLE: (
+                "motif.grid: her satırda {stitches} ilmek olmalı ve yalnızca 0 ile {last} "
+                "arasındaki renk numaraları kullanılmalı."
+            ),
             Problem.IMAGE_UNUSABLE: (
                 "Resim kullanılamıyor: {path}. PNG veya JPEG olmalı, 20 MB'ı ve 40 milyon "
                 "pikseli geçmemeli, saydam alanı olmamalı."
@@ -128,6 +133,10 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             Problem.CROWN_TOO_NARROW: "crown: step {step} leaves {stitches} stitches.",
             Problem.DUPLICATE_COLOR: "colors: the same colour name is used twice.",
             Problem.FILE_UNREADABLE: "The file cannot be read: {path}",
+            Problem.GRID_UNUSABLE: (
+                "motif.grid: every row must have {stitches} stitches and use only the colour "
+                "numbers 0 to {last}."
+            ),
             Problem.IMAGE_UNUSABLE: (
                 "The image cannot be used: {path}. It must be PNG or JPEG, at most 20 MB and "
                 "40 million pixels, without transparent areas."

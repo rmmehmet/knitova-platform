@@ -731,6 +731,38 @@
     "removeTitle": "Bu fotoğraf kaldırılsın mı?",
     "removeText": "Firmadaki herkes için silinir. Bu işlem geri alınamaz."
   },
+  "reviews": {
+    "title": "İnceleme",
+    "empty": "Henüz incelemeye gönderilmedi.",
+    "note": "Not (isteğe bağlı)",
+    "reason": "Ne değişmeli?",
+    "reasonNeeded": "Neyin değişmesi gerektiğini yazın.",
+    "cancel": "Vazgeç",
+    "returnedLabel": "Geri gönderilen tasarım",
+    "returned": "{author}, sürüm {number} için düzeltme istedi",
+    "ask": {
+      "in_review": {
+        "title": "İncelemeye gönder",
+        "text": "İnceleme yetkisi olanlar tasarımı onaylayabilir ya da geri gönderebilir.",
+        "confirm": "İncelemeye gönder"
+      },
+      "approved": {
+        "title": "Tasarımı onayla",
+        "text": "Yeni bir sürüm kaydedilirse tasarım yeniden taslak olur.",
+        "confirm": "Onayla"
+      },
+      "draft": {
+        "title": "Taslağa geri gönder",
+        "text": "Nedeni tasarımı açan herkes görür.",
+        "confirm": "Geri gönder"
+      }
+    },
+    "step": {
+      "in_review": "Sürüm {number} incelemeye gönderildi",
+      "approved": "Sürüm {number} onaylandı",
+      "draft": "Sürüm {number} geri gönderildi"
+    }
+  },
   "admin": {
     "navigation": "Platform yönetimi",
     "label": "Platform yönetimi",
@@ -841,6 +873,7 @@
     "status_changed": "Bu sırada başka biri durumu değiştirdi.",
     "photo_unusable": "Yalnızca okunabilen PNG ve JPEG fotoğraflar kullanılabilir.",
     "photo_too_large": "Dosya 20 MB sınırından büyük.",
-    "too_many_photos": "Bir tasarıma en çok 12 fotoğraf eklenir."
+    "too_many_photos": "Bir tasarıma en çok 12 fotoğraf eklenir.",
+    "note_needed": "Tasarımı geri göndermeden önce neyin değişmesi gerektiğini yazın."
   }
 }

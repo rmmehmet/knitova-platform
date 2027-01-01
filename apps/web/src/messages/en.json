@@ -731,6 +731,38 @@
     "removeTitle": "Remove this photo?",
     "removeText": "It is deleted for everyone in the company. This cannot be undone."
   },
+  "reviews": {
+    "title": "Review",
+    "empty": "Not sent to review yet.",
+    "note": "Note (optional)",
+    "reason": "What must change?",
+    "reasonNeeded": "Write what must change.",
+    "cancel": "Cancel",
+    "returnedLabel": "Returned design",
+    "returned": "{author} returned version {number}",
+    "ask": {
+      "in_review": {
+        "title": "Send to review",
+        "text": "People who review designs can then approve or return it.",
+        "confirm": "Send to review"
+      },
+      "approved": {
+        "title": "Approve this design",
+        "text": "A new version makes it a draft again.",
+        "confirm": "Approve"
+      },
+      "draft": {
+        "title": "Return to draft",
+        "text": "The reason is shown to everyone who opens the design.",
+        "confirm": "Return to draft"
+      }
+    },
+    "step": {
+      "in_review": "Version {number} sent to review",
+      "approved": "Version {number} approved",
+      "draft": "Version {number} returned"
+    }
+  },
   "admin": {
     "navigation": "Platform admin",
     "label": "Platform admin",
@@ -841,6 +873,7 @@
     "status_changed": "Someone changed the status meanwhile.",
     "photo_unusable": "Only readable PNG and JPEG photos can be used.",
     "photo_too_large": "The file is larger than 20 MB.",
-    "too_many_photos": "A design holds up to 12 photos."
+    "too_many_photos": "A design holds up to 12 photos.",
+    "note_needed": "Write what must change before returning the design."
   }
 }

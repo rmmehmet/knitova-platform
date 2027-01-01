@@ -21,6 +21,7 @@ import { designBody, type DesignPreview, downloadPackage, type Draft, fetchPrevi
 import { FabricDrawing } from "./fabric-drawing";
 import { slugFor } from "./file-name";
 import { Photos } from "./photos";
+import { ReturnedNotice, Reviews, StepDialog } from "./reviews";
 import { SettingsForm } from "./settings-form";
 import type { Design, Version } from "./types";
 
@@ -54,6 +55,7 @@ export function Studio({ design }: { design: Design }) {
   const [restored, setRestored] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<Design["status"]>();
   const [downloading, setDownloading] = useState(false);
 
   const address = `/companies/${company.id}/designs/${design.id}`;
@@ -138,14 +140,20 @@ export function Studio({ design }: { design: Design }) {
     setDownloading(false);
   };
 
-  const setStatus = async (status: Design["status"]) => {
-    if (changed) {
-      toast.error(t("saveFirst"));
-      return;
-    }
-    await change("PATCH", address, { status, version: base.number }, () => {
-      toast(t(`statusSet.${status}`));
-    });
+  const askStep = (status: Design["status"]) => {
+    if (changed) toast.error(t("saveFirst"));
+    else setStep(status);
+  };
+
+  const takeStep = async (status: Design["status"], note: string) => {
+    const worked = await change(
+      "PATCH",
+      address,
+      { status, version: base.number, note },
+      () => toast(t(`statusSet.${status}`)),
+    );
+    // After an error the dialog stays, so that the note is not lost.
+    if (worked) setStep(undefined);
   };
 
   const remove = async () => {
@@ -214,14 +222,14 @@ export function Studio({ design }: { design: Design }) {
               <Save aria-hidden /> {t("save")}
             </Button>
             {design.status === "draft" && (
-              <Button disabled={busy || outdated} onClick={() => void setStatus("in_review")}>{t("send")}</Button>
+              <Button disabled={busy || outdated} onClick={() => askStep("in_review")}>{t("send")}</Button>
             )}
           </>
         )}
         {may("reviewDesigns") && design.status === "in_review" && (
           <>
-            <Button disabled={busy || outdated} onClick={() => void setStatus("draft")}>{t("return")}</Button>
-            <Button variant="primary" disabled={busy || outdated} onClick={() => void setStatus("approved")}>
+            <Button disabled={busy || outdated} onClick={() => askStep("draft")}>{t("return")}</Button>
+            <Button variant="primary" disabled={busy || outdated} onClick={() => askStep("approved")}>
               {t("approve")}
             </Button>
           </>
@@ -232,6 +240,8 @@ export function Studio({ design }: { design: Design }) {
           </Button>
         )}
       </div>
+
+      <ReturnedNotice design={design} />
 
       {outdated && (
         <div
@@ -273,12 +283,21 @@ export function Studio({ design }: { design: Design }) {
           )}
         </div>
         <div className="min-h-0 overflow-y-auto border-line max-xl:border-t max-lg:order-3 lg:max-xl:col-span-2 xl:border-l">
+          <Reviews steps={design.reviews} />
           <Photos design={address} canEdit={canEdit} />
           {data && !error && <Checks preview={data} />}
         </div>
       </div>
       <p className="text-sm text-ink-muted">{t("notice")}</p>
 
+      {step && (
+        <StepDialog
+          status={step}
+          busy={busy}
+          onClose={() => setStep(undefined)}
+          onConfirm={(note) => void takeStep(step, note)}
+        />
+      )}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

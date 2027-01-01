@@ -83,11 +83,21 @@ export type Version = VersionInfo & {
   motif_base64: string | null;
 };
 
-/** Versions are newest first. */
+/** One review step: sent, approved, or returned to draft. */
+export type Review = {
+  status: DesignStatus;
+  version: number;
+  note: string;
+  author: string;
+  at: string;
+};
+
+/** Versions and reviews are newest first. */
 export type Design = {
   id: string;
   project_id: string;
   status: DesignStatus;
   versions: VersionInfo[];
   latest: Version;
+  reviews: Review[];
 };

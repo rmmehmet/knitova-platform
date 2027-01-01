@@ -69,8 +69,8 @@ def calculate_panel_size(request: PanelRequest, gauge: Gauge) -> PanelSize:
 
 
 def _count(field: str, length_mm: Decimal, per_10cm: Decimal, multiple: int) -> int:
-    whole = _round_half_up(length_mm * per_10cm / _GAUGE_LENGTH_MM)
-    count = _round_half_up(Decimal(whole) / multiple) * multiple
+    whole = round_half_up(length_mm * per_10cm / _GAUGE_LENGTH_MM)
+    count = round_half_up(Decimal(whole) / multiple) * multiple
     if count == 0:
         smallest_mm = _length_mm(multiple, per_10cm)
         raise DimensionError(
@@ -85,5 +85,6 @@ def _length_mm(count: int, per_10cm: Decimal) -> Decimal:
     return exact.quantize(_SIZE_PRECISION_MM, rounding=ROUND_HALF_UP)
 
 
-def _round_half_up(value: Decimal) -> int:
+def round_half_up(value: Decimal) -> int:
+    """Round to the nearest whole number, halves up."""
     return int(value.to_integral_value(rounding=ROUND_HALF_UP))

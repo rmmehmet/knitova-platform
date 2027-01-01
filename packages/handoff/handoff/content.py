@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from handoff.texts import Texts
+from knit_engine.finishing import CrownClosing, Darts, Gathered
 from knit_engine.pattern import BeaniePattern, Construction
 from knit_engine.section import Section
 from knit_engine.sizing import length_mm
@@ -41,6 +42,8 @@ def build_content(pattern: BeaniePattern, report: ValidationReport, texts: Texts
     facts = [
         (texts.construction, texts.constructions[pattern.construction]),
         (texts.total_rows, str(pattern.total_rows)),
+        (texts.turn_up, _turn_up(pattern, texts)),
+        (texts.crown_closing, _crown_closing(pattern.crown_closing, texts)),
     ]
     if pattern.construction is Construction.FLAT_SEAMED:
         facts.append((texts.seam, str(pattern.seam_stitches_per_side)))
@@ -51,6 +54,40 @@ def build_content(pattern: BeaniePattern, report: ValidationReport, texts: Texts
         problems=tuple(_problem(message, texts) for message in report.messages),
         not_checked=tuple(texts.checks[code].name for code in report.not_checked),
     )
+
+
+def turn_up_rows_by_section(pattern: BeaniePattern) -> tuple[int, ...]:
+    """Return how many rows of each section belong to the turn-up."""
+    remaining = pattern.turn_up_rows
+    covered = []
+    for section in pattern.sections:
+        rows = min(remaining, section.rows)
+        covered.append(rows)
+        remaining -= rows
+    return tuple(covered)
+
+
+def _turn_up(pattern: BeaniePattern, texts: Texts) -> str:
+    if not pattern.turn_up_rows:
+        return texts.none
+    height = sum(
+        (
+            length_mm(rows, section.gauge.courses_per_10cm)
+            for rows, section in zip(
+                turn_up_rows_by_section(pattern), pattern.sections, strict=True
+            )
+        ),
+        Decimal(0),
+    )
+    return f"{pattern.turn_up_rows} {texts.rows}, {_millimetres(height, texts)} mm"
+
+
+def _crown_closing(closing: CrownClosing | None, texts: Texts) -> str:
+    if closing is None:
+        return texts.not_stated
+    if isinstance(closing, Darts):
+        return texts.darts.format(count=closing.count, height=_number(closing.height_mm, texts))
+    return texts.gathered if isinstance(closing, Gathered) else texts.closing_seam
 
 
 def _section_row(section: Section, texts: Texts) -> tuple[str, ...]:

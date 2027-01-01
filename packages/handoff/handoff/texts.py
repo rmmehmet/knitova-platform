@@ -31,6 +31,16 @@ class Texts:
     construction: str
     seam: str
     total_rows: str
+    turn_up: str
+    rows: str
+    none: str
+    crown_closing: str
+    darts: str
+    gathered: str
+    closing_seam: str
+    not_stated: str
+    fold_line: str
+    drawn_unfolded: str
     sections: str
     section_columns: tuple[str, ...]
     yarns: str
@@ -61,6 +71,16 @@ TEXTS: dict[Language, Texts] = {
         construction="Yapım",
         seam="Dikiş payı (her kenarda, ızgaraya dahil değil)",
         total_rows="Toplam sıra",
+        turn_up="Kıvrım",
+        rows="sıra",
+        none="yok",
+        crown_closing="Tepe kapatma",
+        darts="{count} pens, {height} mm",
+        gathered="büzgü",
+        closing_seam="dikiş",
+        not_stated="belirtilmedi",
+        fold_line="Kıvrım yeri",
+        drawn_unfolded="Bere, kıvrımı açık haliyle çizilmiştir.",
         sections="Bölümler (örgü sırasıyla)",
         section_columns=(
             "Bölüm",
@@ -147,6 +167,16 @@ TEXTS: dict[Language, Texts] = {
         construction="Construction",
         seam="Seam stitches (each side, not in the grid)",
         total_rows="Total rows",
+        turn_up="Turn-up",
+        rows="rows",
+        none="none",
+        crown_closing="Crown closing",
+        darts="{count} darts, {height} mm",
+        gathered="gathered",
+        closing_seam="seam",
+        not_stated="not stated",
+        fold_line="Fold line",
+        drawn_unfolded="The beanie is drawn with the turn-up unfolded.",
         sections="Sections (in knitting order)",
         section_columns=(
             "Section",

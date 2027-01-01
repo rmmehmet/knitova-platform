@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from knit_engine.finishing import CrownClosing
 from knit_engine.gauge import Gauge, ValueSource
 from knit_engine.palette import Palette, YarnColor
 from knit_engine.pattern import BeaniePattern, Construction
@@ -65,4 +66,17 @@ def make_body_only(cells: Cells, structure: Plain | Jacquard | None = None) -> B
         construction=Construction.FLAT_SEAMED,
         palette=make_palette(),
         sections=(make_body(cells, structure),),
+    )
+
+
+def make_plain_beanie(
+    turn_up_rows: int = 20, crown_closing: CrownClosing | None = None
+) -> BeaniePattern:
+    """One colour and one section, like the reference beanies."""
+    return BeaniePattern(
+        construction=Construction.FLAT_SEAMED,
+        palette=Palette(colors=(YarnColor(name="Koyu yeşil", display_hex="#1F4A45"),)),
+        sections=(make_body(((0,) * 100,) * 78, Plain()),),
+        turn_up_rows=turn_up_rows,
+        crown_closing=crown_closing,
     )

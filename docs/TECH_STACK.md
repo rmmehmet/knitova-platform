@@ -14,7 +14,8 @@ Exact versions are pinned when each component is first created.
 | Data | PostgreSQL | In use, local only |
 | Files | Private folder `.storage/` during development (D-016); S3-compatible storage | Folder in use; S3 before publication |
 | Jobs | Redis and Celery | Phase 3 |
-| Language and vision models | Hosted provider, not chosen | Phase 4 |
+| Language model | Claude through the `anthropic` package, behind an interface (D-022) | Phase 4 |
+| Vision model | Not chosen | Phase 4 |
 | Mobile | React Native, Expo | Phase 6 |
 | Delivery | Docker, GitHub Actions | Checks from Phase 1; deployment later |
 

@@ -26,6 +26,7 @@
 | D-019 | 2027-01-01 | Yarn names and codes are kept in each design, tied to the motif colour; a yarn list of the company comes later | Nobody must fill a list first and versions stay complete. The same yarn is typed again in the next design. |
 | D-020 | 2027-01-01 | Each review step keeps a note with its version. A return needs a reason; sending and approving may have a note | Every note belongs to a step and is never changed. There is no free conversation; it can be added later. |
 | D-021 | 2027-01-01 | The admin panel only shows companies, people, counts, activity and logins. Companies are not suspended. Only a command on the server makes a platform admin | The work of a company stays private, and no web request can give this access. Suspending can be added later. |
+| D-022 | 2027-01-01 | Claude (`claude-opus-5-6`) reads typed descriptions, for now. It sits behind an interface, and a free model that runs by itself is looked at later. No key is entered until the product owner decides about paying | The feature is complete and sends nothing until then, so its quality with a real model is not measured yet. Only the description leaves our server; the provider keeps it for 30 days. Photos need their own decision. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -44,7 +45,7 @@
 | O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
-| O-008 | AI provider and customer-data terms | Phase 4 |
+| O-008 | AI provider in the long term: pay for Claude, or run a free model (D-022). Data terms for customer descriptions, and for photos | Using descriptions with real customers; photo analysis by a provider |
 | O-009 | Legal position on creating SHIMA SEIKI files | Phase 5 |
 | O-012 | Development database: the approved plan said Docker. Docker Desktop did not start on the current PC, so a separate local PostgreSQL server is used for now. Keep it, or return to Docker | Nothing; to be confirmed |
 | O-013 | E-mail provider. Messages are only written to `output/mail` until then | Public launch |

@@ -5,7 +5,7 @@ AI-assisted B2B platform that turns product photos and descriptions into validat
 
 ## Current status
 - **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen is real; login, companies, team, projects, saved versions, machines and the admin panel are demos with example data in the browser (D-009).
-- **Next:** the product owner reviews the interface, then real accounts and storage. Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
+- **Next:** real accounts and companies (`docs/superpowers/plans/2027-01-01-accounts-and-companies.md`, not approved yet; needs O-007 and Docker). Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture

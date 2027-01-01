@@ -10,6 +10,7 @@ from knitova_api.companies.access import as_member
 from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission
 from knitova_api.database import projects
+from knitova_api.designs.photos import photos_of, remove_files
 from knitova_api.errors import ApiError
 from knitova_api.fields import Name, OptionalText
 
@@ -69,6 +70,7 @@ def change(company_id: UUID, project_id: UUID, body: ProjectDetails, user_id: Si
 def remove(company_id: UUID, project_id: UUID, user_id: SignedIn) -> None:
     """Remove the project with all its designs."""
     with as_member(user_id, company_id, Permission.EDIT_DESIGNS) as (connection, _):
+        photos = photos_of(connection, company_id, project_id=project_id)
         name = connection.execute(
             delete(projects)
             .where(projects.c.company_id == company_id, projects.c.id == project_id)
@@ -77,3 +79,4 @@ def remove(company_id: UUID, project_id: UUID, user_id: SignedIn) -> None:
         if name is None:
             raise ApiError(404, "not_found")
         record(connection, company_id, user_id, Kind.PROJECT_DELETED, name)
+    remove_files(company_id, photos)

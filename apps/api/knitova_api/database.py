@@ -159,6 +159,20 @@ machines = Table(
     _time("created_at", default=True),
 )
 
+# The files of these photos are kept by `storage`.
+assets = Table(
+    "assets",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("company_id", Uuid, nullable=False),
+    Column("design_id", ForeignKey("designs.id", ondelete="CASCADE"), nullable=False),
+    Column("view", Text, nullable=False),
+    Column("width", Integer, nullable=False),
+    Column("height", Integer, nullable=False),
+    Column("sha256", Text, nullable=False),
+    _time("created_at", default=True),
+)
+
 
 @cache
 def _engine() -> Engine:

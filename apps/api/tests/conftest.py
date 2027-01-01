@@ -64,7 +64,12 @@ def mailbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Mailbox:
 
 
 @pytest.fixture
-def visitor(database: Engine, mailbox: Mailbox) -> Callable[[], TestClient]:
+def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("knitova_api.storage.FOLDER", tmp_path / "files")
+
+
+@pytest.fixture
+def visitor(database: Engine, mailbox: Mailbox, files: None) -> Callable[[], TestClient]:
     """Each call is another browser."""
     return lambda: TestClient(app, base_url="http://localhost")
 

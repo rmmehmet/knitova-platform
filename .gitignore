@@ -11,6 +11,9 @@ private/
 # Generated handoff packages and development e-mails
 /output/
 
+# Uploaded photos
+/.storage/
+
 # Development database
 /.postgres/
 

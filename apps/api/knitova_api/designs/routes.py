@@ -25,6 +25,7 @@ from knitova_api.companies.access import as_member
 from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission
 from knitova_api.database import design_versions, designs, projects, users
+from knitova_api.designs.photos import photos_of, remove_files
 from knitova_api.errors import ApiError
 
 router = APIRouter(prefix="/api/v1/companies/{company_id}/designs", tags=["designs"])
@@ -186,10 +187,12 @@ def change_status(
 def remove(company_id: UUID, design_id: UUID, user_id: SignedIn) -> None:
     with as_member(user_id, company_id, Permission.EDIT_DESIGNS) as (connection, _):
         title = _read(connection, company_id, design_id).latest.settings["title"]
+        photos = photos_of(connection, company_id, design_id=design_id)
         connection.execute(
             delete(designs).where(designs.c.company_id == company_id, designs.c.id == design_id)
         )
         record(connection, company_id, user_id, Kind.DESIGN_DELETED, title)
+    remove_files(company_id, photos)
 
 
 @router.post("/{design_id}/versions", status_code=201)

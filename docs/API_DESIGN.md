@@ -22,7 +22,7 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `GET /companies/{id}/activity?before=` | Who did what, newest first, 50 at a time; `next` starts the following page. Changes to people and roles only for Owner and Admin (D-015) |
 | `GET`, `POST /companies/{id}/projects`, `PATCH`, `DELETE …/{project_id}` | Projects; deleting one deletes its designs |
 | `GET`, `POST /companies/{id}/designs`, `GET`, `DELETE …/{design_id}` | Designs with their newest version |
-| `PATCH /companies/{id}/designs/{design_id}` | Send to review, approve or return |
+| `PATCH /companies/{id}/designs/{design_id}` | Send to review, approve or return, with a `note`. A return without one is refused. The design lists its `reviews`, newest first (D-020) |
 | `GET`, `POST …/{design_id}/photos` | Reference photos; the file is the whole request body, `?view=` says what it shows. PNG or JPEG, 20 MB, 12 for each design |
 | `GET`, `PATCH`, `DELETE …/photos/{photo_id}` | The picture (`?size=small` for a small one); correct its view; remove it |
 | `POST …/{design_id}/versions`, `GET …/versions/{number}` | Save a version; read an earlier one |

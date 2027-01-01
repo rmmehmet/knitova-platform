@@ -1,6 +1,6 @@
 # Review Notes: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A. Added: steps without a note are kept too, so that the list is complete and an old reason is never shown as the current one.
 
 **Goal:** A technician who returns a design says what must change, and the designer reads it in the design. Today "Return to draft" carries no reason.
 

@@ -1,6 +1,6 @@
 # Database design
 
-`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `assets`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
+`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `reviews`, `assets`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
@@ -15,6 +15,7 @@
 | `assets` | Reference photos of a design: view, size and hash. The files are outside the database (D-016) |
 | `designs` | Design within a project |
 | `design_versions` | Immutable settings with any motif corrections and yarn details, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
+| `reviews` | Review steps of a design: version, new status, note and author. Never changed (D-020) |
 | `machine_profiles` | Verified global specifications with sources |
 | `machines` | A company's own machine, as its people describe it; not verified |
 | `jobs` | Background work and status |

@@ -14,7 +14,7 @@
 | `projects` | Work container |
 | `assets` | Reference photos of a design: view, size and hash. The files are outside the database (D-016) |
 | `designs` | Design within a project |
-| `design_versions` | Immutable settings with any motif corrections, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
+| `design_versions` | Immutable settings with any motif corrections and yarn details, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
 | `machine_profiles` | Verified global specifications with sources |
 | `machines` | A company's own machine, as its people describe it; not verified |
 | `jobs` | Background work and status |

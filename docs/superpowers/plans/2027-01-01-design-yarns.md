@@ -1,6 +1,6 @@
 # Yarns of a Design: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A. Added: yarns are tied to the motif colour, because the order of the colours can change. Changed: the image and number of colours are locked until the yarn details are removed, which is confirmed. The width stays free.
 
 **Goal:** The technical sheet names the real yarns. Today the colours of a motif are called "Colour 1", "Colour 2", and the yarn code is always empty.
 

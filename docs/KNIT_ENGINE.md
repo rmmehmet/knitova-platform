@@ -22,7 +22,9 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 1. Convert to a perceptual colour space (CIELAB).
 2. Reduce to the number of yarn colours the user allows. No randomness is used, so results repeat.
 3. Give each stitch the most common colour among 64 evenly spaced samples beneath it. Dithering is off: it creates isolated stitches. Lines thinner than about half a stitch can disappear.
-4. Let the user map each result to a real yarn.
+4. Let the user map each result to a real yarn: name, code and screen colour (`motif.yarns` in the settings).
+
+The order of the colours can change with the size or gauge, so a yarn is tied to the motif colour itself and not to its number. It is found again by the nearest colour (CIELAB distance up to 10). If a stated yarn finds no colour, or two find the same one, the settings are refused instead of guessing. The screen colour changes only what is shown, never a stitch.
 
 ## Motif placement
 The user gives the motif width in stitches; its height follows from the gauge. A motif is centred once or repeated from row 0, stitch 0. If a repeat does not fit, it is cut at the far edge and the leftover stitches and rows are reported.

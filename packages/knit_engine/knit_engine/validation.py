@@ -2,8 +2,9 @@
 
 from collections.abc import Callable, Iterator
 from enum import StrEnum
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from knit_engine.gauge import ValueSource
 from knit_engine.pattern import BeaniePattern, Construction
@@ -27,7 +28,10 @@ class CheckCode(StrEnum):
     ISOLATED_STITCH = "ISOLATED_STITCH"
     RIB_REPEAT = "RIB_REPEAT"
     GAUGE_NOT_CONFIRMED = "GAUGE_NOT_CONFIRMED"
-    MACHINE_LIMITS = "MACHINE_LIMITS"
+    TOO_MANY_STITCHES = "TOO_MANY_STITCHES"
+    NEEDS_BOTH_BEDS = "NEEDS_BOTH_BEDS"
+    TOO_MANY_YARNS = "TOO_MANY_YARNS"
+    MACHINE_LIMITS = "MACHINE_LIMITS"  # Everything else about the machine.
 
 
 class Location(BaseModel):
@@ -45,17 +49,35 @@ class Location(BaseModel):
 
 
 class Message(BaseModel):
-    """One problem in one section, with every place it occurs."""
+    """One problem, with every place it occurs. Without a section it is about the whole pattern."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     code: CheckCode
     severity: Severity
-    section_index: int
-    section_kind: SectionKind
+    section_index: int | None
+    section_kind: SectionKind | None
     explanation: str
     suggestion: str
     locations: tuple[Location, ...] = ()
+
+
+# The upper limit only catches typing errors.
+_Count = Annotated[int, Field(ge=1, le=5000)]
+
+
+class MachineLimits(BaseModel):
+    """What the user stated about one machine. Nothing here is verified.
+
+    `needles` counts the needles of one bed that one piece of fabric can use.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    gauge: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
+    needles: _Count | None = None
+    yarn_carriers: _Count | None = None
 
 
 class ValidationLimits(BaseModel):
@@ -65,15 +87,17 @@ class ValidationLimits(BaseModel):
 
     max_colors_per_row: int | None = Field(default=None, ge=1)
     max_float_stitches: int | None = Field(default=None, ge=0)
+    machine: MachineLimits | None = None
 
 
 class ValidationReport(BaseModel):
-    """Problems found, and the checks that did not run."""
+    """Problems found, the checks that did not run, and the machine that was checked."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     messages: tuple[Message, ...]
     not_checked: tuple[CheckCode, ...]
+    machine: MachineLimits | None = None
 
     @property
     def can_export(self) -> bool:
@@ -83,12 +107,20 @@ class ValidationReport(BaseModel):
 def validate_pattern(pattern: BeaniePattern, limits: ValidationLimits) -> ValidationReport:
     """Check a pattern without changing it."""
     wraps = pattern.construction is Construction.SEAMLESS
-    messages = tuple(
+    messages = [
         message
         for index, section in enumerate(pattern.sections)
-        for message in _check_section(index, section, limits, wraps)
+        for message in (
+            *_check_section(index, section, limits, wraps),
+            *_check_needles(index, section, limits.machine, pattern),
+        )
+    ]
+    messages.extend(_check_yarns(pattern, limits.machine))
+    return ValidationReport(
+        messages=tuple(messages),
+        not_checked=_not_checked(pattern, limits),
+        machine=limits.machine,
     )
-    return ValidationReport(messages=messages, not_checked=_not_checked(pattern, limits))
 
 
 def _not_checked(pattern: BeaniePattern, limits: ValidationLimits) -> tuple[CheckCode, ...]:
@@ -97,6 +129,10 @@ def _not_checked(pattern: BeaniePattern, limits: ValidationLimits) -> tuple[Chec
         skipped.append(CheckCode.TOO_MANY_COLORS)
     if limits.max_float_stitches is None and any(map(_has_floats, pattern.sections)):
         skipped.append(CheckCode.FLOAT_TOO_LONG)
+    if limits.machine is None or limits.machine.needles is None:
+        skipped.append(CheckCode.TOO_MANY_STITCHES)
+    if limits.machine is None or limits.machine.yarn_carriers is None:
+        skipped.append(CheckCode.TOO_MANY_YARNS)
     skipped.append(CheckCode.MACHINE_LIMITS)  # No verified machine profiles exist yet.
     return tuple(skipped)
 
@@ -181,6 +217,51 @@ def _check_section(
             Severity.WARNING,
             "The gauge is not confirmed, so the finished size may be wrong.",
             "Measure a relaxed swatch and confirm the gauge.",
+        )
+
+
+def _check_needles(
+    index: int, section: Section, machine: MachineLimits | None, pattern: BeaniePattern
+) -> Iterator[Message]:
+    """Compare the stitches, with the seam, with the needles of one bed.
+
+    A tube and a rib can spread their stitches over two beds. Whether the
+    machine can knit them that way is left to a technician.
+    """
+    if machine is None or machine.needles is None:
+        return
+    stitches = section.stitches + 2 * pattern.seam_stitches_per_side
+    if stitches <= machine.needles:
+        return
+    both_beds = pattern.construction is Construction.SEAMLESS or isinstance(section.structure, Rib)
+    fits = both_beds and stitches <= 2 * machine.needles
+    yield Message(
+        code=CheckCode.NEEDS_BOTH_BEDS if fits else CheckCode.TOO_MANY_STITCHES,
+        severity=Severity.WARNING if fits else Severity.ERROR,
+        section_index=index,
+        section_kind=section.kind,
+        explanation=f"{stitches} stitches do not fit on the {machine.needles} needles of one bed.",
+        suggestion=(
+            "Ask a technician whether the stitches can be spread over both needle beds."
+            if fits
+            else "Make the fabric narrower, or choose a machine with more needles."
+        ),
+    )
+
+
+def _check_yarns(pattern: BeaniePattern, machine: MachineLimits | None) -> Iterator[Message]:
+    """Count one carrier for each colour in use, in all sections together."""
+    if machine is None or machine.yarn_carriers is None:
+        return
+    used = {cell for section in pattern.sections for row in section.cells for cell in row}
+    if len(used) > machine.yarn_carriers:
+        yield Message(
+            code=CheckCode.TOO_MANY_YARNS,
+            severity=Severity.ERROR,
+            section_index=None,
+            section_kind=None,
+            explanation=f"{len(used)} yarns need more than {machine.yarn_carriers} carriers.",
+            suggestion="Use fewer colours, or choose a machine with more yarn carriers.",
         )
 
 

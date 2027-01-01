@@ -40,7 +40,7 @@ def test_example_writes_a_complete_package(
     assert json.loads((folder / "design.json").read_text("utf-8"))["construction"] == "flat_seamed"
     printed = capsys.readouterr().out
     assert "Kontrol edilmedi" in printed
-    assert "Makine sınırları" in printed
+    assert "Diğer makine sınırları" in printed
     assert str(Path("output") / name) in printed
 
 

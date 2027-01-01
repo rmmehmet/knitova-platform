@@ -44,6 +44,9 @@ class Texts:
     gathered: str
     closing_seam: str
     not_stated: str
+    machine: str
+    machine_as_entered: str
+    machine_details: str
     fold_line: str
     drawn_open: str
     sections: str
@@ -89,6 +92,9 @@ TEXTS: dict[Language, Texts] = {
         gathered="büzgü",
         closing_seam="dikiş",
         not_stated="belirtilmedi",
+        machine="Makine",
+        machine_as_entered="Makine, firmanın girdiği bilgiyle",
+        machine_details="incelik: {gauge}, iğne: {needles}, mekik: {carriers}",
         fold_line="Kıvrım yeri",
         drawn_open="Kumaş, katlanmamış açık haliyle çizilmiştir.",
         sections="Bölümler (örgü sırasıyla)",
@@ -164,10 +170,25 @@ TEXTS: dict[Language, Texts] = {
                 "Örgü sıklığı onaylanmamış, bitmiş ölçü yanlış olabilir.",
                 "Dinlenmiş bir örnek parçayı ölçüp sıklığı onaylayın.",
             ),
+            CheckCode.TOO_MANY_STITCHES: CheckText(
+                "İğne sayısı",
+                "İlmekler seçilen makinenin iğnelerine sığmıyor.",
+                "Kumaşı daraltın veya iğnesi daha çok bir makine seçin. Dikiş payı da sayılır.",
+            ),
+            CheckCode.NEEDS_BOTH_BEDS: CheckText(
+                "İki iğne yatağı",
+                "İlmekler tek iğne yatağına sığmıyor.",
+                "İlmeklerin iki yatağa dağıtılıp dağıtılamayacağını teknisyene sorun.",
+            ),
+            CheckCode.TOO_MANY_YARNS: CheckText(
+                "Mekik sayısı",
+                "Desendeki renk sayısı seçilen makinenin mekik sayısından fazla.",
+                "Renk azaltın veya mekiği daha çok bir makine seçin.",
+            ),
             CheckCode.MACHINE_LIMITS: CheckText(
-                "Makine sınırları",
+                "Diğer makine sınırları",
                 "Desen makinenin sınırlarını aşıyor.",
-                "Makinenin iğne ve iplik taşıyıcı sayısını kontrol edin.",
+                "Makineyi teknisyenle birlikte kontrol edin.",
             ),
         },
     ),
@@ -190,6 +211,9 @@ TEXTS: dict[Language, Texts] = {
         gathered="gathered",
         closing_seam="seam",
         not_stated="not stated",
+        machine="Machine",
+        machine_as_entered="Machine, as entered by the company",
+        machine_details="gauge: {gauge}, needles: {needles}, yarn carriers: {carriers}",
         fold_line="Fold line",
         drawn_open="The fabric is drawn open, before folding.",
         sections="Sections (in knitting order)",
@@ -265,10 +289,26 @@ TEXTS: dict[Language, Texts] = {
                 "The gauge is not confirmed, so the finished size may be wrong.",
                 "Measure a relaxed swatch and confirm the gauge.",
             ),
+            CheckCode.TOO_MANY_STITCHES: CheckText(
+                "Needles",
+                "The stitches do not fit on the needles of the chosen machine.",
+                "Make the fabric narrower, or choose a machine with more needles. "
+                "Seam stitches count too.",
+            ),
+            CheckCode.NEEDS_BOTH_BEDS: CheckText(
+                "Both needle beds",
+                "The stitches do not fit on one needle bed.",
+                "Ask a technician whether they can be spread over both beds.",
+            ),
+            CheckCode.TOO_MANY_YARNS: CheckText(
+                "Yarn carriers",
+                "The pattern has more colours than the chosen machine has yarn carriers.",
+                "Use fewer colours, or choose a machine with more yarn carriers.",
+            ),
             CheckCode.MACHINE_LIMITS: CheckText(
-                "Machine limits",
+                "Other machine limits",
                 "The pattern exceeds the limits of the machine.",
-                "Check the machine's needle and yarn carrier counts.",
+                "Check the machine with a technician.",
             ),
         },
     ),

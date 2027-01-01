@@ -10,7 +10,7 @@ from knit_engine.pattern import BeaniePattern, Construction
 from knit_engine.section import Section
 from knit_engine.sizing import length_mm
 from knit_engine.structure import Jacquard, Rib, Structure
-from knit_engine.validation import Location, Message, ValidationReport
+from knit_engine.validation import Location, MachineLimits, Message, ValidationReport
 
 _MAX_LOCATIONS = 10
 _NONE = "–"
@@ -48,6 +48,7 @@ def build_content(pattern: BeaniePattern, report: ValidationReport, texts: Texts
     ]
     if pattern.construction is Construction.FLAT_SEAMED:
         facts.append((texts.seam, str(pattern.seam_stitches_per_side)))
+    facts.append(_machine(report.machine, texts))
     return SheetContent(
         facts=tuple(facts),
         sections=tuple(_section_row(section, texts) for section in pattern.sections),
@@ -97,6 +98,17 @@ def _crown_closing(closing: CrownClosing | None, texts: Texts) -> str:
     return texts.gathered if isinstance(closing, Gathered) else texts.closing_seam
 
 
+def _machine(machine: MachineLimits | None, texts: Texts) -> tuple[str, str]:
+    if machine is None:
+        return texts.machine, texts.not_stated
+    details = texts.machine_details.format(
+        gauge=machine.gauge or texts.not_stated,
+        needles=machine.needles or texts.not_stated,
+        carriers=machine.yarn_carriers or texts.not_stated,
+    )
+    return texts.machine_as_entered, f"{machine.name}, {details}"
+
+
 def _section_row(section: Section, texts: Texts) -> tuple[str, ...]:
     gauge, shaping = section.gauge, section.shaping_from_previous
     width = length_mm(section.stitches, gauge.wales_per_10cm)
@@ -134,9 +146,9 @@ def _yarns(pattern: BeaniePattern) -> tuple[Yarn, ...]:
 def _problem(message: Message, texts: Texts) -> Problem:
     check = texts.checks[message.code]
     severity = texts.severities[message.severity]
-    section = texts.section_names[message.section_kind]
+    section = f" · {texts.section_names[message.section_kind]}" if message.section_kind else ""
     return Problem(
-        heading=f"{severity} · {section}: {check.problem}",
+        heading=f"{severity}{section}: {check.problem}",
         advice=check.advice,
         locations=_locations(message.locations, texts),
     )

@@ -1,7 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -17,19 +16,21 @@ import { DataTable } from "@/components/ui/data-table";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EntityForm } from "@/components/ui/entity-form";
 import { Select } from "@/components/ui/field";
-import { demo, latest, titleOf } from "@/demo/store";
+import { demo } from "@/demo/store";
+import type { Project } from "@/features/designs/types";
 import {
   api,
-  isAccountData,
   type Member,
-  useChange,
+  useAttempt,
   useErrorText,
   useMembers,
+  useRefresh,
   useSession,
 } from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
 import { DesignsTable, StatusBadge } from "./designs-table";
+import { Invitations, InviteButton } from "./invitations";
 import { ROLES } from "./permissions";
 import { useCompany } from "./use-company";
 
@@ -47,30 +48,70 @@ function NewDesignButton({ projectId }: { projectId?: string }) {
   );
 }
 
-function NewProject({ primary }: { primary?: boolean }) {
+const PROJECT_SCHEMA = z.object({
+  name: text.max(120),
+  customer: z.string().trim().max(2000),
+  description: z.string().trim().max(2000),
+});
+
+/** Create a project, or change the given one. */
+function ProjectDialog({
+  project,
+  open,
+  onOpenChange,
+}: {
+  project?: Project;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const t = useTranslations("projects");
   const { company, path } = useCompany();
   const router = useRouter();
+  const refresh = useRefresh();
+  const list = `/companies/${company.id}/projects`;
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t(project ? "edit" : "new")}
+      schema={PROJECT_SCHEMA}
+      defaultValues={{
+        name: project?.name ?? "",
+        customer: project?.customer ?? "",
+        description: project?.description ?? "",
+      }}
+      fields={[
+        { name: "name", label: t("name") },
+        { name: "customer", label: t("customer"), hint: t("optional") },
+        { name: "description", label: t("description"), hint: t("optional"), type: "textarea" },
+      ]}
+      submitLabel={t(project ? "save" : "create")}
+      onSubmit={async (values) => {
+        if (project) {
+          await api("PATCH", `${list}/${project.id}`, values);
+          toast(t("changed"));
+        } else {
+          const created = await api<Project>("POST", list, values);
+          demo.log(company.id, "project_created", created.name);
+          // The page of the project needs the new list.
+          await refresh();
+          router.push(`${path}/projects/${created.id}`);
+        }
+        await refresh();
+      }}
+    />
+  );
+}
+
+function NewProject({ primary }: { primary?: boolean }) {
+  const t = useTranslations("projects");
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button variant={primary ? "primary" : "secondary"} onClick={() => setOpen(true)}>
         <Plus aria-hidden /> {t("new")}
       </Button>
-      <FormDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t("new")}
-        schema={z.object({ name: text, customer: z.string().trim(), description: z.string().trim() })}
-        defaultValues={{ name: "", customer: "", description: "" }}
-        fields={[
-          { name: "name", label: t("name") },
-          { name: "customer", label: t("customer"), hint: t("optional") },
-          { name: "description", label: t("description"), hint: t("optional"), type: "textarea" },
-        ]}
-        submitLabel={t("create")}
-        onSubmit={(values) => router.push(`${path}/projects/${demo.addProject(company.id, values)}`)}
-      />
+      <ProjectDialog open={open} onOpenChange={setOpen} />
     </>
   );
 }
@@ -79,9 +120,7 @@ export function DashboardPage() {
   const t = useTranslations("dashboard");
   const { path, may, designs, projects, activity } = useCompany();
   const waiting = designs.filter((design) => design.status === "in_review");
-  const recent = [...designs]
-    .sort((a, b) => latest(b).savedAt.localeCompare(latest(a).savedAt))
-    .slice(0, 5);
+  const recent = designs.slice(0, 5); // The API lists the last saved first.
   return (
     <>
       <PageHeader
@@ -117,10 +156,10 @@ export function DashboardPage() {
                         href={`${path}/designs/${design.id}`}
                         className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-canvas"
                       >
-                        <span className="min-w-40 flex-1 font-medium">{titleOf(design)}</span>
+                        <span className="min-w-40 flex-1 font-medium">{design.title}</span>
                         <StatusBadge status={design.status} />
                         <span className="text-ink-muted">
-                          <DateText value={latest(design).savedAt} />
+                          <DateText value={design.saved_at} />
                         </span>
                       </Link>
                     </li>
@@ -135,7 +174,7 @@ export function DashboardPage() {
                 <ul className="divide-y divide-line">
                   {waiting.map((design) => (
                     <li key={design.id} className="flex items-center gap-4 px-4 py-3 text-sm">
-                      <span className="flex-1 font-medium">{titleOf(design)}</span>
+                      <span className="flex-1 font-medium">{design.title}</span>
                       <Button asChild>
                         <Link href={`${path}/designs/${design.id}`}>{t("open")}</Link>
                       </Button>
@@ -170,7 +209,7 @@ export function DashboardPage() {
 export function ProjectsPage() {
   const t = useTranslations("projects");
   const { path, may, projects, designs } = useCompany();
-  const count = (id: string) => designs.filter((design) => design.projectId === id).length;
+  const count = (id: string) => designs.filter((design) => design.project_id === id).length;
   return (
     <>
       <PageHeader
@@ -218,8 +257,8 @@ export function ProjectsPage() {
           {
             key: "created",
             label: t("created"),
-            cell: (project) => <DateText value={project.createdAt} />,
-            sort: (project) => project.createdAt,
+            cell: (project) => <DateText value={project.created_at} />,
+            sort: (project) => project.created_at,
           },
         ]}
       />
@@ -231,9 +270,12 @@ export function ProjectPage() {
   const t = useTranslations("projects");
   const missing = useTranslations("notFound");
   const { id } = useParams<{ id: string }>();
-  const { path, may, projects, designs } = useCompany();
+  const { company, path, may, projects, designs } = useCompany();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const attempt = useAttempt();
+  const refresh = useRefresh();
   const project = projects.find((item) => item.id === id);
   if (!project) {
     return (
@@ -249,7 +291,14 @@ export function ProjectPage() {
       </Empty>
     );
   }
-  const own = designs.filter((design) => design.projectId === id);
+  const own = designs.filter((design) => design.project_id === id);
+  const remove = async () => {
+    const address = `/companies/${company.id}/projects/${id}`;
+    if (!(await attempt(() => api("DELETE", address)))) return;
+    demo.log(company.id, "project_deleted", project.name);
+    router.push(`${path}/projects`);
+    await refresh();
+  };
   return (
     <>
       <nav aria-label={t("breadcrumbs")} className="mb-2 text-sm text-ink-muted">
@@ -264,6 +313,9 @@ export function ProjectPage() {
         actions={
           may("editDesigns") && (
             <>
+              <Button onClick={() => setEditing(true)}>
+                <Pencil aria-hidden /> {t("edit")}
+              </Button>
               <Button variant="danger" onClick={() => setDeleting(true)}>
                 <Trash2 aria-hidden /> {t("delete")}
               </Button>
@@ -289,11 +341,9 @@ export function ProjectPage() {
         title={t("deleteTitle", { name: project.name })}
         description={t("deleteText", { count: own.length })}
         confirmLabel={t("delete")}
-        onConfirm={() => {
-          router.push(`${path}/projects`);
-          demo.removeProject(id);
-        }}
+        onConfirm={() => void remove()}
       />
+      <ProjectDialog project={project} open={editing} onOpenChange={setEditing} />
     </>
   );
 }
@@ -408,8 +458,9 @@ export function TeamPage() {
   const { data: me } = useSession();
   const { company, role, may } = useCompany();
   const { data: members, error, refetch } = useMembers(company.id);
-  const changeRole = useChange(t("roleChanged"));
-  const remove = useChange(t("removed"));
+  const attempt = useAttempt();
+  const refresh = useRefresh();
+  const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
   const manage = may("manageMembers");
   const owners = members?.filter((member) => member.role === "owner").length;
@@ -417,12 +468,23 @@ export function TeamPage() {
   const locked = (member: Member) =>
     !manage || (member.role === "owner" && (role !== "owner" || owners === 1));
   const available = ROLES.filter((item) => item !== "owner" || role === "owner");
-  const pathOf = (member: Member) => `/companies/${company.id}/members/${member.user_id}`;
+  const change = async (member: Member, method: "PATCH" | "DELETE", body?: object) => {
+    setBusy(true);
+    const path = `/companies/${company.id}/members/${member.user_id}`;
+    if (await attempt(() => api(method, path, body))) {
+      toast(t(method === "PATCH" ? "roleChanged" : "removed"));
+    }
+    await refresh();
+    setBusy(false);
+  };
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("text")} />
-      <Note>{t("invitationsPlanned")}</Note>
+      <PageHeader
+        title={t("title")}
+        description={t("text")}
+        actions={manage && <InviteButton roles={available} />}
+      />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         {!members && error && (
           <Empty
@@ -464,13 +526,9 @@ export function TeamPage() {
                       aria-label={t("roleOf", { name: member.name })}
                       className="w-36"
                       value={member.role}
-                      disabled={changeRole.isPending}
+                      disabled={busy}
                       onChange={(event) =>
-                        changeRole.mutate({
-                          method: "PATCH",
-                          path: pathOf(member),
-                          body: { role: event.target.value },
-                        })
+                        void change(member, "PATCH", { role: event.target.value })
                       }
                     >
                       {available.map((value) => (
@@ -510,6 +568,7 @@ export function TeamPage() {
             ]}
           />
         )}
+        {manage && <Invitations mayCancelOwners={role === "owner"} />}
         <Panel title={t("rolesTitle")}>
           <dl className="grid gap-x-8 gap-y-4 p-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
             {ROLES.map((item) => (
@@ -527,7 +586,7 @@ export function TeamPage() {
         title={t("removeTitle", { name: removing?.name ?? "" })}
         description={t("removeText")}
         confirmLabel={t("removeConfirm")}
-        onConfirm={() => removing && remove.mutate({ method: "DELETE", path: pathOf(removing) })}
+        onConfirm={() => removing && void change(removing, "DELETE")}
       />
     </>
   );
@@ -547,7 +606,7 @@ export function ActivityPage() {
 export function SettingsPage() {
   const t = useTranslations("companySettings");
   const { company, may } = useCompany();
-  const client = useQueryClient();
+  const refresh = useRefresh();
   return (
     <>
       <PageHeader title={t("title")} description={t("text")} />
@@ -566,7 +625,7 @@ export function SettingsPage() {
               disabled={!may("manageCompany")}
               onSubmit={async (values) => {
                 await api("PATCH", `/companies/${company.id}`, values);
-                await client.invalidateQueries({ predicate: isAccountData });
+                await refresh();
                 toast(t("saved"));
               }}
             />

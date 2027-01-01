@@ -22,6 +22,7 @@ import { type NavItem, Shell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/menu";
 import { demo, useDemo } from "@/demo/store";
+import { useDesigns, useProjects } from "@/features/designs/data";
 import { useCompanies, useErrorText, useSession } from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
 
@@ -32,7 +33,11 @@ export function CompanyShell({ children }: { children: ReactNode }) {
   const roles = useTranslations("roles");
   const membership = useMembership();
   const { data: me } = useSession();
-  const { data: companies, error, refetch } = useCompanies();
+  const companiesQuery = useCompanies();
+  const companies = companiesQuery.data;
+  const queries = [companiesQuery, useProjects(membership?.id), useDesigns(membership?.id)];
+  const failed = queries.filter((query) => query.error && !query.data);
+  const loading = queries.some((query) => query.isLoading);
   const errorText = useErrorText();
   const { activity } = useDemo();
   const router = useRouter();
@@ -113,17 +118,21 @@ export function CompanyShell({ children }: { children: ReactNode }) {
         </Menu>
       }
     >
-      {membership ? (
-        children
-      ) : !companies && error ? (
+      {failed.length > 0 ? (
         <Empty
           title={t("loadErrorTitle")}
-          action={<Button onClick={() => void refetch()}>{t("retry")}</Button>}
+          action={
+            <Button onClick={() => failed.forEach((query) => void query.refetch())}>
+              {t("retry")}
+            </Button>
+          }
         >
-          {errorText(error)}
+          {errorText(failed[0].error)}
         </Empty>
-      ) : !companies ? (
+      ) : loading || !companies ? (
         <p className="text-sm text-ink-muted">{t("loading")}</p>
+      ) : membership ? (
+        children
       ) : (
         <Empty
           title={t("noAccessTitle")}

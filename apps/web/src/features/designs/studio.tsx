@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Download, History, Save, Trash2, TriangleAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -10,16 +10,25 @@ import { DateText } from "@/components/app/activity";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Menu, MenuItem, MenuLabel } from "@/components/ui/menu";
-import { demo, latest, slugFor } from "@/demo/store";
-import type { Design } from "@/demo/types";
+import { demo } from "@/demo/store";
+import { api, ApiError, useAttempt, useErrorText, useRefresh } from "@/features/session/api";
 import { StatusBadge } from "@/features/workspace/designs-table";
 import { useCompany } from "@/features/workspace/use-company";
 import { Link, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
-import { type DesignPreview, downloadPackage, EngineOffline, fetchPreview, SettingsProblem } from "./engine";
+import { designKey } from "./data";
+import { designBody, type DesignPreview, downloadPackage, type Draft, fetchPreview } from "./engine";
 import { FabricDrawing } from "./fabric-drawing";
-import { type Draft, SettingsForm } from "./settings-form";
+import { slugFor } from "./file-name";
+import { SettingsForm } from "./settings-form";
+import type { Design, Version } from "./types";
+
+const STATUS_ACTIVITY = {
+  draft: "design_returned",
+  in_review: "design_sent",
+  approved: "design_approved",
+} as const;
 
 function useSettled<Value>(value: Value, milliseconds: number) {
   const [settled, setSettled] = useState(value);
@@ -30,28 +39,39 @@ function useSettled<Value>(value: Value, milliseconds: number) {
   return settled;
 }
 
-const draftOf = ({ settings, motif }: Draft): Draft => ({ settings, motif });
+/** A version of the API as a draft, with the number that saving must name. */
+const baseOf = ({ number, settings, motif_base64 }: Version) => ({
+  number,
+  draft: { settings, motif: motif_base64 ?? undefined } as Draft,
+});
 
 /** Settings, drawing and checks side by side. Every number comes from the Knit Engine. */
 export function Studio({ design }: { design: Design }) {
   const t = useTranslations("studio");
   const language = useLocale();
   const router = useRouter();
-  const { path, may, projects } = useCompany();
-  const saved = latest(design);
-  const [draft, setDraft] = useState<Draft>(() => draftOf(saved));
+  const client = useQueryClient();
+  const refresh = useRefresh();
+  const attempt = useAttempt();
+  const { company, path, may, projects } = useCompany();
+  // What the draft started from. It stays when a colleague saves a newer version meanwhile.
+  const [base, setBase] = useState(() => baseOf(design.latest));
+  const [draft, setDraft] = useState<Draft>(base.draft);
   const [restored, setRestored] = useState(0);
   const [deleting, setDeleting] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  const address = `/companies/${company.id}/designs/${design.id}`;
   const canEdit = may("editDesigns");
-  const changed = JSON.stringify(draft) !== JSON.stringify(draftOf(saved));
-  const project = projects.find((item) => item.id === design.projectId);
+  const changed = JSON.stringify(draft) !== JSON.stringify(base.draft);
+  const outdated = design.latest.number > base.number;
+  const project = projects.find((item) => item.id === design.project_id);
 
   const settled = useSettled(draft, 300);
   const { data: current, error, isFetching, refetch } = useQuery({
-    queryKey: ["preview", settled, language],
-    queryFn: ({ signal }) => fetchPreview({ ...settled, language }, signal),
+    queryKey: ["preview", company.id, settled, language],
+    queryFn: ({ signal }) => fetchPreview(company.id, settled, language, signal),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     retry: false,
@@ -68,33 +88,76 @@ export function Studio({ design }: { design: Design }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [changed]);
 
-  const save = () => {
+  const load = (next: Draft) => {
+    setDraft(next);
+    setRestored(restored + 1);
+  };
+
+  const showNewest = () => {
+    const newest = baseOf(design.latest);
+    setBase(newest);
+    load(newest.draft);
+  };
+
+  /** Send a change and show the design in its new state. */
+  const change = async (method: string, at: string, body: object, done: (next: Design) => void) => {
+    setBusy(true);
+    const worked = await attempt(async () => {
+      const next = await api<Design>(method, at, body);
+      client.setQueryData(designKey(company.id, design.id), next);
+      done(next);
+    });
+    setBusy(false);
+    // After a refusal this also shows what a colleague has changed.
+    await refresh();
+    return worked;
+  };
+
+  /** Versions are never replaced, so saving after a colleague keeps both. */
+  const save = async (parent: number) => {
     if (!draft.settings.title.trim()) {
       toast.error(t("nameNeeded"));
       return;
     }
-    demo.saveDesign(design.id, draft.settings, draft.motif);
-    toast(t("saved", { number: saved.number + 1 }));
+    const body = { ...designBody(draft, language), parent };
+    await change("POST", `${address}/versions`, body, ({ latest }) => {
+      setBase({ number: latest.number, draft });
+      demo.log(company.id, "design_saved", draft.settings.title);
+      toast(t("saved", { number: latest.number }));
+    });
   };
+
+  const openVersion = (number: number) =>
+    attempt(async () => load(baseOf(await api<Version>("GET", `${address}/versions/${number}`)).draft));
 
   const download = async () => {
-    setDownloading(true);
-    try {
-      await downloadPackage({ ...draft, language }, slugFor(draft.settings.title));
-    } catch (problem) {
-      toast.error(problem instanceof SettingsProblem ? problem.messages.join(" ") : t("offlineTitle"));
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const setStatus = (status: Design["status"]) => {
     if (changed) {
       toast.error(t("saveFirst"));
       return;
     }
-    demo.setDesignStatus(design.id, status);
-    toast(t(`statusSet.${status}`));
+    setDownloading(true);
+    await attempt(() =>
+      downloadPackage(`${address}/versions/${base.number}`, language, slugFor(draft.settings.title)),
+    );
+    setDownloading(false);
+  };
+
+  const setStatus = async (status: Design["status"]) => {
+    if (changed) {
+      toast.error(t("saveFirst"));
+      return;
+    }
+    await change("PATCH", address, { status, version: base.number }, () => {
+      demo.log(company.id, STATUS_ACTIVITY[status], draft.settings.title);
+      toast(t(`statusSet.${status}`));
+    });
+  };
+
+  const remove = async () => {
+    if (!(await attempt(() => api("DELETE", address)))) return;
+    demo.log(company.id, "design_deleted", design.latest.settings.title);
+    router.push(`${path}/designs`);
+    await refresh();
   };
 
   return (
@@ -123,7 +186,7 @@ export function Studio({ design }: { design: Design }) {
           </h1>
         </div>
         <span className="text-sm text-ink-muted">
-          {changed ? t("unsaved") : t("versionSaved", { number: saved.number })}
+          {changed ? t("unsaved") : t("versionSaved", { number: base.number })}
         </span>
         <Menu
           trigger={
@@ -133,19 +196,16 @@ export function Studio({ design }: { design: Design }) {
           }
         >
           <MenuLabel>{t("versionsHint")}</MenuLabel>
-          {[...design.versions].reverse().map((version) => (
+          {design.versions.map((version) => (
             <MenuItem
               key={version.number}
               disabled={!canEdit}
-              onSelect={() => {
-                setDraft(draftOf(version));
-                setRestored(restored + 1);
-              }}
+              onSelect={() => void openVersion(version.number)}
             >
               <span>
                 <span className="block">{t("version", { number: version.number })}</span>
                 <span className="text-xs text-ink-muted">
-                  {version.author}, <DateText value={version.savedAt} time />
+                  {version.author}, <DateText value={version.saved_at} time />
                 </span>
               </span>
             </MenuItem>
@@ -156,18 +216,18 @@ export function Studio({ design }: { design: Design }) {
             <Button size="icon" aria-label={t("delete")} onClick={() => setDeleting(true)}>
               <Trash2 aria-hidden />
             </Button>
-            <Button variant={changed ? "primary" : "secondary"} onClick={save} disabled={!changed}>
+            <Button variant={changed ? "primary" : "secondary"} onClick={() => void save(base.number)} disabled={!changed || busy || outdated}>
               <Save aria-hidden /> {t("save")}
             </Button>
             {design.status === "draft" && (
-              <Button onClick={() => setStatus("in_review")}>{t("send")}</Button>
+              <Button disabled={busy || outdated} onClick={() => void setStatus("in_review")}>{t("send")}</Button>
             )}
           </>
         )}
         {may("reviewDesigns") && design.status === "in_review" && (
           <>
-            <Button onClick={() => setStatus("draft")}>{t("return")}</Button>
-            <Button variant="primary" onClick={() => setStatus("approved")}>
+            <Button disabled={busy || outdated} onClick={() => void setStatus("draft")}>{t("return")}</Button>
+            <Button variant="primary" disabled={busy || outdated} onClick={() => void setStatus("approved")}>
               {t("approve")}
             </Button>
           </>
@@ -178,6 +238,28 @@ export function Studio({ design }: { design: Design }) {
           </Button>
         )}
       </div>
+
+      {outdated && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-warn-wash px-4 py-3 text-sm text-warn-ink"
+        >
+          <p className="min-w-64 flex-1">
+            {t("outdated", { author: design.latest.author, number: design.latest.number })}{" "}
+            {changed && t("outdatedChanges")}
+          </p>
+          <Button onClick={showNewest}>{t(changed ? "discardAndOpen" : "openNewest")}</Button>
+          {changed && canEdit && (
+            <Button
+              variant="primary"
+              disabled={busy}
+              onClick={() => void save(design.latest.number)}
+            >
+              {t("saveMine")}
+            </Button>
+          )}
+        </div>
+      )}
 
       <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:max-xl:grid-rows-[32rem_auto] xl:h-[calc(100dvh-14.5rem)] xl:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
         <div className="min-h-0 overflow-y-auto border-line max-lg:order-2 max-lg:border-t lg:border-r">
@@ -205,13 +287,10 @@ export function Studio({ design }: { design: Design }) {
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title={t("deleteTitle", { name: saved.settings.title })}
+        title={t("deleteTitle", { name: design.latest.settings.title })}
         description={t("deleteText")}
         confirmLabel={t("delete")}
-        onConfirm={() => {
-          router.push(`${path}/designs`);
-          demo.removeDesign(design.id);
-        }}
+        onConfirm={() => void remove()}
       />
     </div>
   );
@@ -219,24 +298,30 @@ export function Studio({ design }: { design: Design }) {
 
 function EngineMessage({ error, onRetry }: { error: Error; onRetry: () => void }) {
   const t = useTranslations("studio");
-  const offline = error instanceof EngineOffline || !(error instanceof SettingsProblem);
+  const errorText = useErrorText();
+  const messages = error instanceof ApiError ? error.messages : undefined;
+  const offline = !(error instanceof ApiError) || error.code === "offline";
   return (
     <div role="alert" className="border-b border-line bg-danger-wash p-4 text-sm text-danger-ink">
-      <p className="font-semibold">{offline ? t("offlineTitle") : t("settingsTitle")}</p>
-      {offline ? (
+      <p className="font-semibold">
+        {offline ? t("offlineTitle") : messages ? t("settingsTitle") : errorText(error)}
+      </p>
+      {offline && (
         <>
           <p className="mt-1">{t("offlineText")}</p>
           <code className="mt-2 block text-xs break-all">{t("offlineCommand")}</code>
-          <Button className="mt-3" onClick={onRetry}>
-            {t("retry")}
-          </Button>
         </>
-      ) : (
+      )}
+      {messages ? (
         <ul className="mt-1 grid gap-1">
-          {error.messages.map((message) => (
+          {messages.map((message) => (
             <li key={message}>{message}</li>
           ))}
         </ul>
+      ) : (
+        <Button className="mt-3" onClick={onRetry}>
+          {t("retry")}
+        </Button>
       )}
     </div>
   );

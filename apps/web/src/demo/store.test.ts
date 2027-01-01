@@ -1,8 +1,9 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { slugFor } from "@/features/designs/file-name";
 import { can } from "@/features/workspace/permissions";
 
-import { SEED, STARTING_SETTINGS } from "./seed";
+import { SEED } from "./seed";
 
 const saved = new Map<string, string>();
 
@@ -24,28 +25,19 @@ test("roles limit what a person may do", () => {
   expect(can("admin", "manageMembers")).toBe(true);
 });
 
-test("saving adds a version and returns an approved design to draft", async () => {
+test("activity names the person and the change", async () => {
   const { demo } = await import("./store");
   demo.setActor("Anna");
-  demo.setDesignStatus("d1", "approved");
-  demo.saveDesign("d1", { ...STARTING_SETTINGS, title: "Changed" });
-  const design = stored().designs.find((item) => item.id === "d1")!;
-  expect(design.status).toBe("draft");
-  expect(design.versions.map((version) => version.settings.title)).toEqual([
-    "Plain navy beanie",
-    "Changed",
-  ]);
-  expect(stored().activity[0]).toMatchObject({ kind: "design_saved", target: "Changed", actor: "Anna" });
+  demo.log("c1", "design_saved", "Changed");
+  expect(stored().activity[0]).toMatchObject({
+    companyId: "c1",
+    kind: "design_saved",
+    target: "Changed",
+    actor: "Anna",
+  });
 });
 
-test("deleting a project deletes only its own designs", async () => {
-  const { demo } = await import("./store");
-  demo.removeProject("p1");
-  expect(stored().designs.map((design) => design.id)).toEqual(["d2", "d3"]);
-});
-
-test("file names use plain letters", async () => {
-  const { slugFor } = await import("./store");
+test("file names use plain letters", () => {
   expect(slugFor("Işık Örme")).toBe("isik-orme");
   expect(slugFor("毛糸")).toBe("design");
 });

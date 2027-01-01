@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -13,10 +12,11 @@ import { EntityForm } from "@/components/ui/entity-form";
 import {
   api,
   type Company,
-  isAccountData,
   useCompanies,
   useErrorText,
+  useRefresh,
   useSession,
+  useSignOut,
   useSignIn,
 } from "@/features/session/api";
 import { Link, useRouter } from "@/i18n/routing";
@@ -184,7 +184,7 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   const t = useTranslations("auth.reset");
   const token = useLinkToken();
-  const client = useQueryClient();
+  const refresh = useRefresh();
   const router = useRouter();
   if (!token) {
     return (
@@ -218,7 +218,7 @@ export function ResetPasswordPage() {
         wide
         onSubmit={async ({ password }) => {
           await api("POST", "/auth/reset", { token, password });
-          await client.invalidateQueries({ predicate: isAccountData });
+          await refresh();
           toast(t("done"));
           router.push("/login");
         }}
@@ -270,7 +270,7 @@ export function CompaniesPage() {
 
 export function OnboardingPage() {
   const t = useTranslations("auth.onboarding");
-  const client = useQueryClient();
+  const refresh = useRefresh();
   const router = useRouter();
   useRequiredSession();
   return (
@@ -287,10 +287,82 @@ export function OnboardingPage() {
         wide
         onSubmit={async (values) => {
           const company = await api<Company>("POST", "/companies", values);
-          await client.invalidateQueries({ predicate: isAccountData });
+          await refresh();
           router.push(`/c/${company.slug}`);
         }}
       />
+    </>
+  );
+}
+
+/** Opened from the link that a colleague passed on. */
+export function InvitePage() {
+  const t = useTranslations("auth.invite");
+  const errorText = useErrorText();
+  const token = useLinkToken();
+  const { data: me, error: sessionError } = useSession();
+  const signOut = useSignOut();
+  const refresh = useRefresh();
+  const router = useRouter();
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!token) return <AuthHeading title={t("title")} text={t("noLink")} />;
+  if (me === null) {
+    return (
+      <>
+        <AuthHeading title={t("title")} text={t("signedOut")} />
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="primary">
+            <Link href="/login">{t("login")}</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/register">{t("register")}</Link>
+          </Button>
+        </div>
+      </>
+    );
+  }
+
+  const accept = async () => {
+    setBusy(true);
+    try {
+      const company = await api<Company>("POST", "/invitations/accept", { token });
+      await refresh();
+      router.push(`/c/${company.slug}`);
+    } catch (problem) {
+      setError(problem);
+      setBusy(false);
+    }
+  };
+  const problem = error ?? sessionError;
+  return (
+    <>
+      <AuthHeading title={t("title")} text={me ? t("text", { email: me.email }) : ""} />
+      {problem !== null && (
+        <p role="alert" className="mb-4 rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">
+          {errorText(problem)}
+        </p>
+      )}
+      <Button
+        variant="primary"
+        size="lg"
+        className="w-full"
+        disabled={busy || !me}
+        onClick={() => void accept()}
+      >
+        {t("submit")}
+      </Button>
+      {me && (
+        <Button
+          size="lg"
+          className="mt-3 w-full"
+          disabled={busy}
+          onClick={() => void signOut()}
+        >
+          {t("otherAccount")}
+        </Button>
+      )}
     </>
   );
 }

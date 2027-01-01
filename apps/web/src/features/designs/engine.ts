@@ -1,6 +1,8 @@
-import type { BeanieSettings } from "@/demo/types";
+import { api, send } from "@/features/session/api";
 
-/** The answer of POST /api/v1/designs/preview. Sections are in knitting order. */
+import type { BeanieSettings } from "./types";
+
+/** The answer of the preview. Sections are in knitting order. */
 export type DesignPreview = {
   sections: {
     kind: "cuff" | "body" | "crown";
@@ -26,44 +28,33 @@ export type DesignPreview = {
   can_export: boolean;
 };
 
-/** The settings cannot be knitted. The messages come from the engine. */
-export class SettingsProblem extends Error {
-  constructor(readonly messages: string[]) {
-    super(messages.join(" "));
-  }
-}
+/** Settings with the image data of the motif, as they are edited on the screen. */
+export type Draft = { settings: BeanieSettings; motif?: string };
 
-/** The API did not answer as expected, most likely because it is not running. */
-export class EngineOffline extends Error {}
+/** The same fields for every request that calculates a design. */
+export const designBody = ({ settings, motif }: Draft, language: string) => ({
+  settings,
+  motif_base64: motif ?? null,
+  language,
+});
 
-export type DesignRequest = { settings: BeanieSettings; motif?: string; language: string };
+export const fetchPreview = (
+  companyId: string,
+  draft: Draft,
+  language: string,
+  signal?: AbortSignal,
+) =>
+  api<DesignPreview>(
+    "POST",
+    `/companies/${companyId}/designs/preview`,
+    designBody(draft, language),
+    signal,
+  );
 
-async function post(path: string, { settings, motif, language }: DesignRequest, signal?: AbortSignal) {
-  let response: Response;
-  try {
-    response = await fetch(`/api/v1/designs/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ settings, motif_base64: motif ?? null, language }),
-      signal,
-    });
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new EngineOffline();
-  }
-  if (response.ok) return response;
-  const body: unknown = await response.json().catch(() => null);
-  if (response.status === 422 && body && typeof body === "object" && "messages" in body) {
-    throw new SettingsProblem(body.messages as string[]);
-  }
-  throw new EngineOffline();
-}
-
-export const fetchPreview = async (request: DesignRequest, signal?: AbortSignal) =>
-  (await (await post("preview", request, signal)).json()) as DesignPreview;
-
-export async function downloadPackage(request: DesignRequest, fileName: string) {
-  const url = URL.createObjectURL(await (await post("package", request)).blob());
+/** Download the package of a saved version. `versionPath` is its address in the API. */
+export async function downloadPackage(versionPath: string, language: string, fileName: string) {
+  const answer = await send("GET", `${versionPath}/package?language=${language}`);
+  const url = URL.createObjectURL(await answer.blob());
   const link = document.createElement("a");
   link.href = url;
   link.download = `${fileName}.zip`;

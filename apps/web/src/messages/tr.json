@@ -64,7 +64,7 @@
     "closeMenu": "Menüyü kapat",
     "reset": "Tarayıcı verilerini sil",
     "resetTitle": "Bu tarayıcıdaki veriler silinsin mi?",
-    "resetText": "Bu tarayıcıdaki bütün projeler, tasarımlar ve makineler silinir. Hesabınız ve firmalarınız kalır.",
+    "resetText": "Bu tarayıcıdaki makineler ve etkinlik silinir. Hesabınız, firmalarınız, projeleriniz ve tasarımlarınız kalır.",
     "offlineTitle": "Sunucuya ulaşılamıyor",
     "retry": "Yeniden dene"
   },
@@ -170,7 +170,7 @@
       },
       "storage": {
         "title": "Ortak tasarımlar ve davetler",
-        "text": "O zamana kadar tasarımlar yalnızca tarayıcınızda durur."
+        "text": "Ekip arkadaşları bağlantıyla katılır ve aynı tasarıma devam eder. Kaydedilen her sürüm saklanır."
       }
     }
   },
@@ -304,6 +304,16 @@
       "text": "Tek tıklama, sonra giriş yapabilirsiniz.",
       "submit": "Adresi doğrula",
       "done": "Adres doğrulandı. Şimdi giriş yapın."
+    },
+    "invite": {
+      "title": "Firmaya katıl",
+      "text": "{email} hesabınızla katılırsınız.",
+      "noLink": "Bu sayfayı ekip arkadaşınızın gönderdiği bağlantıyla açın.",
+      "signedOut": "Giriş yapın ya da davet edilen adresle hesap oluşturun. Sonra bağlantıyı yeniden açın.",
+      "login": "Giriş yap",
+      "register": "Hesap oluştur",
+      "submit": "Firmaya katıl",
+      "otherAccount": "Başka hesap kullan"
     }
   },
   "workspace": {
@@ -319,14 +329,14 @@
     "switchCompany": "Firma değiştir",
     "newCompany": "Firma ekle",
     "notifications": "Son etkinlikler",
-    "recent": "Son etkinlikler",
+    "recent": "Bu tarayıcıdaki son etkinlik",
     "noActivity": "Henüz bir şey olmadı.",
     "noAccessTitle": "Bu firmaya erişiminiz yok",
     "noAccessText": "Böyle bir firma yok ya da üyesi değilsiniz.",
-    "demoNotice": "Demo: projeler, tasarımlar, makineler ve etkinlik yalnızca bu tarayıcıda durur.",
+    "demoNotice": "Demo: makineler ve etkinlik yalnızca bu tarayıcıda durur.",
     "loading": "Yükleniyor…",
     "retry": "Yeniden dene",
-    "loadErrorTitle": "Firmalarınız yüklenemedi"
+    "loadErrorTitle": "Veriler yüklenemedi"
   },
   "dashboard": {
     "title": "Genel bakış",
@@ -337,7 +347,7 @@
     "waiting": "İnceleme bekleyenler",
     "nothingWaiting": "İnceleme bekleyen tasarım yok.",
     "open": "Aç",
-    "activity": "Etkinlik",
+    "activity": "Bu tarayıcıdaki etkinlik",
     "startTitle": "Bir projeyle başlayın",
     "startText": "Proje, bir müşterinin ya da koleksiyonun tasarımlarını bir araya toplar."
   },
@@ -360,7 +370,10 @@
     "deleteTitle": "“{name}” silinsin mi?",
     "deleteText": "{count, plural, =0 {Projede tasarım yok.} other {İçindeki # tasarım da silinir.}} Bu işlem geri alınamaz.",
     "noDesignsTitle": "Bu projede tasarım yok",
-    "noDesignsText": "İlk bere tasarımını ekleyin."
+    "noDesignsText": "İlk bere tasarımını ekleyin.",
+    "edit": "Projeyi düzenle",
+    "save": "Projeyi kaydet",
+    "changed": "Proje kaydedildi."
   },
   "designs": {
     "title": "Tasarımlar",
@@ -433,21 +446,38 @@
       "technician": "Tasarımı inceler, onaylar ve indirir.",
       "viewer": "Yalnızca bakar."
     },
-    "invitationsPlanned": "Planlanıyor: kişi daveti. O zamana kadar firmada yalnızca onu kuran kişi vardır.",
     "removed": "Kişi çıkarıldı.",
     "loading": "Yükleniyor…",
     "retry": "Yeniden dene",
-    "loadErrorTitle": "Ekip yüklenemedi"
+    "loadErrorTitle": "Ekip yüklenemedi",
+    "invite": {
+      "title": "Kişi davet et",
+      "text": "Kendiniz ileteceğiniz bir bağlantı alırsınız. KNITOVA henüz e-posta göndermez.",
+      "email": "E-posta",
+      "role": "Rol",
+      "create": "Bağlantı oluştur",
+      "link": "Davet bağlantısı",
+      "linkTitle": "Bu bağlantıyı iletin",
+      "linkText": "Yalnızca {email} için, yedi gün içinde bir kez çalışır. Bir daha gösterilmez.",
+      "copy": "Kopyala",
+      "copied": "Bağlantı kopyalandı.",
+      "copyFailed": "Tarayıcı kopyalamaya izin vermedi. Bağlantıyı seçip kopyalayın.",
+      "waiting": "Bekleyen davetler",
+      "none": "Bekleyen davet yok.",
+      "until": "son gün",
+      "cancel": "{email} davetini iptal et",
+      "cancelled": "Davet iptal edildi."
+    }
   },
   "activity": {
     "title": "Etkinlik",
-    "text": "Bu firmada kim ne yaptı.",
+    "text": "Demo: yalnızca bu tarayıcıda yapılanlar. Ortak kayıt planlanıyor.",
     "what": "Ne oldu",
     "who": "Kim",
     "when": "Ne zaman",
     "company": "Firma",
     "emptyTitle": "Henüz etkinlik yok",
-    "emptyText": "Çalışıldıkça değişiklikler burada görünür."
+    "emptyText": "Bu tarayıcıda yapılan değişiklikler burada görünür."
   },
   "activityKinds": {
     "project_created": "{target} projesi oluşturuldu",
@@ -500,7 +530,7 @@
     "versionsHint": "Ayarlarını yüklemek için sürüm seçin",
     "version": "Sürüm {number}",
     "save": "Sürümü kaydet",
-    "saved": "Sürüm {number} bu tarayıcıya kaydedildi.",
+    "saved": "Sürüm {number} kaydedildi.",
     "saveFirst": "Önce değişiklikleri kaydedin.",
     "nameNeeded": "Kaydetmeden önce tasarıma ad verin.",
     "send": "İncelemeye gönder",
@@ -610,7 +640,12 @@
       "maxFloat": "En uzun yüzen iplik (ilmek)",
       "numberNeeded": "Bir sayı yazın.",
       "wholeNeeded": "Tam sayı yazın."
-    }
+    },
+    "outdated": "Bu sayfa açıkken {author} yeni bir sürüm kaydetti (sürüm {number}).",
+    "outdatedChanges": "Sizin değişiklikleriniz henüz kaydedilmedi.",
+    "openNewest": "En yeni sürümü göster",
+    "discardAndOpen": "Benimkini bırak, en yeniyi göster",
+    "saveMine": "Benimkini sonraki sürüm olarak kaydet"
   },
   "admin": {
     "navigation": "Platform yönetimi",
@@ -699,7 +734,7 @@
       },
       "access": {
         "label": "Erişim kontrolü",
-        "value": "Sunucu girişi, firmayı ve rolü kontrol eder. Tasarımlar henüz orada saklanmıyor."
+        "value": "Sunucu girişi, firmayı ve rolü kontrol eder."
       }
     },
     "demoNotice": "Demo: yönetim panelindeki her şey uydurma örnektir."
@@ -715,6 +750,10 @@
     "forbidden": "Rolünüz buna izin vermiyor.",
     "last_owner": "Firmanın en az bir sahibi olmalı.",
     "invalid": "Yazdıklarınızı kontrol edin.",
-    "offline": "Sunucu yanıt vermiyor. “python start_api.py” ile başlatıp yeniden deneyin."
+    "offline": "Sunucu yanıt vermiyor. “python start_api.py” ile başlatıp yeniden deneyin.",
+    "already_member": "Bu kişi zaten firmada.",
+    "other_address": "Bu davet başka bir e-posta adresi için. Davet edilen adresle giriş yapın.",
+    "version_conflict": "Başka biri daha yeni bir sürüm kaydetti. Hiçbir şeyin üzerine yazılmadı.",
+    "status_changed": "Bu sırada başka biri durumu değiştirdi."
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { Building2, CircleUser } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -11,13 +10,13 @@ import { Shell } from "@/components/app/shell";
 import { LanguageSwitch } from "@/components/language-switch";
 import { ThemeSelect } from "@/components/theme-select";
 import { EntityForm } from "@/components/ui/entity-form";
-import { api, isAccountData, useSession } from "@/features/session/api";
+import { api, useRefresh, useSession } from "@/features/session/api";
 import { Link } from "@/i18n/routing";
 
 export function AccountPage() {
   const t = useTranslations("account");
   const { data: me } = useSession();
-  const client = useQueryClient();
+  const refresh = useRefresh();
   return (
     <Shell
       navLabel={t("title")}
@@ -39,7 +38,7 @@ export function AccountPage() {
               submitLabel={t("save")}
               onSubmit={async (values) => {
                 await api("PATCH", "/me", values);
-                await client.invalidateQueries({ predicate: isAccountData });
+                await refresh();
                 toast(t("saved"));
               }}
             />

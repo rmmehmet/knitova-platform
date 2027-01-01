@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 
-const WORKING = ["size", "layers", "motif", "checks", "files", "accounts"] as const;
-const PLANNED = ["photo", "editor", "storage", "language", "machine"] as const;
+const WORKING = ["size", "layers", "motif", "checks", "files", "accounts", "storage"] as const;
+const PLANNED = ["photo", "editor", "language", "machine"] as const;
 
 /** What works and what does not, without mixing the two. */
 export function FeatureStatus() {

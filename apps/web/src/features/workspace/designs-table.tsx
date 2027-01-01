@@ -6,8 +6,7 @@ import type { ReactNode } from "react";
 import { DateText } from "@/components/app/activity";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
-import { latest, titleOf } from "@/demo/store";
-import type { Design, DesignStatus } from "@/demo/types";
+import type { DesignStatus, DesignSummary } from "@/features/designs/types";
 import { Link } from "@/i18n/routing";
 
 import { useCompany } from "./use-company";
@@ -19,23 +18,23 @@ export function StatusBadge({ status }: { status: DesignStatus }) {
   return <Badge tone={TONES[status]}>{t(status)}</Badge>;
 }
 
-export function DesignsTable({ designs, empty }: { designs: Design[]; empty: ReactNode }) {
+export function DesignsTable({ designs, empty }: { designs: DesignSummary[]; empty: ReactNode }) {
   const t = useTranslations("designs");
   const { path, projects } = useCompany();
-  const projectName = (design: Design) =>
-    projects.find((project) => project.id === design.projectId)?.name ?? "";
+  const projectName = (design: DesignSummary) =>
+    projects.find((project) => project.id === design.project_id)?.name ?? "";
   return (
     <DataTable
       label={t("title")}
       rows={designs}
       rowKey={(design) => design.id}
-      search={(design) => `${titleOf(design)} ${projectName(design)}`}
+      search={(design) => `${design.title} ${projectName(design)}`}
       empty={empty}
       columns={[
         {
           key: "name",
           label: t("name"),
-          sort: titleOf,
+          sort: (design) => design.title,
           cell: (design) => (
             <Link
               href={`${path}/designs/${design.id}`}
@@ -44,11 +43,9 @@ export function DesignsTable({ designs, empty }: { designs: Design[]; empty: Rea
               <span
                 aria-hidden
                 className="size-5 shrink-0 rounded border border-line"
-                style={{
-                  background: latest(design).settings.colors?.[0]?.display_hex ?? "#1B2A49",
-                }}
+                style={{ background: design.color ?? "#1B2A49" }}
               />
-              {titleOf(design)}
+              {design.title}
             </Link>
           ),
         },
@@ -62,14 +59,14 @@ export function DesignsTable({ designs, empty }: { designs: Design[]; empty: Rea
         {
           key: "version",
           label: t("version"),
-          cell: (design) => latest(design).number,
+          cell: (design) => design.version,
           className: "tabular-nums",
         },
         {
           key: "saved",
           label: t("saved"),
-          cell: (design) => <DateText value={latest(design).savedAt} time />,
-          sort: (design) => latest(design).savedAt,
+          cell: (design) => <DateText value={design.saved_at} time />,
+          sort: (design) => design.saved_at,
         },
       ]}
     />

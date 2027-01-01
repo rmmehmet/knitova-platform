@@ -7,12 +7,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { SAMPLE_MOTIF_IMAGE } from "@/demo/sample-motif-image";
-import type { BeanieSettings, CrownClosing, Structure } from "@/demo/types";
 
-const MAX_MOTIF_BYTES = 1024 * 1024; // Browser storage is small.
+import type { Draft } from "./engine";
+import { SAMPLE_MOTIF_IMAGE } from "./sample-motif-image";
+import type { BeanieSettings, CrownClosing, Structure } from "./types";
 
-export type Draft = { settings: BeanieSettings; motif?: string };
+const MAX_MOTIF_BYTES = 1024 * 1024;
 
 type FormProps = { draft: Draft; onChange: (draft: Draft) => void; disabled: boolean };
 

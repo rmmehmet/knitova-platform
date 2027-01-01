@@ -1,7 +1,6 @@
 import {
   type QueryClient,
   queryOptions,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -22,11 +21,17 @@ export type Member = {
   joined_at: string;
 };
 
+export type Invitation = { id: string; email: string; role: Role; expires_at: string };
+
 export type ErrorCode = keyof typeof messages.errors;
 
 /** An answer that is not a success. "offline" means that the API could not be reached. */
 export class ApiError extends Error {
-  constructor(readonly code: ErrorCode) {
+  constructor(
+    readonly code: ErrorCode,
+    /** Explanations by the Knit Engine, already in the language of the page. */
+    readonly messages?: string[],
+  ) {
     super(code);
   }
 }
@@ -44,28 +49,46 @@ const KNOWN: ErrorCode[] = [
   "not_found",
   "forbidden",
   "last_owner",
+  "already_member",
+  "other_address",
+  "version_conflict",
+  "status_changed",
   "invalid",
 ];
 
-export async function api<Answer = void>(method: string, path: string, body?: object) {
+/** Every request to the API. An answer that is not a success becomes an ApiError. */
+export async function send(method: string, path: string, body?: object, signal?: AbortSignal) {
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
       headers: body && { "Content-Type": "application/json" },
       body: body && JSON.stringify(body),
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error;
     throw new ApiError("offline");
   }
-  if (response.ok) {
-    const text = await response.text();
-    return (text ? JSON.parse(text) : undefined) as Answer;
-  }
-  const answer = (await response.json().catch(() => null)) as { code?: ErrorCode } | null;
+  if (response.ok) return response;
+  const answer = (await response.json().catch(() => null)) as {
+    code?: ErrorCode;
+    messages?: string[];
+  } | null;
+  if (answer?.messages) throw new ApiError("invalid", answer.messages);
   const code = KNOWN.find((known) => known === answer?.code) ?? "offline";
   if (code === "signed_out") window.dispatchEvent(new Event(SIGNED_OUT));
   throw new ApiError(code);
+}
+
+export async function api<Answer = void>(
+  method: string,
+  path: string,
+  body?: object,
+  signal?: AbortSignal,
+) {
+  const text = await (await send(method, path, body, signal)).text();
+  return (text ? JSON.parse(text) : undefined) as Answer;
 }
 
 const sessionQuery = queryOptions({
@@ -109,6 +132,14 @@ export const useMembers = (companyId: string) =>
     retry: false,
   });
 
+export const useInvitations = (companyId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["invitations", companyId],
+    queryFn: () => api<Invitation[]>("GET", `/companies/${companyId}/invitations`),
+    enabled,
+    retry: false,
+  });
+
 /** Nothing of the previous person stays in memory. */
 async function refreshSession(client: QueryClient) {
   client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "me" });
@@ -139,7 +170,10 @@ export function useSignOut() {
 export function useErrorText() {
   const t = useTranslations("errors");
   return useCallback(
-    (error: unknown) => t(error instanceof ApiError ? error.code : "offline"),
+    (error: unknown) =>
+      error instanceof ApiError
+        ? (error.messages?.join(" ") ?? t(error.code))
+        : t("offline"),
     [t],
   );
 }
@@ -149,18 +183,25 @@ function useErrorToast() {
   return (error: unknown) => void toast.error(errorText(error));
 }
 
-/** A change started by a button or select, followed by fresh session, company and member data. */
-export function useChange(done: string) {
-  const client = useQueryClient();
+/** Run a change that was started by a button. Returns whether it worked; shows why it did not. */
+export function useAttempt() {
   const showError = useErrorToast();
-  return useMutation({
-    mutationFn: ({ method, path, body }: { method: string; path: string; body?: object }) =>
-      api(method, path, body),
-    onSuccess: () => void toast(done),
-    onError: showError,
-    onSettled: () => client.invalidateQueries({ predicate: isAccountData }),
-  });
+  return async (change: () => Promise<unknown>) => {
+    try {
+      await change();
+      return true;
+    } catch (error) {
+      showError(error);
+      return false;
+    }
+  };
 }
 
-export const isAccountData = ({ queryKey }: { queryKey: readonly unknown[] }) =>
-  ["me", "companies", "members"].includes(String(queryKey[0]));
+/** Read everything again that the API stores, after a change. */
+export function useRefresh() {
+  const client = useQueryClient();
+  return () =>
+    client.invalidateQueries({ predicate: ({ queryKey }) => STORED.includes(String(queryKey[0])) });
+}
+
+const STORED = ["me", "companies", "members", "invitations", "projects", "designs", "design"];

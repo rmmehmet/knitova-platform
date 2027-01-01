@@ -5,13 +5,9 @@ import { useSyncExternalStore } from "react";
 import { SEED } from "./seed";
 import type {
   Activity,
-  BeanieSettings,
   Company,
   DemoState,
-  DesignStatus,
-  DesignVersion,
   Machine,
-  Project,
 } from "./types";
 
 const KEY = "knitova-demo-v2";
@@ -83,24 +79,15 @@ const entry = (
   ...current.activity,
 ];
 
-/** A file name made of plain letters. */
-export const slugFor = (name: string) =>
-  name
-    .toLocaleLowerCase("en")
-    .replaceAll("ı", "i")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "design";
-
-export const titleOf = (design: { versions: DesignVersion[] }) => latest(design).settings.title;
-export const latest = (design: { versions: DesignVersion[] }) =>
-  design.versions[design.versions.length - 1];
-
 export const demo = {
-  /** The signed-in person, named in versions and activity. */
+  /** The signed-in person, named in the activity. */
   setActor(name: string) {
     actor = name;
+  },
+
+  /** Note a change in the activity of this browser, after the API has accepted it. */
+  log(companyId: string, kind: Activity["kind"], target: string) {
+    update((current) => ({ activity: entry(current, companyId, kind, target) }));
   },
 
   reset: () => update(() => SEED),
@@ -116,97 +103,6 @@ export const demo = {
       );
       const name = companies.find((company) => company.id === id)?.name ?? id;
       return { companies, activity: entry(current, id, kind, name) };
-    });
-  },
-
-  addProject(companyId: string, values: Pick<Project, "name" | "customer" | "description">) {
-    const id = newId();
-    update((current) => ({
-      projects: [{ id, companyId, ...values, createdAt: now() }, ...current.projects],
-      activity: entry(current, companyId, "project_created", values.name),
-    }));
-    return id;
-  },
-
-  removeProject(id: string) {
-    update((current) => {
-      const project = current.projects.find((item) => item.id === id);
-      if (!project) return {};
-      return {
-        projects: current.projects.filter((item) => item.id !== id),
-        designs: current.designs.filter((design) => design.projectId !== id),
-        activity: entry(current, project.companyId, "project_deleted", project.name),
-      };
-    });
-  },
-
-  addDesign(companyId: string, projectId: string, settings: BeanieSettings, motif?: string) {
-    const id = newId();
-    update((current) => ({
-      designs: [
-        {
-          id,
-          companyId,
-          projectId,
-          status: "draft",
-          versions: [
-            { number: 1, savedAt: now(), author: actor, settings, motif },
-          ],
-        },
-        ...current.designs,
-      ],
-      activity: entry(current, companyId, "design_created", settings.title),
-    }));
-    return id;
-  },
-
-  /** Save a new version. An approved or reviewed design becomes a draft again. */
-  saveDesign(id: string, settings: BeanieSettings, motif?: string) {
-    update((current) => {
-      const design = current.designs.find((item) => item.id === id);
-      if (!design) return {};
-      const version = {
-        number: latest(design).number + 1,
-        savedAt: now(),
-        author: actor,
-        settings,
-        motif,
-      };
-      return {
-        designs: current.designs.map((item) =>
-          item.id === id
-            ? { ...item, status: "draft", versions: [...item.versions, version] }
-            : item,
-        ),
-        activity: entry(current, design.companyId, "design_saved", settings.title),
-      };
-    });
-  },
-
-  setDesignStatus(id: string, status: DesignStatus) {
-    const kinds = {
-      draft: "design_returned",
-      in_review: "design_sent",
-      approved: "design_approved",
-    } as const;
-    update((current) => {
-      const design = current.designs.find((item) => item.id === id);
-      if (!design) return {};
-      return {
-        designs: current.designs.map((item) => (item.id === id ? { ...item, status } : item)),
-        activity: entry(current, design.companyId, kinds[status], titleOf(design)),
-      };
-    });
-  },
-
-  removeDesign(id: string) {
-    update((current) => {
-      const design = current.designs.find((item) => item.id === id);
-      if (!design) return {};
-      return {
-        designs: current.designs.filter((item) => item.id !== id),
-        activity: entry(current, design.companyId, "design_deleted", titleOf(design)),
-      };
     });
   },
 

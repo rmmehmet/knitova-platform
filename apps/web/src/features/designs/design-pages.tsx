@@ -1,27 +1,44 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 
 import { Empty, PageHeader, Panel } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { EntityForm } from "@/components/ui/entity-form";
-import { SAMPLE_MOTIF_IMAGE } from "@/demo/sample-motif-image";
-import { SEED, STARTING_SETTINGS } from "@/demo/seed";
 import { demo } from "@/demo/store";
+import { api, ApiError, useErrorText, useRefresh } from "@/features/session/api";
 import { useCompany } from "@/features/workspace/use-company";
 import { Link, useRouter } from "@/i18n/routing";
 
+import { useDesign } from "./data";
+import { designBody } from "./engine";
+import { MOTIF_SETTINGS, STARTING_SETTINGS } from "./examples";
+import { SAMPLE_MOTIF_IMAGE } from "./sample-motif-image";
 import { Studio } from "./studio";
+import type { Design } from "./types";
 
 export function DesignPage() {
   const t = useTranslations("notFound");
   const designsText = useTranslations("designs");
   const { id } = useParams<{ id: string }>();
-  const { designs, path } = useCompany();
-  const design = designs.find((item) => item.id === id);
+  const { company, path } = useCompany();
+  const shell = useTranslations("workspace");
+  const errorText = useErrorText();
+  const { data: design, error, refetch } = useDesign(company.id, id);
   if (design) return <Studio key={design.id} design={design} />;
+  if (!error) return <p className="text-sm text-ink-muted">{shell("loading")}</p>;
+  if (!(error instanceof ApiError) || error.code !== "not_found") {
+    return (
+      <Empty
+        title={shell("loadErrorTitle")}
+        action={<Button onClick={() => void refetch()}>{shell("retry")}</Button>}
+      >
+        {errorText(error)}
+      </Empty>
+    );
+  }
   return (
     <Empty
       title={t("title")}
@@ -36,13 +53,13 @@ export function DesignPage() {
   );
 }
 
-const MOTIF_EXAMPLE = SEED.designs[1].versions[0].settings;
-
 export function NewDesignPage() {
   const t = useTranslations("newDesign");
   const { company, path, may, projects } = useCompany();
   const wanted = useSearchParams().get("project");
   const router = useRouter();
+  const language = useLocale();
+  const refresh = useRefresh();
 
   if (!may("editDesigns") || projects.length === 0) {
     return (
@@ -90,16 +107,17 @@ export function NewDesignPage() {
                 },
               ]}
               submitLabel={t("create")}
-              onSubmit={({ name, projectId: project, start }) => {
+              onSubmit={async ({ name, projectId: project, start }) => {
                 const motif = start === "motif";
-                const settings = { ...(motif ? MOTIF_EXAMPLE : STARTING_SETTINGS), title: name };
-                const id = demo.addDesign(
-                  company.id,
-                  project,
-                  settings,
-                  motif ? SAMPLE_MOTIF_IMAGE : undefined,
-                );
-                router.push(`${path}/designs/${id}`);
+                const settings = { ...(motif ? MOTIF_SETTINGS : STARTING_SETTINGS), title: name };
+                const draft = { settings, motif: motif ? SAMPLE_MOTIF_IMAGE : undefined };
+                const design = await api<Design>("POST", `/companies/${company.id}/designs`, {
+                  ...designBody(draft, language),
+                  project_id: project,
+                });
+                demo.log(company.id, "design_created", name);
+                router.push(`${path}/designs/${design.id}`);
+                await refresh();
               }}
             />
           </div>

@@ -64,7 +64,7 @@
     "closeMenu": "Close menu",
     "reset": "Delete browser data",
     "resetTitle": "Delete the data in this browser?",
-    "resetText": "All projects, designs and machines in this browser are deleted. Your account and companies stay.",
+    "resetText": "The machines and activity in this browser are deleted. Your account, companies, projects and designs stay.",
     "offlineTitle": "The server cannot be reached",
     "retry": "Try again"
   },
@@ -170,7 +170,7 @@
       },
       "storage": {
         "title": "Shared designs and invitations",
-        "text": "Designs are kept only in your browser until then."
+        "text": "Colleagues join with a link and continue the same design. Every saved version is kept."
       }
     }
   },
@@ -304,6 +304,16 @@
       "text": "One click, then you can log in.",
       "submit": "Confirm address",
       "done": "Address confirmed. Log in now."
+    },
+    "invite": {
+      "title": "Join a company",
+      "text": "You join with your account {email}.",
+      "noLink": "Open this page with the link that your colleague sent you.",
+      "signedOut": "Log in, or create an account with the invited address. Then open the link again.",
+      "login": "Log in",
+      "register": "Create an account",
+      "submit": "Join company",
+      "otherAccount": "Use another account"
     }
   },
   "workspace": {
@@ -319,14 +329,14 @@
     "switchCompany": "Switch company",
     "newCompany": "Add a company",
     "notifications": "Recent activity",
-    "recent": "Recent activity",
+    "recent": "Recent activity in this browser",
     "noActivity": "Nothing has happened yet.",
     "noAccessTitle": "You have no access to this company",
     "noAccessText": "It does not exist, or you are not a member.",
-    "demoNotice": "Demo: projects, designs, machines and activity are kept only in this browser.",
+    "demoNotice": "Demo: machines and activity are kept only in this browser.",
     "loading": "Loading…",
     "retry": "Try again",
-    "loadErrorTitle": "Your companies could not be loaded"
+    "loadErrorTitle": "This could not be loaded"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -337,7 +347,7 @@
     "waiting": "Waiting for review",
     "nothingWaiting": "No design is waiting for review.",
     "open": "Open",
-    "activity": "Activity",
+    "activity": "Activity in this browser",
     "startTitle": "Start with a project",
     "startText": "A project groups the designs for one customer or collection."
   },
@@ -360,7 +370,10 @@
     "deleteTitle": "Delete “{name}”?",
     "deleteText": "{count, plural, =0 {The project has no designs.} one {Its design is deleted too.} other {Its # designs are deleted too.}} This cannot be undone.",
     "noDesignsTitle": "No designs in this project",
-    "noDesignsText": "Add the first beanie design."
+    "noDesignsText": "Add the first beanie design.",
+    "edit": "Edit project",
+    "save": "Save project",
+    "changed": "Project saved."
   },
   "designs": {
     "title": "Designs",
@@ -433,21 +446,38 @@
       "technician": "Review, approve and download designs.",
       "viewer": "Look only."
     },
-    "invitationsPlanned": "Planned: inviting people. Until then, a company has only the person who created it.",
     "removed": "Person removed.",
     "loading": "Loading…",
     "retry": "Try again",
-    "loadErrorTitle": "The team could not be loaded"
+    "loadErrorTitle": "The team could not be loaded",
+    "invite": {
+      "title": "Invite person",
+      "text": "You get a link to pass on yourself. KNITOVA sends no e-mail yet.",
+      "email": "E-mail",
+      "role": "Role",
+      "create": "Create link",
+      "link": "Invitation link",
+      "linkTitle": "Pass this link on",
+      "linkText": "It works once, for seven days, only for {email}. It is shown only now.",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "copyFailed": "The browser did not allow copying. Select the link and copy it.",
+      "waiting": "Waiting invitations",
+      "none": "No invitation is waiting.",
+      "until": "valid until",
+      "cancel": "Cancel the invitation of {email}",
+      "cancelled": "Invitation cancelled."
+    }
   },
   "activity": {
     "title": "Activity",
-    "text": "Who did what in this company.",
+    "text": "Demo: only what was done in this browser. A shared log is planned.",
     "what": "What",
     "who": "Who",
     "when": "When",
     "company": "Company",
     "emptyTitle": "No activity yet",
-    "emptyText": "Changes appear here as people work."
+    "emptyText": "Changes made in this browser appear here."
   },
   "activityKinds": {
     "project_created": "Created project {target}",
@@ -500,7 +530,7 @@
     "versionsHint": "Choose a version to load its settings",
     "version": "Version {number}",
     "save": "Save version",
-    "saved": "Version {number} saved in this browser.",
+    "saved": "Version {number} saved.",
     "saveFirst": "Save your changes first.",
     "nameNeeded": "Give the design a name before saving.",
     "send": "Send to review",
@@ -610,7 +640,12 @@
       "maxFloat": "Longest float (stitches)",
       "numberNeeded": "Enter a number.",
       "wholeNeeded": "Enter a whole number."
-    }
+    },
+    "outdated": "{author} saved version {number} while this page was open.",
+    "outdatedChanges": "Your own changes are not saved yet.",
+    "openNewest": "Show the newest version",
+    "discardAndOpen": "Discard mine, show the newest",
+    "saveMine": "Save mine as the next version"
   },
   "admin": {
     "navigation": "Platform admin",
@@ -699,7 +734,7 @@
       },
       "access": {
         "label": "Access control",
-        "value": "The API checks login, company and role. Designs are not stored there yet."
+        "value": "The API checks login, company and role."
       }
     },
     "demoNotice": "Demo: everything in the admin panel is an invented example."
@@ -715,6 +750,10 @@
     "forbidden": "Your role does not allow this.",
     "last_owner": "A company needs at least one owner.",
     "invalid": "Check what you entered.",
-    "offline": "The server does not answer. Start it with “python start_api.py” and try again."
+    "offline": "The server does not answer. Start it with “python start_api.py” and try again.",
+    "already_member": "This person is already in the company.",
+    "other_address": "This invitation is for another e-mail address. Log in with the invited address.",
+    "version_conflict": "Someone saved a newer version. Nothing was overwritten.",
+    "status_changed": "Someone changed the status meanwhile."
   }
 }

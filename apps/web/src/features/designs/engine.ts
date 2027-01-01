@@ -3,7 +3,13 @@ import { api, send } from "@/features/session/api";
 import type { BeanieSettings, MotifGrid } from "./types";
 
 /** One motif, and the rows its image would need at this gauge. */
-export type MotifView = MotifGrid & { image_rows: number; width_mm: number; height_mm: number };
+export type MotifView = MotifGrid & {
+  image_rows: number;
+  /** For each colour, the position of its yarn in the settings. */
+  yarns: (number | null)[];
+  width_mm: number;
+  height_mm: number;
+};
 
 /** The answer of the preview. Sections are in knitting order. */
 export type DesignPreview = {
@@ -16,7 +22,7 @@ export type DesignPreview = {
     png_base64: string;
   }[];
   lines: { kind: "bottom_edge" | "turn_up"; height_mm: number }[];
-  colors: { name: string; display_hex: string }[];
+  colors: { name: string; display_hex: string; yarn_reference: string | null }[];
   facts: { label: string; value: string }[];
   differences: { kind: "cuff" | "body" | "crown"; width_mm: number | null; height_mm: number }[];
   leftover_stitches: number;

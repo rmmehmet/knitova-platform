@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 
-import type { Draft, MotifView } from "./engine";
+import type { DesignPreview, Draft, MotifView } from "./engine";
 import { MotifEditor } from "./motif-editor";
 import { SAMPLE_MOTIF_IMAGE } from "./sample-motif-image";
 import type { BeanieSettings, CrownClosing, Structure } from "./types";
+import { withYarn, yarnAt } from "./yarns";
 
 const MAX_MOTIF_BYTES = 1024 * 1024;
+const MAX_YARN_TEXT = 80; // The limit of the pipeline.
 
 type FormProps = {
   draft: Draft;
@@ -22,9 +24,11 @@ type FormProps = {
   disabled: boolean;
   /** The calculated motif, once it belongs to this draft. */
   motif?: MotifView;
+  /** The last calculation that worked. It may be older than the draft. */
+  preview?: DesignPreview;
 };
 
-export function SettingsForm({ draft, onChange, disabled, motif: calculated }: FormProps) {
+export function SettingsForm({ draft, onChange, disabled, motif: calculated, preview }: FormProps) {
   const t = useTranslations("studio.form");
   const { settings, motif } = draft;
   const { body, cuff } = settings;
@@ -137,7 +141,7 @@ export function SettingsForm({ draft, onChange, disabled, motif: calculated }: F
         <div className="col-span-2">
           <Choice
             label={t("colorSource")}
-            disabled={Boolean(settings.motif?.grid)}
+            disabled={Boolean(settings.motif?.grid || settings.motif?.yarns)}
             value={settings.motif ? "motif" : "single"}
             options={{ single: t("single"), motif: t("motif") }}
             onChange={setColorSource}
@@ -173,12 +177,32 @@ export function SettingsForm({ draft, onChange, disabled, motif: calculated }: F
                 />
               )}
             </Field>
+            <Field label={t("yarnCode")} className="col-span-2">
+              {(attributes) => (
+                <Input
+                  {...attributes}
+                  maxLength={MAX_YARN_TEXT}
+                  value={settings.colors?.[0].yarn_reference ?? ""}
+                  onChange={(event) =>
+                    set({
+                      colors: [
+                        {
+                          ...settings.colors![0],
+                          yarn_reference: event.target.value.trim() ? event.target.value : undefined,
+                        },
+                      ],
+                    })
+                  }
+                />
+              )}
+            </Field>
           </>
         )}
         {settings.motif && (
           <MotifFields
             image={motif}
             calculated={calculated}
+            palette={preview?.colors ?? []}
             motif={settings.motif}
             onChange={(change, image) =>
               onChange({
@@ -189,6 +213,15 @@ export function SettingsForm({ draft, onChange, disabled, motif: calculated }: F
           />
         )}
       </Group>
+
+      {settings.motif && preview?.motif && (
+        <YarnFields
+          motif={settings.motif}
+          calculated={preview.motif}
+          palette={preview.colors}
+          onChange={(yarns) => set({ motif: { ...settings.motif!, yarns } })}
+        />
+      )}
 
       {settings.layers === 1 && (
         <Group title={t("cuff")}>
@@ -474,16 +507,19 @@ type MotifProps = {
   image?: string;
   motif: Motif;
   calculated?: MotifView;
+  palette: DesignPreview["colors"];
   onChange: (change: Partial<Motif>, image?: string) => void;
 };
 
-function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
+function MotifFields({ image, motif, calculated, palette, onChange }: MotifProps) {
   const t = useTranslations("studio.form");
   const input = useRef<HTMLInputElement>(null);
-  const [editing, setEditing] = useState<MotifView>();
+  const [editing, setEditing] = useState<{ motif: MotifView; yarns: DesignPreview["colors"] }>();
   const [removing, setRemoving] = useState(false);
   // A new image, width or number of colours makes a new grid, so corrections come off first.
   const corrected = Boolean(motif.grid);
+  // Yarns belong to colours, which another image or number of colours can remove.
+  const locked = corrected || Boolean(motif.yarns);
 
   const load = (file: File) => {
     if (!["image/png", "image/jpeg"].includes(file.type) || file.size > MAX_MOTIF_BYTES) {
@@ -509,7 +545,7 @@ function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
         )}
         <div className="grid min-w-0 gap-1">
           <p className="truncate text-sm">{motif.image}</p>
-          <Button disabled={corrected} onClick={() => input.current?.click()}>
+          <Button disabled={locked} onClick={() => input.current?.click()}>
             <Upload aria-hidden /> {t("chooseImage")}
           </Button>
           <input
@@ -537,7 +573,7 @@ function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
       <NumberField
         label={t("motifColors")}
         whole
-        disabled={corrected}
+        disabled={locked}
         value={motif.max_colors}
         onChange={(max_colors) => onChange({ max_colors })}
       />
@@ -550,7 +586,10 @@ function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
         />
       </div>
       <div className="col-span-2 grid justify-items-start gap-2">
-        <Button disabled={!calculated} onClick={() => setEditing(calculated)}>
+        <Button
+          disabled={!calculated}
+          onClick={() => calculated && setEditing({ motif: calculated, yarns: palette })}
+        >
           <Grid3x3 aria-hidden /> {t("editStitches")}
         </Button>
         {corrected ? (
@@ -571,7 +610,7 @@ function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
       </div>
       {editing && (
         <MotifEditor
-          motif={editing}
+          {...editing}
           onApply={({ colors, rows }) => {
             onChange({ grid: { colors, rows } });
             setEditing(undefined);
@@ -588,5 +627,86 @@ function MotifFields({ image, motif, calculated, onChange }: MotifProps) {
         onConfirm={() => onChange({ grid: undefined })}
       />
     </>
+  );
+}
+
+type YarnProps = {
+  motif: Motif;
+  calculated: MotifView;
+  palette: DesignPreview["colors"];
+  onChange: (yarns: Motif["yarns"]) => void;
+};
+
+/** The real yarn for each colour of the motif. */
+function YarnFields({ motif, calculated, palette, onChange }: YarnProps) {
+  const t = useTranslations("studio.form");
+  const [removing, setRemoving] = useState(false);
+
+  return (
+    <Group title={t("yarns")} text={t("yarnsText")}>
+      {calculated.colors.map((color, index) => {
+        const yarn = yarnAt(motif.yarns, calculated, index);
+        const number = index + 1;
+        const change = (details: Parameters<typeof withYarn>[3]) =>
+          onChange(withYarn(motif.yarns, calculated, index, details));
+        return (
+          <div
+            key={index}
+            role="group"
+            aria-label={t("yarnNumber", { number })}
+            className="col-span-2 grid grid-cols-[minmax(0,1fr)_4rem] gap-x-3 gap-y-2"
+          >
+            <Field label={t("yarnName", { number })} className="col-span-2">
+              {(attributes) => (
+                <Input
+                  {...attributes}
+                  maxLength={MAX_YARN_TEXT}
+                  placeholder={yarn?.name ? undefined : palette[index]?.name}
+                  value={yarn?.name ?? ""}
+                  onChange={(event) => change({ name: event.target.value })}
+                />
+              )}
+            </Field>
+            <Field label={t("yarnCode")}>
+              {(attributes) => (
+                <Input
+                  {...attributes}
+                  maxLength={MAX_YARN_TEXT}
+                  value={yarn?.yarn_reference ?? ""}
+                  onChange={(event) => change({ yarn_reference: event.target.value })}
+                />
+              )}
+            </Field>
+            <Field label={t("screen")}>
+              {(attributes) => (
+                <Input
+                  {...attributes}
+                  type="color"
+                  className="px-1 py-1"
+                  value={(yarn?.display_hex ?? color).toLowerCase()}
+                  onChange={(event) => change({ display_hex: event.target.value.toUpperCase() })}
+                />
+              )}
+            </Field>
+          </div>
+        );
+      })}
+      {motif.yarns && (
+        <div className="col-span-2 grid justify-items-start gap-2">
+          <p className="text-xs text-ink-muted">{t("yarnsLocked")}</p>
+          <Button variant="danger" onClick={() => setRemoving(true)}>
+            {t("removeYarns")}
+          </Button>
+        </div>
+      )}
+      <ConfirmDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title={t("removeYarnsTitle")}
+        description={t("removeYarnsText")}
+        confirmLabel={t("removeYarns")}
+        onConfirm={() => onChange(undefined)}
+      />
+    </Group>
   );
 }

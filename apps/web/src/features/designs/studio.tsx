@@ -257,7 +257,7 @@ export function Studio({ design }: { design: Design }) {
 
       <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:max-xl:grid-rows-[32rem_auto] xl:h-[calc(100dvh-14.5rem)] xl:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
         <div className="min-h-0 overflow-y-auto border-line max-lg:order-2 max-lg:border-t lg:border-r">
-          <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} motif={motif} />
+          <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} motif={motif} preview={data} />
         </div>
         <div
           className="relative flex h-[60dvh] min-w-0 flex-col max-lg:order-1 lg:h-auto lg:min-h-0"
@@ -429,7 +429,12 @@ function Checks({ preview }: { preview: DesignPreview }) {
                 className="size-5 rounded border border-line"
                 style={{ background: color.display_hex }}
               />
-              {index + 1}. {color.name}
+              <span className="min-w-0 break-words">
+                {index + 1}. {color.name}
+                {color.yarn_reference && (
+                  <span className="block text-xs text-ink-muted">{color.yarn_reference}</span>
+                )}
+              </span>
               <span className="ml-auto text-xs text-ink-muted">{color.display_hex}</span>
             </li>
           ))}

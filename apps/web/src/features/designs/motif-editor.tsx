@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 
-import type { MotifView } from "./engine";
+import type { DesignPreview, MotifView } from "./engine";
 import {
   type Cell,
   change,
@@ -43,12 +43,14 @@ const ARROWS: Record<string, [row: number, stitch: number]> = {
 type Tool = keyof typeof TOOLS;
 type EditorProps = {
   motif: MotifView;
+  /** The yarns as they are shown; the same order as the colours of the motif. */
+  yarns: DesignPreview["colors"];
   onApply: (grid: MotifGrid) => void;
   onClose: () => void;
 };
 
 /** Correct one motif. Nothing changes in the design until the corrections are applied. */
-export function MotifEditor({ motif, onApply, onClose }: EditorProps) {
+export function MotifEditor({ motif, yarns, onApply, onClose }: EditorProps) {
   const t = useTranslations("motifEditor");
   const [history, setHistory] = useState(() => startHistory(motif.rows));
   const [tool, setTool] = useState<Tool>("paint");
@@ -122,11 +124,11 @@ export function MotifEditor({ motif, onApply, onClose }: EditorProps) {
         </div>
 
         <div role="group" aria-label={t("colors")} className="flex flex-wrap gap-1">
-          {motif.colors.map((hex, index) => (
+          {yarns.map(({ name, display_hex }, index) => (
             <Button
               key={index}
               aria-pressed={color === index}
-              aria-label={t("color", { number: index + 1, hex })}
+              aria-label={t("color", { number: index + 1, name })}
               className={cn("px-2", color === index && "border-brand bg-brand-wash text-brand-ink")}
               onClick={() => {
                 setColor(index);
@@ -136,7 +138,7 @@ export function MotifEditor({ motif, onApply, onClose }: EditorProps) {
               <span
                 aria-hidden
                 className="size-5 rounded border border-line-strong"
-                style={{ background: hex }}
+                style={{ background: display_hex }}
               />
               {index + 1}
             </Button>
@@ -145,6 +147,7 @@ export function MotifEditor({ motif, onApply, onClose }: EditorProps) {
 
         <Stitches
           motif={motif}
+          yarns={yarns}
           rows={rows}
           tool={tool}
           cursor={cursor}
@@ -188,6 +191,7 @@ export function MotifEditor({ motif, onApply, onClose }: EditorProps) {
 
 type StitchesProps = {
   motif: MotifView;
+  yarns: DesignPreview["colors"];
   rows: Rows;
   tool: Tool;
   cursor: Cell | null;
@@ -197,7 +201,8 @@ type StitchesProps = {
 };
 
 /** The motif to scale, last knitted row on top. Only the visible part is drawn. */
-function Stitches({ motif, rows, tool, cursor, onPoint, onDraw, onDrawEnd }: StitchesProps) {
+function Stitches(props: StitchesProps) {
+  const { motif, yarns, rows, tool, cursor, onPoint, onDraw, onDrawEnd } = props;
   const t = useTranslations("motifEditor");
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -216,7 +221,7 @@ function Stitches({ motif, rows, tool, cursor, onPoint, onDraw, onDrawEnd }: Sti
   const left = Math.max(0, (view.width - width) / 2);
   const top = Math.max(0, (view.height - height) / 2);
 
-  const picture = useMemo(() => pictureOf(rows, motif.colors), [rows, motif.colors]);
+  const picture = useMemo(() => pictureOf(rows, yarns), [rows, yarns]);
 
   useEffect(() => {
     const element = frame.current!;
@@ -419,13 +424,15 @@ function Stitches({ motif, rows, tool, cursor, onPoint, onDraw, onDrawEnd }: Sti
 }
 
 /** One pixel for each stitch. */
-function pictureOf(rows: Rows, colors: readonly string[]) {
+function pictureOf(rows: Rows, yarns: DesignPreview["colors"]) {
   const picture = document.createElement("canvas");
   picture.width = rows[0].length;
   picture.height = rows.length;
   const context = picture.getContext("2d")!;
   const pixels = context.createImageData(picture.width, picture.height);
-  const channels = colors.map((hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)));
+  const channels = yarns.map(({ display_hex }) =>
+    [1, 3, 5].map((at) => parseInt(display_hex.slice(at, at + 2), 16)),
+  );
   let position = 0;
   for (let row = rows.length - 1; row >= 0; row--) {
     for (const character of rows[row]) {

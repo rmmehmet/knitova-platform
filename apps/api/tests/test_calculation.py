@@ -10,6 +10,7 @@ import pytest
 from conftest import Person, found
 from fastapi.testclient import TestClient
 from PIL import Image
+from pypdf import PdfReader
 
 EXAMPLES = Path(__file__).parents[3] / "fixtures" / "example"
 
@@ -173,3 +174,29 @@ def test_wrong_corrections_are_explained(client: TestClient) -> None:
 
     assert answer.status_code == 422
     assert "motif.grid" in answer.text
+
+
+def test_yarns_are_saved_and_reach_the_package(client: TestClient) -> None:
+    body = request("motif.toml")
+    yarns = [{"color": "#B3202A", "name": "Red <wool> & silk", "yarn_reference": "RW-7"}]
+    body["settings"]["motif"]["yarns"] = yarns
+
+    preview = client.post("designs/preview", json=body).json()
+    package = download_package(client, body)
+
+    assert preview["motif"]["yarns"] == [None, None, 0]
+    assert preview["motif"]["colors"][2] == "#B3202A"
+    assert preview["colors"][2] == {
+        "name": "Red <wool> & silk",
+        "display_hex": "#B3202A",
+        "yarn_reference": "RW-7",
+    }
+    assert preview["colors"][0]["yarn_reference"] is None
+    with ZipFile(BytesIO(package.content)) as files:
+        page = files.read("preview.html").decode()
+        sheet = "".join(
+            part.extract_text()
+            for part in PdfReader(BytesIO(files.read("technical-sheet.pdf"))).pages
+        )
+    assert "Red &lt;wool&gt; &amp; silk" in page and "RW-7" in page
+    assert "Red <wool> & silk" in " ".join(sheet.split()) and "RW-7" in sheet

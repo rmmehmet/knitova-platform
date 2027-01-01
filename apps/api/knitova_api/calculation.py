@@ -69,6 +69,7 @@ class ProblemView(BaseModel):
 class ColorView(BaseModel):
     name: str
     display_hex: str
+    yarn_reference: str | None
 
 
 class DifferenceView(BaseModel):
@@ -78,11 +79,15 @@ class DifferenceView(BaseModel):
 
 
 class MotifView(BaseModel):
-    """One motif for the editor, written like `motif.grid` in the settings."""
+    """One motif for the editor, written like `motif.grid` in the settings.
+
+    `yarns` has the position in `motif.yarns` for each colour.
+    """
 
     colors: list[str]
     rows: list[str]
     image_rows: int
+    yarns: list[int | None]
     width_mm: float
     height_mm: float
 
@@ -122,7 +127,11 @@ def calculate_preview(request: DesignInput) -> DesignPreview:
         ],
         lines=_lines(pattern),
         colors=[
-            ColorView(name=color.name, display_hex=color.display_hex)
+            ColorView(
+                name=color.name,
+                display_hex=color.display_hex,
+                yarn_reference=color.yarn_reference,
+            )
             for color in pattern.palette.colors
         ],
         facts=[FactView(label=label, value=value) for label, value in content.facts],
@@ -195,6 +204,7 @@ def _motif_view(result: BuildResult, settings: BeanieSettings) -> MotifView | No
         colors=list(grid.colors_hex),
         rows=["".join(f"{cell:x}" for cell in row) for row in grid.cells],
         image_rows=result.motif.image_rows,
+        yarns=list(result.motif.yarns),
         width_mm=float(length_mm(len(grid.cells[0]), gauge.wales_per_10cm)),
         height_mm=float(length_mm(len(grid.cells), gauge.courses_per_10cm)),
     )

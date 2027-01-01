@@ -11,7 +11,8 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `POST /auth/register`, `/auth/confirm` | Create an account and confirm the address |
 | `POST /auth/login`, `/auth/logout` | Start and end a session |
 | `POST /auth/forgot`, `/auth/reset` | Send a link and set a new password, which ends every session |
-| `GET /me`, `PATCH /me` | The signed-in person; change the name |
+| `GET /me`, `PATCH /me` | The signed-in person, and whether this is a platform admin; change the name |
+| `GET /platform/companies`, `/people`, `/activity?before=`, `/logins?before=` | The admin panel, for reading only. Other people get 404. No designs, photos or notes, and no names of them (D-021) |
 | `GET /companies`, `POST /companies` | Own companies with role; create one and become its owner |
 | `PATCH /companies/{id}` | Change name and country |
 | `GET /companies/{id}/members` | The team |
@@ -57,4 +58,4 @@ The rest of this document is the draft for what follows.
 - Login is our own (D-013): Argon2id password hashes, sessions that can be ended on the server, and an HTTP-only, SameSite cookie. Changes sent by another site are refused.
 - Rate limits on login, upload, AI and export.
 - Uploads: allowed types only, real content checked, size and pixel limits. Only a newly encoded copy is stored, without location and camera data.
-- Changes to companies, people, projects, designs, photos and machines are recorded. Login events and exports are not recorded yet.
+- Changes to companies, people, projects, designs, photos and machines are recorded. Package downloads are recorded in the activity of the company. Logins are recorded for platform admins, without the address when it has no account.

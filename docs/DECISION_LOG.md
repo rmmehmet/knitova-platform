@@ -25,6 +25,7 @@
 | D-018 | 2027-01-01 | The motif editor draws with the browser's own canvas instead of Konva.js | A motif of 200 by 200 stitches reacts in about 7 ms (development build), and no new dependency is needed. Konva.js stays an option if the editor needs movable objects. |
 | D-019 | 2027-01-01 | Yarn names and codes are kept in each design, tied to the motif colour; a yarn list of the company comes later | Nobody must fill a list first and versions stay complete. The same yarn is typed again in the next design. |
 | D-020 | 2027-01-01 | Each review step keeps a note with its version. A return needs a reason; sending and approving may have a note | Every note belongs to a step and is never changed. There is no free conversation; it can be added later. |
+| D-021 | 2027-01-01 | The admin panel only shows companies, people, counts, activity and logins. Companies are not suspended. Only a command on the server makes a platform admin | The work of a company stays private, and no web request can give this access. Suspending can be added later. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |

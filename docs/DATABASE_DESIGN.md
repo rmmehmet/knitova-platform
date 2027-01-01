@@ -1,12 +1,14 @@
 # Database design
 
-`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `reviews`, `assets`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
+`users`, `platform_admins`, `logins`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `reviews`, `assets`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
 |---|---|
 | `users` | Person and login identity; global, not tenant-owned |
 | `sessions`, `email_tokens` | Logins and e-mail links; only hashes of their secrets |
+| `platform_admins` | Who may open the admin panel. The application can only read it; `platform_admin.py` changes it |
+| `logins` | Successful and refused logins. The application can only add to it. How long they are kept is part of O-010 |
 | `attempts` | Recent login and e-mail requests, for the limits |
 | `companies` | Tenant and settings |
 | `memberships` | User, company and role; unique per user and company |
@@ -23,7 +25,7 @@
 | `production_runs` | Samples and production results |
 | `audit_logs` | Who did what, written with the change itself. The application can add and read entries, never change or delete them |
 
-All tables except `users`, `sessions`, `email_tokens`, `attempts`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
+All tables except `users`, `platform_admins`, `logins`, `sessions`, `email_tokens`, `attempts`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
 
 ## Tenant isolation
 1. The API resolves the company from the URL and verifies active membership.
@@ -34,7 +36,7 @@ All tables except `users`, `sessions`, `email_tokens`, `attempts`, `companies` a
 6. Workers receive the company ID and apply the same context.
 7. Files are private. The API reads each one after the membership check; short-lived links may replace this with the server storage.
 
-Platform Admins do not see company designs by default. Support access would need a separate, audited process.
+Platform admins do not see company designs. The admin panel reads through four database functions (`platform_…`) that check the admin again and return only names, addresses, roles, times and counts. They run as the owner of the tables, which has a policy of its own for reading; the application role gets no wider access (D-021). Support access would need a separate, audited process.
 
 ## Roles
 | Action | Owner | Admin | Designer | Technician | Viewer |

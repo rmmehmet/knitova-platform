@@ -48,7 +48,7 @@
 |---|---|---|
 | O-001 | Machines: the product owner has two, gauge 10 and gauge 12, and names them "Shima 234 S"; the year matters little. Still open: the model name on the plate (probably SES234-S), which of the two knits beanies, and the number of yarn carriers. Needle count and carriers must come from the machine or its manual | Machine profile |
 | O-002 | Design software: the product owner names "Knit Paint A52 SDK" and needs a `.dat` file. Needed: a small `.dat` file saved there, with a picture of the same pattern, and whether the program also opens an indexed BMP. Received on 2027-01-02: a `.000` and a `.DOT` text file. Open: which file the machine takes, why the `.000` file has 4 of 16 rows, how colours are written, and whether our trial files open in KnitPaint | The `.dat` file (D-025), final grid file format |
-| O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
+| O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed. Stated on 2027-01-02: the beanies are knitted flat and sewn at the side, so machine files for seamless beanies come later | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
 | O-008 | AI provider in the long term: pay for Claude, or run a free model (D-022). Data terms for customer descriptions, and for photos | Using descriptions with real customers; photo analysis by a provider |

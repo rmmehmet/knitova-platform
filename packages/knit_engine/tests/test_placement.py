@@ -72,6 +72,7 @@ def test_placed_motif_works_in_a_pattern() -> None:
     )
     pattern = BeaniePattern(
         construction=Construction.SEAMLESS,
+        inner_layer_rows=0,
         palette=Palette(
             colors=(
                 YarnColor(name="White", display_hex="#FFFFFF"),

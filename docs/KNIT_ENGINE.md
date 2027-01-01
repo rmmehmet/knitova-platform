@@ -27,7 +27,7 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 ## Motif placement
 The user gives the motif width in stitches; its height follows from the gauge. A motif is centred once or repeated from row 0, stitch 0. If a repeat does not fit, it is cut at the far edge and the leftover stitches and rows are reported.
 
-## Design IR, version 0.2
+## Design IR, version 0.3
 | Field | Meaning |
 |---|---|
 | `schema_version` | Version of this format; unknown versions are rejected |
@@ -39,11 +39,14 @@ The user gives the motif width in stitches; its height follows from the gauge. A
 | `sections[].structure` | For example rib or jacquard, with parameters |
 | `sections[].cells` | Row-major grid of colour indices |
 | `sections[].shaping_from_previous` | Stated change in width from the previous section |
-| `turn_up_rows` | First rows knitted that are folded outwards; part of the grid, not extra |
+| `inner_layer_rows` | Rows folded inside a double-layer beanie, starting at row 0; 0 means one layer. Always stated |
+| `turn_up_rows` | Rows folded outwards, measured from the bottom edge; part of the grid, not extra |
 | `crown_closing` | Darts, gathered or seam, done after knitting; empty means not stated |
 | `engine_version`, `provenance` | Not implemented yet: engine version, source image hashes and settings |
 
 **Construction:** `flat_seamed` or `seamless`. In a seamless section the last column is next to the first, so floats and motifs continue across the edge. In a flat section they stop there.
+
+**Layers:** the grid is the whole fabric before folding. In a double-layer beanie the bottom edge is at row `inner_layer_rows` and both fabric ends meet at the crown.
 
 **Coordinates:** row 0 is the first course knitted; column 0 is the left edge seen from the technical face. Display and image exports place row 0 at the bottom. Sections may have different widths; shaping between them is explicit, never inferred.
 

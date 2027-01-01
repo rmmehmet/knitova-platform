@@ -92,3 +92,52 @@ def test_turn_up_does_not_change_the_stitch_image() -> None:
     assert section_png(folded.sections[0], folded.palette) == section_png(
         flat.sections[0], flat.palette
     )
+
+
+def make_double_beanie(turn_up_rows: int = 10) -> BeaniePattern:
+    return make_plain_beanie(turn_up_rows=turn_up_rows).model_copy(update={"inner_layer_rows": 39})
+
+
+def fold_rows(html: str) -> list[int]:
+    """Return the fabric row of every line in the drawing."""
+    image = re.search(r'<img [^>]*style="width:[\d.]+px;height:([\d.]+)px"', html)
+    assert image
+    bottoms = re.findall(r'class="fold[^"]*" style="bottom:([\d.]+)px"', html)
+    return [round(float(bottom) / float(image[1]) * 78) for bottom in bottoms]
+
+
+def test_double_beanie_states_its_layers_and_bottom_edge() -> None:
+    shown = facts(make_double_beanie())
+
+    assert shown["Kat"] == "çift"
+    assert shown["Alt kenar (kat yeri)"] == "kumaşın başından 39 sıra, 139,3 mm"
+    assert shown["Kıvrım"] == "10 sıra, 35,7 mm"
+    assert facts(make_double_beanie(), Language.EN)["Layers"] == "two"
+
+
+def test_single_beanie_has_no_fabric_fold() -> None:
+    shown = facts(make_plain_beanie())
+
+    assert shown["Kat"] == "tek"
+    assert "Alt kenar (kat yeri)" not in shown
+
+
+def test_double_beanie_is_folded_in_the_middle_of_the_fabric() -> None:
+    html = preview(make_double_beanie())
+
+    assert sorted(fold_rows(html)) == [29, 39, 49]
+    assert "Alt kenar (kat yeri)" in html
+    assert fold_rows(preview(make_double_beanie(turn_up_rows=0))) == [39]
+
+
+def test_half_a_tenth_of_a_millimetre_rounds_up() -> None:
+    pattern = make_plain_beanie(turn_up_rows=0)
+    gauge = pattern.sections[0].gauge.model_copy(update={"wales_per_10cm": Decimal(47)})
+    section = pattern.sections[0].model_copy(update={"gauge": gauge, "cells": ((0,) * 179,)})
+    report = validate_pattern(pattern, ValidationLimits())
+
+    content = build_content(
+        pattern.model_copy(update={"sections": (section,)}), report, TEXTS[Language.TR]
+    )
+
+    assert content.sections[0][5].startswith("380,9 ×")  # Exactly 380.85 mm before rounding.

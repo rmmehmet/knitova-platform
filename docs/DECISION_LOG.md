@@ -12,6 +12,7 @@
 | D-005 | 2026-12-26 | Phase 1 extracts the motif fully automatically. User-marked regions, analysed separately, follow in Phase 2 | Closest to the final vision. The architect recommended assisted extraction first, because automatic errors are harder to trace; saved intermediate results and separate stage tests reduce that risk. |
 | D-006 | 2026-12-26 | Support beanies in general, both flat-knitted with a seam and seamless | The design model records the construction instead of assuming one. Which types can be produced still depends on the machine. |
 | D-007 | 2027-01-01 | Start with plain, single-colour beanies; motif extraction follows | The available reference beanies are plain, so results can be compared with real products. Motif extraction (D-005) waits for photos of patterned beanies. |
+| D-008 | 2027-01-01 | The reference plain beanie has two layers: the fabric is folded inwards at the middle and both ends meet at the crown | Confirmed by the product owner from the fabric and beanie measurements. Patterns always state their layers. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -27,7 +28,7 @@
 |---|---|---|
 | O-001 | Machine model, year, gauge and carriers | Machine profile |
 | O-002 | Design software, version and importable file types | Final grid file format |
-| O-011 | For the plain beanies: knitting structure, one or two fabric layers, and how the crown is closed | Confirming plain beanie patterns |
+| O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
 | O-007 | Authentication: own implementation or managed provider | Phase 3 |

@@ -45,7 +45,9 @@ def make_section(
 def make_pattern(
     *sections: Section, construction: Construction = Construction.FLAT_SEAMED
 ) -> BeaniePattern:
-    return BeaniePattern(construction=construction, palette=PALETTE, sections=sections)
+    return BeaniePattern(
+        construction=construction, inner_layer_rows=0, palette=PALETTE, sections=sections
+    )
 
 
 def plain_rows(stitches: int, rows: int = 2) -> Cells:

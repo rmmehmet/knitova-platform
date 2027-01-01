@@ -31,6 +31,11 @@ class Texts:
     construction: str
     seam: str
     total_rows: str
+    layers: str
+    one_layer: str
+    two_layers: str
+    bottom_edge: str
+    from_fabric_start: str
     turn_up: str
     rows: str
     none: str
@@ -40,7 +45,7 @@ class Texts:
     closing_seam: str
     not_stated: str
     fold_line: str
-    drawn_unfolded: str
+    drawn_open: str
     sections: str
     section_columns: tuple[str, ...]
     yarns: str
@@ -71,6 +76,11 @@ TEXTS: dict[Language, Texts] = {
         construction="Yapım",
         seam="Dikiş payı (her kenarda, ızgaraya dahil değil)",
         total_rows="Toplam sıra",
+        layers="Kat",
+        one_layer="tek",
+        two_layers="çift",
+        bottom_edge="Alt kenar (kat yeri)",
+        from_fabric_start="kumaşın başından {length}",
         turn_up="Kıvrım",
         rows="sıra",
         none="yok",
@@ -80,7 +90,7 @@ TEXTS: dict[Language, Texts] = {
         closing_seam="dikiş",
         not_stated="belirtilmedi",
         fold_line="Kıvrım yeri",
-        drawn_unfolded="Bere, kıvrımı açık haliyle çizilmiştir.",
+        drawn_open="Kumaş, katlanmamış açık haliyle çizilmiştir.",
         sections="Bölümler (örgü sırasıyla)",
         section_columns=(
             "Bölüm",
@@ -167,6 +177,11 @@ TEXTS: dict[Language, Texts] = {
         construction="Construction",
         seam="Seam stitches (each side, not in the grid)",
         total_rows="Total rows",
+        layers="Layers",
+        one_layer="one",
+        two_layers="two",
+        bottom_edge="Bottom edge (fold)",
+        from_fabric_start="{length} from the start of the fabric",
         turn_up="Turn-up",
         rows="rows",
         none="none",
@@ -176,7 +191,7 @@ TEXTS: dict[Language, Texts] = {
         closing_seam="seam",
         not_stated="not stated",
         fold_line="Fold line",
-        drawn_unfolded="The beanie is drawn with the turn-up unfolded.",
+        drawn_open="The fabric is drawn open, before folding.",
         sections="Sections (in knitting order)",
         section_columns=(
             "Section",

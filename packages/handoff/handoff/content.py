@@ -2,7 +2,7 @@
 
 from collections import Counter
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from handoff.texts import Texts
 from knit_engine.finishing import CrownClosing, Darts, Gathered
@@ -42,6 +42,7 @@ def build_content(pattern: BeaniePattern, report: ValidationReport, texts: Texts
     facts = [
         (texts.construction, texts.constructions[pattern.construction]),
         (texts.total_rows, str(pattern.total_rows)),
+        *_layers(pattern, texts),
         (texts.turn_up, _turn_up(pattern, texts)),
         (texts.crown_closing, _crown_closing(pattern.crown_closing, texts)),
     ]
@@ -56,30 +57,36 @@ def build_content(pattern: BeaniePattern, report: ValidationReport, texts: Texts
     )
 
 
-def turn_up_rows_by_section(pattern: BeaniePattern) -> tuple[int, ...]:
-    """Return how many rows of each section belong to the turn-up."""
-    remaining = pattern.turn_up_rows
-    covered = []
+def height_mm(pattern: BeaniePattern, first_row: int, end_row: int) -> Decimal:
+    """Return the height of a range of fabric rows, using each section's gauge."""
+    total, start = Decimal(0), 0
     for section in pattern.sections:
-        rows = min(remaining, section.rows)
-        covered.append(rows)
-        remaining -= rows
-    return tuple(covered)
+        rows = min(end_row, start + section.rows) - max(first_row, start)
+        if rows > 0:
+            total += length_mm(rows, section.gauge.courses_per_10cm)
+        start += section.rows
+    return total
+
+
+def _rows_and_height(pattern: BeaniePattern, first_row: int, rows: int, texts: Texts) -> str:
+    height = _millimetres(height_mm(pattern, first_row, first_row + rows), texts)
+    return f"{rows} {texts.rows}, {height} mm"
+
+
+def _layers(pattern: BeaniePattern, texts: Texts) -> list[tuple[str, str]]:
+    if not pattern.is_double_layer:
+        return [(texts.layers, texts.one_layer)]
+    length = _rows_and_height(pattern, 0, pattern.inner_layer_rows, texts)
+    return [
+        (texts.layers, texts.two_layers),
+        (texts.bottom_edge, texts.from_fabric_start.format(length=length)),
+    ]
 
 
 def _turn_up(pattern: BeaniePattern, texts: Texts) -> str:
     if not pattern.turn_up_rows:
         return texts.none
-    height = sum(
-        (
-            length_mm(rows, section.gauge.courses_per_10cm)
-            for rows, section in zip(
-                turn_up_rows_by_section(pattern), pattern.sections, strict=True
-            )
-        ),
-        Decimal(0),
-    )
-    return f"{pattern.turn_up_rows} {texts.rows}, {_millimetres(height, texts)} mm"
+    return _rows_and_height(pattern, pattern.inner_layer_rows, pattern.turn_up_rows, texts)
 
 
 def _crown_closing(closing: CrownClosing | None, texts: Texts) -> str:
@@ -154,7 +161,7 @@ def _stitches(place: Location) -> str:
 
 
 def _millimetres(value: Decimal, texts: Texts) -> str:
-    return _number(round(value, 1), texts)
+    return _number(value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP), texts)
 
 
 def _number(value: Decimal, texts: Texts) -> str:

@@ -40,6 +40,7 @@ def make_beanie(palette: Palette | None = None) -> BeaniePattern:
     """A cuff with an estimated gauge, a two-colour body and a narrower crown."""
     return BeaniePattern(
         construction=Construction.FLAT_SEAMED,
+        inner_layer_rows=0,
         seam_stitches_per_side=1,
         palette=palette or make_palette(),
         sections=(
@@ -64,6 +65,7 @@ def make_beanie(palette: Palette | None = None) -> BeaniePattern:
 def make_body_only(cells: Cells, structure: Plain | Jacquard | None = None) -> BeaniePattern:
     return BeaniePattern(
         construction=Construction.FLAT_SEAMED,
+        inner_layer_rows=0,
         palette=make_palette(),
         sections=(make_body(cells, structure),),
     )
@@ -75,6 +77,7 @@ def make_plain_beanie(
     """One colour and one section, like the reference beanies."""
     return BeaniePattern(
         construction=Construction.FLAT_SEAMED,
+        inner_layer_rows=0,
         palette=Palette(colors=(YarnColor(name="Koyu yeşil", display_hex="#1F4A45"),)),
         sections=(make_body(((0,) * 100,) * 78, Plain()),),
         turn_up_rows=turn_up_rows,

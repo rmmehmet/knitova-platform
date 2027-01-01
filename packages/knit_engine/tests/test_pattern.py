@@ -53,6 +53,7 @@ def make_pattern(
 ) -> BeaniePattern:
     return BeaniePattern(
         construction=construction,
+        inner_layer_rows=0,
         seam_stitches_per_side=seam,
         palette=PALETTE,
         sections=sections,
@@ -154,7 +155,7 @@ def test_saved_pattern_reads_back_unchanged(construction: Construction, seam: in
     assert BeaniePattern.model_validate_json(pattern.model_dump_json()) == pattern
 
 
-@pytest.mark.parametrize("version", ["0.1", "9.9"])
+@pytest.mark.parametrize("version", ["0.2", "9.9"])
 def test_rejects_other_schema_versions(version: str) -> None:
     data = make_pattern(BODY).model_dump(mode="json")
     data["schema_version"] = version
@@ -166,7 +167,11 @@ def test_rejects_other_schema_versions(version: str) -> None:
 def test_turn_up_counts_rows_from_the_start() -> None:
     body = make_section(SectionKind.BODY, rows=78)
     pattern = BeaniePattern(
-        construction=Construction.FLAT_SEAMED, palette=PALETTE, sections=(body,), turn_up_rows=20
+        construction=Construction.FLAT_SEAMED,
+        inner_layer_rows=0,
+        palette=PALETTE,
+        sections=(body,),
+        turn_up_rows=20,
     )
 
     assert pattern.turn_up_rows == 20
@@ -175,7 +180,11 @@ def test_turn_up_counts_rows_from_the_start() -> None:
 
 def test_turn_up_may_be_longer_than_the_cuff() -> None:
     pattern = BeaniePattern(
-        construction=Construction.SEAMLESS, palette=PALETTE, sections=(CUFF, BODY), turn_up_rows=6
+        construction=Construction.SEAMLESS,
+        inner_layer_rows=0,
+        palette=PALETTE,
+        sections=(CUFF, BODY),
+        turn_up_rows=6,
     )
 
     assert pattern.turn_up_rows > CUFF.rows
@@ -185,7 +194,11 @@ def test_turn_up_may_be_longer_than_the_cuff() -> None:
 def test_turn_up_must_leave_part_of_the_beanie(rows: int) -> None:
     with pytest.raises(ValidationError, match="turn_up_rows|turn-up"):
         BeaniePattern(
-            construction=Construction.SEAMLESS, palette=PALETTE, sections=(BODY,), turn_up_rows=rows
+            construction=Construction.SEAMLESS,
+            inner_layer_rows=0,
+            palette=PALETTE,
+            sections=(BODY,),
+            turn_up_rows=rows,
         )
 
 
@@ -197,6 +210,7 @@ def test_crown_closing_is_not_assumed() -> None:
 def test_crown_closing_survives_saving(closing: CrownClosing) -> None:
     pattern = BeaniePattern(
         construction=Construction.SEAMLESS,
+        inner_layer_rows=0,
         palette=PALETTE,
         sections=(BODY,),
         crown_closing=closing,
@@ -211,3 +225,45 @@ def test_gathered_crown_has_no_dart_count() -> None:
 
     with pytest.raises(ValidationError, match="count"):
         BeaniePattern.model_validate(data)
+
+
+def make_double(rows: int = 20, inner: int = 10, turn_up: int = 0) -> BeaniePattern:
+    return BeaniePattern(
+        construction=Construction.FLAT_SEAMED,
+        inner_layer_rows=inner,
+        palette=PALETTE,
+        sections=(make_section(SectionKind.BODY, rows=rows),),
+        turn_up_rows=turn_up,
+    )
+
+
+def test_inner_layer_makes_a_double_beanie() -> None:
+    assert make_double().is_double_layer
+    assert not make_pattern(BODY).is_double_layer
+
+
+def test_number_of_layers_must_be_stated() -> None:
+    data = make_pattern(BODY).model_dump(mode="json")
+    del data["inner_layer_rows"]
+
+    with pytest.raises(ValidationError, match="inner_layer_rows"):
+        BeaniePattern.model_validate(data)
+
+
+@pytest.mark.parametrize("inner", [-1, 20, 21])
+def test_inner_layer_must_leave_an_outer_layer(inner: int) -> None:
+    with pytest.raises(ValidationError, match="inner_layer_rows|inner layer"):
+        make_double(inner=inner)
+
+
+def test_turn_up_of_a_double_beanie_fits_both_layers() -> None:
+    assert make_double(inner=8, turn_up=7).turn_up_rows == 7
+    for inner in (8, 12):  # Inner and outer layer of 8 rows in turn.
+        with pytest.raises(ValidationError, match="turn-up"):
+            make_double(inner=inner, turn_up=8)
+
+
+def test_double_beanie_survives_saving() -> None:
+    pattern = make_double(turn_up=3)
+
+    assert BeaniePattern.model_validate_json(pattern.model_dump_json()) == pattern

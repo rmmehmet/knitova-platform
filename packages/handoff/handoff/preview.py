@@ -3,7 +3,7 @@
 from base64 import b64encode
 from html import escape
 
-from handoff.content import SheetContent, build_content, turn_up_rows_by_section
+from handoff.content import SheetContent, build_content, height_mm
 from handoff.grid_image import section_png
 from handoff.texts import TEXTS, Language, Texts
 from knit_engine.palette import Palette
@@ -27,6 +27,7 @@ h2 {{ margin: 36px 0 10px; font-size: 18px; }}
   gap: {_SECTION_GAP_PX}px; width: max-content; margin: 0 auto; }}
 .fold {{ position: absolute; left: -12px; right: -12px; height: 0;
   border-top: 2px dashed #c2410c; }}
+.fold.edge {{ border-top-style: solid; }}
 .fold span {{ position: absolute; right: 12px; bottom: 6px; padding: 1px 8px;
   background: #fff; color: #9a3412; font-size: 13px; font-weight: 600; }}
 .pattern img {{ display: block; flex: none; image-rendering: pixelated; }}
@@ -65,7 +66,7 @@ def preview_html(
 <div class="pattern"><div class="stack">
 {_drawing(pattern, texts)}
 </div></div>
-{_unfolded_note(pattern, texts)}
+{_open_note(pattern, texts)}
 {facts}
 <h2>{escape(texts.sections)}</h2>
 {_table(texts.section_columns, [_cells(row) for row in content.sections])}
@@ -88,26 +89,36 @@ def _drawing(pattern: BeaniePattern, texts: Texts) -> str:
         _image(section, pattern.palette, scale, texts.section_names[section.kind])
         for section in reversed(pattern.sections)
     )
-    return images + _fold_line(pattern, scale, texts)
+    return images + _fold_lines(pattern, scale, texts)
 
 
-def _fold_line(pattern: BeaniePattern, scale: float, texts: Texts) -> str:
-    if not pattern.turn_up_rows:
-        return ""
-    bottom = 0.0
-    for rows, section in zip(turn_up_rows_by_section(pattern), pattern.sections, strict=True):
-        bottom += float(length_mm(rows, section.gauge.courses_per_10cm)) * scale
-        if rows < section.rows:
-            break
-        bottom += _SECTION_GAP_PX
-    return (
-        f'\n<div class="fold" style="bottom:{bottom:.2f}px">'
-        f"<span>{escape(texts.fold_line)}</span></div>"
+def _fold_lines(pattern: BeaniePattern, scale: float, texts: Texts) -> str:
+    """Mark the bottom edge of a double beanie, and where the turn-up ends."""
+    edge, turn_up = pattern.inner_layer_rows, pattern.turn_up_rows
+    lines = [(edge, "fold edge", texts.bottom_edge)] if pattern.is_double_layer else []
+    if turn_up:
+        lines.append((edge + turn_up, "fold", texts.fold_line))
+    if turn_up and pattern.is_double_layer:
+        lines.append((edge - turn_up, "fold", texts.fold_line))
+    return "".join(
+        f'\n<div class="{style}" style="bottom:{_bottom_px(pattern, row, scale):.2f}px">'
+        f"<span>{escape(label)}</span></div>"
+        for row, style, label in lines
     )
 
 
-def _unfolded_note(pattern: BeaniePattern, texts: Texts) -> str:
-    return f"<p>{escape(texts.drawn_unfolded)}</p>" if pattern.turn_up_rows else ""
+def _bottom_px(pattern: BeaniePattern, row: int, scale: float) -> float:
+    """Return where a fabric row starts in the drawing, counting section gaps."""
+    gaps, end = 0, 0
+    for section in pattern.sections[:-1]:
+        end += section.rows
+        gaps += end <= row
+    return float(height_mm(pattern, 0, row)) * scale + gaps * _SECTION_GAP_PX
+
+
+def _open_note(pattern: BeaniePattern, texts: Texts) -> str:
+    is_folded = pattern.is_double_layer or pattern.turn_up_rows
+    return f"<p>{escape(texts.drawn_open)}</p>" if is_folded else ""
 
 
 def _image(section: Section, palette: Palette, scale: float, name: str) -> str:

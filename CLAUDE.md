@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview.
-- **Next:** photo analysis of plain beanies (needs photos with one beanie each and its measurements), then the command-line tool (plan written). Motif extraction comes later (D-007).
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file.
+- **Next:** photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -18,6 +18,7 @@ Photos and text → Vision/AI (proposes) → Design Spec (user confirms) → Kni
 | `apps/api` | FastAPI backend |
 | `packages/knit_engine` | Deterministic textile logic |
 | `packages/handoff` | Technician handoff files |
+| `packages/pipeline` | Settings file to handoff package; command-line tool |
 | `packages/vision_engine` | Photo analysis |
 | `packages/ai_engine` | Language to Design Spec |
 | `packages/machine_engine` | Machine profiles and adapters |
@@ -65,6 +66,12 @@ Python 3.12 in `.venv`, managed by uv. Run from the repository root in Git Bash.
 source .venv/Scripts/activate   # activate the environment
 py -3.11 -m uv sync             # install the exact versions in uv.lock
 py -3.11 -m uv add <package>    # add a dependency
+```
+
+Build an example package in `output/`:
+
+```bash
+python knitova.py fixtures/example/plain.toml
 ```
 
 Run all checks before handing work over:

@@ -1,0 +1,40 @@
+# Single-layer beanie with a motif. All values are invented for this example.
+title = "Çam ağaçlı bere (örnek)"
+construction = "flat_seamed"
+layers = 1
+width_mm = 500        # whole fabric, without seams
+stitch_multiple = 4
+seam_stitches_per_side = 1
+
+[motif]
+image = "motif.png"   # next to this file
+stitches = 25
+placement = "repeated"   # or "centered"
+max_colors = 3
+
+[cuff]
+height_mm = 60
+structure = { kind = "rib", knit = 2, purl = 2 }
+color = 2             # 1 is the most used colour of the motif
+gauge = { wales_per_10cm = 22, courses_per_10cm = 30, source = "estimated" }
+
+[body]
+height_mm = 125
+structure = { kind = "jacquard", back = "floats" }   # or back = "knitted"
+gauge = { wales_per_10cm = 20, courses_per_10cm = 28, source = "user_confirmed" }
+
+[[crown]]
+rows = 4
+structure = { kind = "plain" }
+color = 2
+shaping = { stitch_change = -16, description = "16 ilmek eksilt" }
+
+[[crown]]
+rows = 4
+structure = { kind = "plain" }
+color = 2
+shaping = { stitch_change = -16, description = "16 ilmek eksilt" }
+
+[limits]              # a limit left out is reported as not checked
+max_colors_per_row = 3
+max_float_stitches = 7

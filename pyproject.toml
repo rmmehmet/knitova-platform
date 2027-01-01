@@ -26,22 +26,22 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/handoff", "packages/knit_engine", "packages/vision_engine"]
+src = ["packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
 extend-exclude = ["docs"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "packages/handoff,packages/knit_engine,packages/vision_engine"
-files = ["packages/handoff", "packages/knit_engine", "packages/vision_engine"]
+mypy_path = "packages/handoff,packages/knit_engine,packages/pipeline,packages/vision_engine"
+files = ["knitova.py", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
 
 [[tool.mypy.overrides]]
 module = "reportlab.*"  # Published without type information.
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/handoff", "packages/knit_engine", "packages/vision_engine"]
+pythonpath = ["packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
 testpaths = ["packages"]
 
 [tool.pyright]
-extraPaths = ["packages/handoff", "packages/knit_engine", "packages/vision_engine"]
+extraPaths = ["packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]

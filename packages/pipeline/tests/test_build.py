@@ -1,0 +1,216 @@
+import tomllib
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from numpy.typing import NDArray
+
+from handoff.texts import Language
+from knit_engine.finishing import Darts
+from knit_engine.section import SectionKind
+from pipeline.build import BuildResult, build_beanie
+from pipeline.settings import BeanieSettings
+from pipeline.texts import Problem, SettingsError
+
+EXAMPLES = Path(__file__).parents[3] / "fixtures" / "example"
+
+
+def example(name: str) -> dict[str, Any]:
+    return tomllib.loads((EXAMPLES / name).read_text("utf-8"), parse_float=Decimal)
+
+
+def two_colors() -> NDArray[np.uint8]:
+    """A white square with a dark lower quarter."""
+    pixels = np.full((100, 100, 3), 255, dtype=np.uint8)
+    pixels[75:] = (20, 30, 60)
+    return pixels
+
+
+def build(data: dict[str, Any], pixels: NDArray[np.uint8] | None = None) -> BuildResult:
+    return build_beanie(BeanieSettings.model_validate(data), pixels)
+
+
+def problem_in(data: dict[str, Any], pixels: NDArray[np.uint8] | None = None) -> SettingsError:
+    with pytest.raises(SettingsError) as caught:
+        build(data, pixels)
+    return caught.value
+
+
+def test_plain_double_beanie_is_folded_in_the_middle() -> None:
+    pattern = build(example("plain.toml")).pattern
+
+    (body,) = pattern.sections
+    assert (body.stitches, body.rows) == (160, 360)
+    assert pattern.inner_layer_rows == 180
+    assert pattern.turn_up_rows == 42
+    assert pattern.crown_closing is None
+    assert pattern.palette.colors[0].name == "Lacivert"
+
+
+def test_double_beanie_always_has_two_equal_layers() -> None:
+    data = example("plain.toml")
+    data["body"]["height_mm"] = Decimal("601.7")  # 361 rows before rounding to pairs.
+
+    pattern = build(data).pattern
+
+    assert pattern.total_rows == 2 * pattern.inner_layer_rows
+
+
+def test_crown_closing_is_passed_on() -> None:
+    data = example("plain.toml") | {"crown_closing": {"kind": "darts", "count": 4, "height_mm": 90}}
+
+    assert build(data).pattern.crown_closing == Darts(count=4, height_mm=Decimal(90))
+
+
+def test_motif_beanie_has_all_sections() -> None:
+    result = build(example("motif.toml"), two_colors())
+
+    cuff, body, *crown = result.pattern.sections
+    assert (cuff.stitches, cuff.rows) == (100, 18)
+    assert (body.stitches, body.rows) == (100, 35)
+    assert [section.stitches for section in crown] == [84, 68]
+    assert result.pattern.inner_layer_rows == 0
+    assert result.pattern.seam_stitches_per_side == 1
+    assert {cell for row in cuff.cells for cell in row} == {1}
+    assert body.cells[0] == (1,) * 100  # The dark part of the image is knitted first.
+    assert body.cells[-1] == (0,) * 100
+
+
+def test_motif_colours_are_named_in_the_chosen_language() -> None:
+    settings = BeanieSettings.model_validate(example("motif.toml"))
+
+    turkish = build_beanie(settings, two_colors()).pattern.palette.colors
+    english = build_beanie(settings, two_colors(), Language.EN).pattern.palette.colors
+
+    assert [color.name for color in turkish] == ["Renk 1", "Renk 2"]
+    assert [color.name for color in english] == ["Colour 1", "Colour 2"]
+
+
+def test_sizes_and_leftover_repeats_are_reported() -> None:
+    data = example("motif.toml")
+    data["body"]["height_mm"] = 150
+    data["motif"]["stitches"] = 30
+
+    result = build(data, two_colors())
+
+    assert [size.kind for size in result.sizes] == [SectionKind.CUFF, SectionKind.BODY]
+    body = result.sizes[1]
+    assert body.width_difference_mm == Decimal(0)
+    assert body.height_difference_mm == Decimal(0)
+    assert (result.leftover_stitches, result.leftover_rows) == (10, 0)
+
+
+def test_cuff_has_no_width_difference_because_the_body_sets_it() -> None:
+    cuff = build(example("motif.toml"), two_colors()).sizes[0]
+
+    assert cuff.width_mm == Decimal("454.55")
+    assert cuff.width_difference_mm is None
+
+
+def test_turn_up_uses_the_cuff_gauge_first() -> None:
+    data = example("motif.toml") | {"turn_up_mm": 80}
+
+    # The 60 mm cuff has 18 rows; 20 mm of the body has 5.6 rows.
+    assert build(data, two_colors()).pattern.turn_up_rows == 24
+
+
+@pytest.mark.parametrize("name", ["plain.toml", "motif.toml"])
+def test_missing_colour_says_how_many_exist(name: str) -> None:
+    data = example(name)
+    if name == "plain.toml":
+        data["body"]["color"] = 9
+        error = problem_in(data)
+        assert "1" in error.text(Language.TR)
+    else:
+        data["cuff"]["color"] = 9
+        error = problem_in(data, two_colors())
+        assert "2" in error.text(Language.TR)
+
+    assert error.problem is Problem.COLOR_MISSING
+    assert "9" in error.text(Language.EN)
+
+
+def changed(name: str, **changes: Any) -> dict[str, Any]:
+    return example(name) | changes
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"construction": "seamless", "seam_stitches_per_side": 1}, Problem.SEAMLESS_WITH_SEAM),
+        ({"turn_up_mm": 300}, Problem.TURN_UP_TOO_LONG),
+        ({"turn_up_mm": Decimal("0.1")}, Problem.TOO_SMALL),
+        ({"width_mm": 1, "stitch_multiple": 4}, Problem.TOO_SMALL),
+        ({"colors": []}, Problem.COLORS_OR_MOTIF),
+        (
+            {"colors": [{"name": "A", "display_hex": "#000000"}] * 2},
+            Problem.DUPLICATE_COLOR,
+        ),
+        (
+            {
+                "cuff": {
+                    "height_mm": 50,
+                    "structure": {"kind": "plain"},
+                    "gauge": {
+                        "wales_per_10cm": 40,
+                        "courses_per_10cm": 60,
+                        "source": "estimated",
+                    },
+                }
+            },
+            Problem.LAYERS_WITH_PARTS,
+        ),
+        (
+            {"crown": [{"rows": 2, "structure": {"kind": "plain"}}]},
+            Problem.LAYERS_WITH_PARTS,
+        ),
+    ],
+)
+def test_settings_that_do_not_fit_together(changes: dict[str, Any], expected: Problem) -> None:
+    assert problem_in(changed("plain.toml", **changes)).problem is expected
+
+
+def test_huge_grid_is_refused() -> None:
+    data = changed("plain.toml", width_mm=5000)
+    data["body"] |= {
+        "height_mm": 5000,
+        "gauge": {"wales_per_10cm": 500, "courses_per_10cm": 500, "source": "estimated"},
+    }
+
+    assert problem_in(data).problem is Problem.TOO_LARGE
+
+
+def test_crown_cannot_narrow_to_nothing() -> None:
+    data = example("motif.toml")
+    data["crown"][1]["shaping"]["stitch_change"] = -84
+
+    assert problem_in(data, two_colors()).problem is Problem.CROWN_TOO_NARROW
+
+
+def test_motif_replaces_the_colour_list() -> None:
+    data = example("motif.toml") | {"colors": [{"name": "A", "display_hex": "#000000"}]}
+
+    assert problem_in(data, two_colors()).problem is Problem.COLORS_OR_MOTIF
+
+
+def test_body_colour_has_no_meaning_with_a_motif() -> None:
+    data = example("motif.toml")
+    data["body"]["color"] = 1
+
+    assert problem_in(data, two_colors()).problem is Problem.BODY_COLOR_WITH_MOTIF
+
+
+def test_centred_motif_must_fit() -> None:
+    data = example("motif.toml")
+    data["motif"] |= {"placement": "centered", "stitches": 60}
+
+    assert problem_in(data, two_colors()).problem is Problem.MOTIF_TOO_LARGE
+
+
+def test_every_problem_has_a_text_in_each_language() -> None:
+    from pipeline.texts import COMMAND_TEXTS
+
+    for language in Language:
+        assert set(COMMAND_TEXTS[language].problems) == set(Problem)

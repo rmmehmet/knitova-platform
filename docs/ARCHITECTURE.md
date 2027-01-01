@@ -23,6 +23,7 @@ One deployable backend with strict internal boundaries. Workers use the same cod
 | Knit Engine | Stitch calculations, Design IR, textile validation | Import web, database, AI or manufacturer code |
 | Machine Engine | Profiles, constraints, adapters, file validation | Guess undocumented formats |
 | Handoff | Grid images, technical sheet, preview | Change the pattern or hide a check that did not run |
+| Pipeline | Settings to package, command-line tool | Contain textile rules of its own |
 | API | Accounts, tenancy, authorization, projects, files, jobs | Contain textile logic |
 | Design Studio | Editing, preview, versions | Be the only place a rule is enforced |
 

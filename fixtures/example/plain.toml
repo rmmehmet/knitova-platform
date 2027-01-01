@@ -1,0 +1,15 @@
+# Plain double-layer beanie. All values are invented for this example.
+title = "Düz bere (örnek)"
+construction = "flat_seamed"
+layers = 2
+width_mm = 400        # whole fabric, without seams
+turn_up_mm = 70
+
+[[colors]]
+name = "Lacivert"
+display_hex = "#1B2A49"
+
+[body]
+height_mm = 600       # whole fabric: inner and outer layer together
+structure = { kind = "plain" }
+gauge = { wales_per_10cm = 40, courses_per_10cm = 60, source = "estimated" }

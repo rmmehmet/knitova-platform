@@ -42,11 +42,6 @@
     "technician": "Technician",
     "viewer": "Viewer"
   },
-  "plans": {
-    "pilot": "Pilot",
-    "team": "Team",
-    "enterprise": "Enterprise"
-  },
   "status": {
     "draft": "Draft",
     "in_review": "In review",
@@ -62,9 +57,6 @@
     "skip": "Skip to content",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "reset": "Delete browser data",
-    "resetTitle": "Delete the data in this browser?",
-    "resetText": "The examples of the admin panel return to how they were. Your account, companies and everything in them stay.",
     "offlineTitle": "The server cannot be reached",
     "retry": "Try again"
   },
@@ -72,7 +64,7 @@
     "open": "Your account",
     "account": "Account settings",
     "companies": "Your companies",
-    "admin": "Platform admin (demo)",
+    "admin": "Platform admin",
     "signOut": "Log out"
   },
   "site": {
@@ -482,7 +474,6 @@
     "what": "What",
     "who": "Who",
     "when": "When",
-    "company": "Company",
     "emptyTitle": "No activity yet",
     "emptyText": "Changes in the company appear here.",
     "textWork": "Work on projects, designs and machines in this company. Owners and admins also see changes to people and roles.",
@@ -502,9 +493,6 @@
     "machine_added": "Added machine {target}",
     "machine_removed": "Removed machine {target}",
     "company_updated": "Changed the details of {target}",
-    "company_suspended": "Suspended {target}",
-    "company_reactivated": "Reactivated {target}",
-    "plan_changed": "Changed the plan of {target}",
     "company_created": "Created company {target}",
     "project_updated": "Changed project {target}",
     "machine_updated": "Changed machine {target}",
@@ -513,7 +501,8 @@
     "role_changed": "Changed the role of {target} to {role}",
     "member_removed": "Removed {target} from the company",
     "photo_added": "Added a photo to {target}",
-    "photo_removed": "Removed a photo from {target}"
+    "photo_removed": "Removed a photo from {target}",
+    "package_downloaded": "Downloaded the package of {target}"
   },
   "companySettings": {
     "title": "Company settings",
@@ -776,48 +765,43 @@
     },
     "overview": {
       "title": "Overview",
-      "text": "Counted from the example data in this browser.",
+      "text": "Counted from all companies. Their designs are not shown.",
       "companies": "Companies",
       "users": "Users",
       "designs": "Designs",
       "status": "System status",
-      "recent": "Recent activity"
+      "recent": "Recent activity",
+      "noActivity": "No activity yet."
     },
     "companies": {
       "title": "Companies",
-      "text": "Invented companies. Real ones are not shown here yet.",
+      "text": "Every company on the platform. Names and counts only; their work stays private.",
       "name": "Company",
       "country": "Country",
       "members": "Members",
-      "plan": "Plan",
       "created": "Created",
-      "status": "Status",
-      "active": "Active",
-      "suspended": "Suspended",
-      "suspend": "Suspend",
-      "reactivate": "Reactivate",
-      "suspendTitle": "Suspend {name}?",
-      "suspendText": "Example only: nobody loses access."
+      "emptyTitle": "No companies yet",
+      "emptyText": "A company appears here as soon as somebody creates one."
     },
     "users": {
       "title": "Users",
-      "text": "People and their role in each company.",
+      "text": "Everyone with an account, and their role in each company.",
       "name": "Name",
       "email": "E-mail",
-      "companies": "Companies"
+      "companies": "Companies",
+      "created": "Registered",
+      "noCompany": "None",
+      "platformAdmin": "Platform admin",
+      "unconfirmed": "E-mail not confirmed"
     },
     "subscriptions": {
       "title": "Subscriptions",
-      "text": "The plan of each company.",
-      "planned": "Payment and plan limits are planned. Changing a plan here only changes its name.",
-      "company": "Company",
-      "plan": "Plan",
-      "planOf": "Plan of {name}",
-      "changed": "The plan of {name} was changed."
+      "plannedTitle": "Planned",
+      "planned": "Plans, payment and limits do not exist yet. Every company can use everything."
     },
     "usage": {
       "title": "Usage",
-      "text": "Counted from the example data in this browser.",
+      "text": "What each company has stored.",
       "company": "Company",
       "members": "Members",
       "projects": "Projects",
@@ -826,11 +810,9 @@
     },
     "activity": {
       "title": "System activity",
-      "text": "Everything that happened in all companies."
-    },
-    "audit": {
-      "title": "Audit log",
-      "text": "Changes to companies, people, roles and plans. Real audit records come with the server."
+      "text": "What happened in all companies. Names of projects, designs, machines and invited people are left out.",
+      "company": "Company",
+      "emptyText": "Changes in the companies appear here."
     },
     "settings": {
       "title": "Platform settings",
@@ -853,7 +835,40 @@
         "value": "The API checks login, company and role."
       }
     },
-    "demoNotice": "Demo: everything in the admin panel is an invented example."
+    "logins": {
+      "title": "Logins",
+      "text": "Successful and refused logins. An address without an account is counted, but not stored.",
+      "who": "Who",
+      "result": "Result",
+      "when": "When",
+      "worked": "Logged in",
+      "refused": "Refused",
+      "unknown": "Address without an account"
+    },
+    "kinds": {
+      "company_created": "Created the company",
+      "company_updated": "Changed the company details",
+      "project_created": "Created a project",
+      "project_updated": "Changed a project",
+      "project_deleted": "Deleted a project",
+      "design_created": "Created a design",
+      "design_saved": "Saved a design",
+      "design_sent": "Sent a design to review",
+      "design_approved": "Approved a design",
+      "design_returned": "Returned a design to draft",
+      "design_deleted": "Deleted a design",
+      "package_downloaded": "Downloaded a package",
+      "photo_added": "Added a photo",
+      "photo_removed": "Removed a photo",
+      "machine_added": "Added a machine",
+      "machine_updated": "Changed a machine",
+      "machine_removed": "Removed a machine",
+      "member_invited": "Invited a person",
+      "invitation_cancelled": "Cancelled an invitation",
+      "member_joined": "Joined the company",
+      "role_changed": "Changed a role",
+      "member_removed": "Removed a member"
+    }
   },
   "errors": {
     "signed_out": "Your session has ended. Log in again.",

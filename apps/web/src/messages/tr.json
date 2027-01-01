@@ -42,11 +42,6 @@
     "technician": "Teknisyen",
     "viewer": "İzleyici"
   },
-  "plans": {
-    "pilot": "Pilot",
-    "team": "Ekip",
-    "enterprise": "Kurumsal"
-  },
   "status": {
     "draft": "Taslak",
     "in_review": "İncelemede",
@@ -62,9 +57,6 @@
     "skip": "İçeriğe geç",
     "openMenu": "Menüyü aç",
     "closeMenu": "Menüyü kapat",
-    "reset": "Tarayıcı verilerini sil",
-    "resetTitle": "Bu tarayıcıdaki veriler silinsin mi?",
-    "resetText": "Yönetim panelindeki örnekler ilk hâline döner. Hesabınız, firmalarınız ve içlerindeki her şey kalır.",
     "offlineTitle": "Sunucuya ulaşılamıyor",
     "retry": "Yeniden dene"
   },
@@ -72,7 +64,7 @@
     "open": "Hesabınız",
     "account": "Hesap ayarları",
     "companies": "Firmalarınız",
-    "admin": "Platform yönetimi (demo)",
+    "admin": "Platform yönetimi",
     "signOut": "Çıkış yap"
   },
   "site": {
@@ -482,7 +474,6 @@
     "what": "Ne oldu",
     "who": "Kim",
     "when": "Ne zaman",
-    "company": "Firma",
     "emptyTitle": "Henüz etkinlik yok",
     "emptyText": "Firmadaki değişiklikler burada görünür.",
     "textWork": "Bu firmadaki proje, tasarım ve makine işleri. Kişi ve rol değişikliklerini yalnızca firma sahipleri ve yöneticiler görür.",
@@ -502,9 +493,6 @@
     "machine_added": "{target} makinesi eklendi",
     "machine_removed": "{target} makinesi kaldırıldı",
     "company_updated": "{target} bilgileri değiştirildi",
-    "company_suspended": "{target} askıya alındı",
-    "company_reactivated": "{target} yeniden açıldı",
-    "plan_changed": "{target} için plan değiştirildi",
     "company_created": "{target} firması oluşturuldu",
     "project_updated": "{target} projesi değiştirildi",
     "machine_updated": "{target} makinesi değiştirildi",
@@ -513,7 +501,8 @@
     "role_changed": "{target} için rol değişti: {role}",
     "member_removed": "{target} firmadan çıkarıldı",
     "photo_added": "{target} tasarımına fotoğraf eklendi",
-    "photo_removed": "{target} tasarımından fotoğraf kaldırıldı"
+    "photo_removed": "{target} tasarımından fotoğraf kaldırıldı",
+    "package_downloaded": "{target} paketi indirildi"
   },
   "companySettings": {
     "title": "Firma ayarları",
@@ -776,48 +765,43 @@
     },
     "overview": {
       "title": "Genel bakış",
-      "text": "Bu tarayıcıdaki örnek verilerden sayılır.",
+      "text": "Bütün firmalardan sayılır. Tasarımları gösterilmez.",
       "companies": "Firmalar",
       "users": "Kullanıcılar",
       "designs": "Tasarımlar",
       "status": "Sistem durumu",
-      "recent": "Son etkinlikler"
+      "recent": "Son etkinlikler",
+      "noActivity": "Henüz etkinlik yok."
     },
     "companies": {
       "title": "Firmalar",
-      "text": "Uydurma firmalar. Gerçek firmalar henüz burada görünmez.",
+      "text": "Platformdaki bütün firmalar. Yalnızca adlar ve sayılar; yaptıkları işler gizli kalır.",
       "name": "Firma",
       "country": "Ülke",
       "members": "Üyeler",
-      "plan": "Plan",
       "created": "Oluşturulma",
-      "status": "Durum",
-      "active": "Açık",
-      "suspended": "Askıda",
-      "suspend": "Askıya al",
-      "reactivate": "Yeniden aç",
-      "suspendTitle": "{name} askıya alınsın mı?",
-      "suspendText": "Yalnızca örnek: kimsenin erişimi kalkmaz."
+      "emptyTitle": "Henüz firma yok",
+      "emptyText": "Biri firma oluşturduğunda burada görünür."
     },
     "users": {
       "title": "Kullanıcılar",
-      "text": "Kişiler ve her firmadaki rolleri.",
+      "text": "Hesabı olan herkes ve her firmadaki rolü.",
       "name": "Ad",
       "email": "E-posta",
-      "companies": "Firmalar"
+      "companies": "Firmalar",
+      "created": "Kayıt",
+      "noCompany": "Yok",
+      "platformAdmin": "Platform yöneticisi",
+      "unconfirmed": "E-posta doğrulanmadı"
     },
     "subscriptions": {
       "title": "Abonelikler",
-      "text": "Her firmanın planı.",
-      "planned": "Ödeme ve plan sınırları planlanıyor. Burada plan değiştirmek yalnızca adını değiştirir.",
-      "company": "Firma",
-      "plan": "Plan",
-      "planOf": "{name} planı",
-      "changed": "{name} için plan değiştirildi."
+      "plannedTitle": "Planlanıyor",
+      "planned": "Plan, ödeme ve sınırlar henüz yok. Her firma her şeyi kullanabilir."
     },
     "usage": {
       "title": "Kullanım",
-      "text": "Bu tarayıcıdaki örnek verilerden sayılır.",
+      "text": "Her firmanın kayıtlı verileri.",
       "company": "Firma",
       "members": "Üyeler",
       "projects": "Projeler",
@@ -826,11 +810,9 @@
     },
     "activity": {
       "title": "Sistem etkinliği",
-      "text": "Bütün firmalarda olan her şey."
-    },
-    "audit": {
-      "title": "Denetim kaydı",
-      "text": "Firma, kişi, rol ve plan değişiklikleri. Gerçek denetim kayıtları sunucuyla gelecek."
+      "text": "Bütün firmalarda olanlar. Proje, tasarım, makine ve davet edilen kişi adları gösterilmez.",
+      "company": "Firma",
+      "emptyText": "Firmalardaki değişiklikler burada görünür."
     },
     "settings": {
       "title": "Platform ayarları",
@@ -853,7 +835,40 @@
         "value": "Sunucu girişi, firmayı ve rolü kontrol eder."
       }
     },
-    "demoNotice": "Demo: yönetim panelindeki her şey uydurma örnektir."
+    "logins": {
+      "title": "Girişler",
+      "text": "Başarılı ve reddedilen girişler. Hesabı olmayan adres sayılır ama saklanmaz.",
+      "who": "Kim",
+      "result": "Sonuç",
+      "when": "Ne zaman",
+      "worked": "Giriş yaptı",
+      "refused": "Reddedildi",
+      "unknown": "Hesabı olmayan adres"
+    },
+    "kinds": {
+      "company_created": "Firma oluşturuldu",
+      "company_updated": "Firma bilgileri değiştirildi",
+      "project_created": "Proje oluşturuldu",
+      "project_updated": "Proje değiştirildi",
+      "project_deleted": "Proje silindi",
+      "design_created": "Tasarım oluşturuldu",
+      "design_saved": "Tasarım kaydedildi",
+      "design_sent": "Tasarım incelemeye gönderildi",
+      "design_approved": "Tasarım onaylandı",
+      "design_returned": "Tasarım taslağa geri gönderildi",
+      "design_deleted": "Tasarım silindi",
+      "package_downloaded": "Paket indirildi",
+      "photo_added": "Fotoğraf eklendi",
+      "photo_removed": "Fotoğraf kaldırıldı",
+      "machine_added": "Makine eklendi",
+      "machine_updated": "Makine değiştirildi",
+      "machine_removed": "Makine kaldırıldı",
+      "member_invited": "Kişi davet edildi",
+      "invitation_cancelled": "Davet iptal edildi",
+      "member_joined": "Firmaya katıldı",
+      "role_changed": "Rol değiştirildi",
+      "member_removed": "Üye çıkarıldı"
+    }
   },
   "errors": {
     "signed_out": "Oturumunuz kapandı. Yeniden giriş yapın.",

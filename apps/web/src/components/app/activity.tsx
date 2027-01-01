@@ -19,6 +19,7 @@ export const ACTIVITY_KINDS = [
   "design_approved",
   "design_returned",
   "design_deleted",
+  "package_downloaded",
   "photo_added",
   "photo_removed",
   "machine_added",
@@ -29,10 +30,6 @@ export const ACTIVITY_KINDS = [
   "member_joined",
   "role_changed",
   "member_removed",
-  // Only in the examples of the admin panel.
-  "company_suspended",
-  "company_reactivated",
-  "plan_changed",
 ] as const;
 
 export type ActivityItem = {
@@ -78,16 +75,7 @@ export function DateText({ value, time }: { value: string; time?: boolean }) {
   );
 }
 
-type ActivityTableProps<Item> = {
-  items: Item[];
-  /** Adds a column with the name of the company. */
-  companyOf?: (item: Item) => string;
-};
-
-export function ActivityTable<Item extends ActivityItem>({
-  items,
-  companyOf,
-}: ActivityTableProps<Item>) {
+export function ActivityTable({ items }: { items: ActivityItem[] }) {
   const t = useTranslations("activity");
   const sentence = useSentence();
   return (
@@ -99,9 +87,6 @@ export function ActivityTable<Item extends ActivityItem>({
       empty={<Empty title={t("emptyTitle")}>{t("emptyText")}</Empty>}
       columns={[
         { key: "what", label: t("what"), cell: sentence, className: "min-w-56" },
-        ...(companyOf
-          ? [{ key: "company", label: t("company"), cell: companyOf, sort: companyOf }]
-          : []),
         { key: "who", label: t("who"), cell: (item) => item.actor, sort: (item) => item.actor },
         {
           key: "when",

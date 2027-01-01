@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import type { Role } from "@/features/workspace/permissions";
 import type messages from "@/messages/en.json";
 
-export type Me = { id: string; name: string; email: string };
+export type Me = { id: string; name: string; email: string; platform_admin: boolean };
 export type Company = { id: string; slug: string; name: string; country: string; role: Role };
 export type Member = {
   user_id: string;
@@ -220,4 +220,5 @@ const STORED = [
   "photos",
   "machines",
   "activity",
+  "platform",
 ];

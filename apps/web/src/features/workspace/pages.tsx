@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { ActivityTable, ActivityText, DateText } from "@/components/app/activity";
 import { FormDialog } from "@/components/app/form-dialog";
+import { OlderEntries } from "@/components/app/older-entries";
 import { Empty, PageHeader, Panel } from "@/components/app/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -527,17 +528,7 @@ export function ActivityPage() {
     <>
       <PageHeader title={t("title")} description={t(may("manageMembers") ? "text" : "textWork")} />
       {activity.data ? <ActivityTable items={activity.data} /> : <Waiting query={activity} />}
-      {activity.hasNextPage && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
-          <Button
-            disabled={activity.isFetchingNextPage}
-            onClick={() => void activity.fetchNextPage()}
-          >
-            {t("older")}
-          </Button>
-          <p>{t("searchLimit")}</p>
-        </div>
-      )}
+      <OlderEntries query={activity} />
     </>
   );
 }

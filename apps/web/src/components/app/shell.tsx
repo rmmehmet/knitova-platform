@@ -7,8 +7,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/dialog";
-import { demo } from "@/demo/store";
 import { useErrorText, useSession } from "@/features/session/api";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
@@ -24,20 +22,17 @@ type ShellProps = {
   /** Shown above the navigation, such as the company switcher. */
   context: ReactNode;
   headerActions?: ReactNode;
-  /** Says which parts of these pages are examples. Without it, everything is real. */
-  demoNotice?: string;
   children: ReactNode;
 };
 
-/** Navy sidebar, header and demo notice around every signed-in page. */
-export function Shell({ nav, navLabel, context, headerActions, demoNotice, children }: ShellProps) {
+/** Navy sidebar and header around every signed-in page. */
+export function Shell({ nav, navLabel, context, headerActions, children }: ShellProps) {
   const t = useTranslations("shell");
   const { data: me, error, refetch } = useSession();
   const errorText = useErrorText();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     if (me === null) router.replace("/login");
@@ -123,14 +118,6 @@ export function Shell({ nav, navLabel, context, headerActions, demoNotice, child
         </nav>
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
-        {demoNotice && (
-          <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warn-wash px-4 py-1.5 text-center text-xs text-warn-ink">
-            <span>{demoNotice}</span>
-            <button type="button" className="underline" onClick={() => setResetting(true)}>
-              {t("reset")}
-            </button>
-          </div>
-        )}
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-surface px-4">
           <Button
             variant="ghost"
@@ -155,14 +142,6 @@ export function Shell({ nav, navLabel, context, headerActions, demoNotice, child
           {children}
         </main>
       </div>
-      <ConfirmDialog
-        open={resetting}
-        onOpenChange={setResetting}
-        title={t("resetTitle")}
-        description={t("resetText")}
-        confirmLabel={t("reset")}
-        onConfirm={demo.reset}
-      />
     </div>
   );
 }

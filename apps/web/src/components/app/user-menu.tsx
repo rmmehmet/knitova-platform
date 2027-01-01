@@ -32,9 +32,11 @@ export function UserMenu() {
       <MenuItem onSelect={() => router.push("/companies")}>
         <Building2 aria-hidden /> {t("companies")}
       </MenuItem>
-      <MenuItem onSelect={() => router.push("/admin")}>
-        <ShieldCheck aria-hidden /> {t("admin")}
-      </MenuItem>
+      {me?.platform_admin && (
+        <MenuItem onSelect={() => router.push("/admin")}>
+          <ShieldCheck aria-hidden /> {t("admin")}
+        </MenuItem>
+      )}
       <MenuSeparator />
       <MenuItem onSelect={() => void signOut()}>
         <LogOut aria-hidden /> {t("signOut")}

@@ -1,11 +1,13 @@
 # Database design
 
-Conceptual design for Phase 3. No schema or migrations exist yet.
+`users`, `sessions`, `email_tokens`, `attempts`, `companies` and `memberships` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
 |---|---|
 | `users` | Person and login identity; global, not tenant-owned |
+| `sessions`, `email_tokens` | Logins and e-mail links; only hashes of their secrets |
+| `attempts` | Recent login and e-mail requests, for the limits |
 | `companies` | Tenant and settings |
 | `memberships` | User, company and role; unique per user and company |
 | `invitations` | Expiring, single-use; token stored hashed |
@@ -20,7 +22,7 @@ Conceptual design for Phase 3. No schema or migrations exist yet.
 | `production_runs` | Samples and production results |
 | `audit_logs` | Append-only sensitive actions |
 
-All tables except `users`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
+All tables except `users`, `sessions`, `email_tokens`, `attempts`, `companies` and `machine_profiles` carry `company_id`. A company row is visible only to its members.
 
 ## Tenant isolation
 1. The API resolves the company from the URL and verifies active membership.
@@ -33,7 +35,7 @@ All tables except `users`, `companies` and `machine_profiles` carry `company_id`
 
 Platform Admins do not see company designs by default. Support access would need a separate, audited process.
 
-## Roles (proposed)
+## Roles
 | Action | Owner | Admin | Designer | Technician | Viewer |
 |---|---|---|---|---|---|
 | Transfer or delete company | ✓ | | | | |

@@ -10,8 +10,8 @@ Exact versions are pinned when each component is first created.
 | Technical sheet | ReportLab with the DejaVu Sans font | Phase 1 |
 | Web | Next.js, React, TypeScript, Tailwind CSS, Radix UI, next-intl, TanStack Query, React Hook Form, Zod | In use |
 | Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
-| API | FastAPI (in use, local only); SQLAlchemy and Alembic | Phase 3 |
-| Data | PostgreSQL | Phase 3 |
+| API | FastAPI, SQLAlchemy, Alembic, argon2-cffi | In use, local only |
+| Data | PostgreSQL | In use, local only |
 | Files | S3-compatible storage; MinIO or equivalent locally | Phase 3 |
 | Jobs | Redis and Celery | Phase 3 |
 | Language and vision models | Hosted provider, not chosen | Phase 4 |

@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen is real; login, companies, team, projects, saved versions, machines and the admin panel are demos with example data in the browser (D-009).
-- **Next:** real accounts and companies (`docs/superpowers/plans/2027-01-01-accounts-and-companies.md`, not approved yet; needs O-007 and Docker). Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen, login, companies, roles and team are real (D-013); projects, saved versions, machines, activity and the admin panel are demos with example data in the browser (D-009). Invitations do not exist yet.
+- **Next:** stored projects and designs, and invitations (`docs/superpowers/plans/2027-01-01-projects-and-invitations.md`, not approved yet). Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -22,9 +22,10 @@ Photos and text → Vision/AI (proposes) → Design Spec (user confirms) → Kni
 | `packages/vision_engine` | Photo analysis |
 | `packages/ai_engine` | Language to Design Spec |
 | `packages/machine_engine` | Machine profiles and adapters |
-| `infra` | Docker and CI/CD |
+| `infra` | Development database; later Docker and CI/CD |
 | `fixtures` | Shareable test data |
-| `output/` | Generated packages; git-ignored |
+| `output/` | Generated packages and development e-mails; git-ignored |
+| `.env`, `.postgres/` | Local passwords and database; git-ignored |
 | `private/` | Confidential factory files; git-ignored |
 | `docs` | Project documents |
 
@@ -74,6 +75,8 @@ Build an example package in `output/`:
 python knitova.py fixtures/example/plain.toml
 ```
 
+`start_api.py` also starts the local database (needs PostgreSQL installed, see `infra/README.md`).
+
 Start the web interface at `http://localhost:3000` (two terminals):
 
 ```bash
@@ -81,7 +84,7 @@ python start_api.py
 npx pnpm@12.31.0 --dir apps/web dev
 ```
 
-Run all checks before handing work over:
+Run all checks before handing work over (`pytest` needs the local database running):
 
 ```bash
 pytest

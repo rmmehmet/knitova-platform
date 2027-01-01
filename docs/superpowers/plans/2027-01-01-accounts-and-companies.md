@@ -1,6 +1,6 @@
 # Real Accounts and Companies: Implementation Plan
 
-**Status:** waiting for approval and for decision O-007 (recommended below).
+**Status:** done on 2027-01-01 with option A (D-013). One difference: the database does not run in Docker, which failed to start on the PC, but as a separate local PostgreSQL server (`infra/dev_database.py`, O-012).
 
 **Goal:** Replace the demo login and demo companies with real ones. A person registers, confirms the e-mail address, creates a company and returns later from another browser. One company can never reach another.
 

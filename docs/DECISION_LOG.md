@@ -17,6 +17,7 @@
 | D-010 | 2027-01-01 | English is the default language, Turkish the second. The tagline is "Intelligent Knitting Platform" | No text is written directly in the code. |
 | D-011 | 2027-01-01 | Company roles are Owner, Admin, Designer, Technician and Viewer. Platform admin is separate | "Operator" became "Technician". One person can have different roles in several companies. |
 | D-012 | 2027-01-01 | Navy navigation, white and light grey surfaces, one restrained green accent. Light theme by default, dark as an option | Applied as shared colour tokens in the web application. |
+| D-013 | 2027-01-01 | Login is part of our own API (closes O-007) | Personal data stays with us and there is no monthly cost. We maintain the security code; established libraries do the sensitive parts. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -35,7 +36,8 @@
 | O-011 | For the plain beanies: knitting structure, stitches and rows per 10 cm, and how the crown is closed | Confirming plain beanie patterns |
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
-| O-007 | Authentication: own implementation or managed provider | Phase 3 |
 | O-008 | AI provider and customer-data terms | Phase 4 |
 | O-009 | Legal position on creating SHIMA SEIKI files | Phase 5 |
+| O-012 | Development database: the approved plan said Docker. Docker Desktop did not start on the current PC, so a separate local PostgreSQL server is used for now. Keep it, or return to Docker | Nothing; to be confirmed |
+| O-013 | E-mail provider. Messages are only written to `output/mail` until then | Public launch |
 | O-010 | Hosting region and data-protection requirements | Public launch |

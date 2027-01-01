@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from conftest import PASSWORD, Mailbox, Person
 from fastapi.testclient import TestClient
-from httpx import Response
+from httpx2 import Response
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 

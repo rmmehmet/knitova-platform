@@ -6,12 +6,14 @@ Each phase starts only after the product owner approves it. No dates are given b
 |---|---|---|
 | **0. Foundation** | Repository and documents | Documents approved |
 | **1. Prove the core** | Photo → stitch grid, for plain beanies first, then with automatic motif extraction → validation → handoff package | A technician confirms the package is a usable starting point |
-| **2. Pattern editor** | Information architecture and design system for approval, then the web editor: colours, resize, zoom, undo, and user-marked photo regions analysed separately | A designer corrects a real pattern without outside tools |
+| **2. Pattern editor** (interface started early, D-009) | Information architecture and design system for approval, then the web editor: colours, resize, zoom, undo, and user-marked photo regions analysed separately | A designer corrects a real pattern without outside tools |
 | **3. Accounts and companies** | Login, roles, projects, uploads, versions, audit log | Tests prove one company cannot reach another's data |
 | **4. AI assistance** | Multi-photo analysis and natural-language Design Spec | Measured improvement over manual entry on an agreed test set |
 | **5. Machine output** | Machine IR and first adapter | Files load in the target software and a sample is knitted and recorded |
 | **6. Mobile** | Android and iOS app on the same API | Approved for store release |
 | **7. Expansion** | More products, machines and simulation | Defined later |
+
+The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine; accounts, companies and storage are example data until Phase 3.
 
 Pilot use by a second company requires Phase 3. Machine-format research for Phase 5 can run alongside earlier phases.
 

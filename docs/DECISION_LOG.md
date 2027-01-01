@@ -13,6 +13,10 @@
 | D-006 | 2026-12-26 | Support beanies in general, both flat-knitted with a seam and seamless | The design model records the construction instead of assuming one. Which types can be produced still depends on the machine. |
 | D-007 | 2027-01-01 | Start with plain, single-colour beanies; motif extraction follows | The available reference beanies are plain, so results can be compared with real products. Motif extraction (D-005) waits for photos of patterned beanies. |
 | D-008 | 2027-01-01 | The reference plain beanie has two layers: the fabric is folded inwards at the middle and both ends meet at the crown | Confirmed by the product owner from the fabric and beanie measurements. Patterns always state their layers. |
+| D-009 | 2027-01-01 | Build the whole web interface now. Parts without a backend use example data and are labelled Demo | The product can be seen and discussed early. Example accounts give no protection, so nothing may be published before Phase 3. |
+| D-010 | 2027-01-01 | English is the default language, Turkish the second. The tagline is "Intelligent Knitting Platform" | No text is written directly in the code. |
+| D-011 | 2027-01-01 | Company roles are Owner, Admin, Designer, Technician and Viewer. Platform admin is separate | "Operator" became "Technician". One person can have different roles in several companies. |
+| D-012 | 2027-01-01 | Navy navigation, white and light grey surfaces, one restrained green accent. Light theme by default, dark as an option | Applied as shared colour tokens in the web application. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |

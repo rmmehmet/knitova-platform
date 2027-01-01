@@ -8,9 +8,9 @@ Exact versions are pinned when each component is first created.
 | Image processing | OpenCV; Pillow for opening files | Phase 1 |
 | Product segmentation | Small pretrained model run locally; not chosen, licence must allow commercial use | Phase 1 |
 | Technical sheet | ReportLab with the DejaVu Sans font | Phase 1 |
-| Web | Next.js, React, TypeScript, Tailwind CSS | Phase 2 |
+| Web | Next.js, React, TypeScript, Tailwind CSS, Radix UI, next-intl, TanStack Query, React Hook Form, Zod | In use |
 | Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
-| API | FastAPI, SQLAlchemy, Alembic | Phase 3 |
+| API | FastAPI (in use, local only); SQLAlchemy and Alembic | Phase 3 |
 | Data | PostgreSQL | Phase 3 |
 | Files | S3-compatible storage; MinIO or equivalent locally | Phase 3 |
 | Jobs | Redis and Celery | Phase 3 |
@@ -20,7 +20,7 @@ Exact versions are pinned when each component is first created.
 
 ## Notes
 - **Python:** 3.12, in a project `.venv`.
-- **Package managers:** uv (Python, installed) and pnpm (JavaScript, installed when the web app starts). `uv.lock` pins exact versions.
+- **Package managers:** uv (Python, installed) and pnpm (JavaScript, run through `npx pnpm@12.31.0`). `uv.lock` and `pnpm-lock.yaml` pin exact versions.
 - **Canvas:** one shape per stitch may be slow on large grids. Test a single bitmap layer with interactive overlays first.
 - **Hosted models:** the development PC has 16 GB RAM, a laptop GPU and about 33 GB free disk, so hosting large models locally is impractical. Sending customer photos to a provider needs a data-handling review and customer consent.
 - **Licences:** check every dependency's licence for commercial SaaS use before adding it.

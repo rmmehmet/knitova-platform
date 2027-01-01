@@ -1,6 +1,19 @@
 # API design
 
-Draft for Phase 3. No API exists yet. FastAPI will generate the OpenAPI reference.
+FastAPI generates the OpenAPI reference.
+
+## Available today
+Local only: no login and nothing is stored. It accepts requests addressed to `localhost` or `127.0.0.1`.
+
+| Endpoint | Result |
+|---|---|
+| `GET /api/v1/health` | The service is running |
+| `POST /api/v1/designs/preview` | Calculated sections, lines, colours, checks and differences |
+| `POST /api/v1/designs/package` | The handoff package as a ZIP file |
+
+Both design endpoints take `settings`, `motif_base64` and `language`. Settings that cannot be calculated return 422 with `messages`.
+
+The rest of this document is a draft for Phase 3.
 
 ## Conventions
 - Base path `/api/v1`; JSON; UTC timestamps; names include units.

@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file.
-- **Next:** photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen is real; login, companies, team, projects, saved versions, machines and the admin panel are demos with example data in the browser (D-009).
+- **Next:** the product owner reviews the interface, then real accounts and storage. Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -52,7 +52,7 @@ English, [Conventional Commits](https://www.conventionalcommits.org) style:
 - Never mention phases, decision IDs or internal planning.
 - One logical change per commit.
 
-## Coding conventions (apply from Phase 1)
+## Coding conventions
 - Python: full type hints, strict type checking, Pydantic at boundaries, Ruff formatting.
 - TypeScript: strict mode, no `any` without a reason in a comment.
 - Names state units, for example `width_mm`, `courses_per_10cm`.
@@ -74,6 +74,13 @@ Build an example package in `output/`:
 python knitova.py fixtures/example/plain.toml
 ```
 
+Start the web interface at `http://localhost:3000` (two terminals):
+
+```bash
+python start_api.py
+npx pnpm@12.31.0 --dir apps/web dev
+```
+
 Run all checks before handing work over:
 
 ```bash
@@ -81,6 +88,7 @@ pytest
 mypy
 ruff check .
 ruff format --check .           # use "ruff format ." to fix
+npx pnpm@12.31.0 --dir apps/web typecheck   # also: lint, test, build
 ```
 
 On the current PC, uv is a module of Python 3.11 and Python 3.12 is stored in `C:\Users\<user>\.uv\python`. Set `UV_PYTHON_INSTALL_DIR` to that folder before recreating `.venv`.

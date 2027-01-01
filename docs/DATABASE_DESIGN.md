@@ -34,12 +34,13 @@ All tables except `users`, `companies` and `machine_profiles` carry `company_id`
 Platform Admins do not see company designs by default. Support access would need a separate, audited process.
 
 ## Roles (proposed)
-| Action | Owner | Admin | Designer | Operator | Viewer |
+| Action | Owner | Admin | Designer | Technician | Viewer |
 |---|---|---|---|---|---|
 | Transfer or delete company | ✓ | | | | |
 | Manage members and settings | ✓ | ✓ | | | |
 | Manage machines | ✓ | ✓ | | | |
 | Create and edit designs | ✓ | ✓ | ✓ | | |
+| Review and approve designs | ✓ | ✓ | | ✓ | |
 | Export | ✓ | ✓ | ✓ | ✓ | |
 | Record production result | ✓ | ✓ | ✓ | ✓ | |
 | View | ✓ | ✓ | ✓ | ✓ | ✓ |

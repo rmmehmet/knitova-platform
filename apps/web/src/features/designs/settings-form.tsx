@@ -8,11 +8,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/field";
+import { useMachines } from "@/features/workspace/data";
+import { useCompany } from "@/features/workspace/use-company";
+import { Link } from "@/i18n/routing";
 
 import type { DesignPreview, Draft, MotifView } from "./engine";
+import { machineLimits, sameMachine } from "./machine";
 import { MotifEditor } from "./motif-editor";
 import { SAMPLE_MOTIF_IMAGE } from "./sample-motif-image";
-import type { BeanieSettings, CrownClosing, Structure } from "./types";
+import type { BeanieSettings, CrownClosing, MachineLimits, Structure } from "./types";
 import { withYarn, yarnAt } from "./yarns";
 
 const MAX_MOTIF_BYTES = 1024 * 1024;
@@ -274,6 +278,11 @@ export function SettingsForm({ draft, onChange, disabled, motif: calculated, pre
         />
       )}
 
+      <MachineFields
+        machine={settings.limits?.machine}
+        onChange={(machine) => set({ limits: { ...settings.limits, machine } })}
+      />
+
       <Group title={t("limits")} text={t("limitsText")}>
         <NumberField
           label={t("maxColors")}
@@ -305,6 +314,65 @@ const Group = ({ title, text, children }: { title: string; text?: string; childr
     <div className="mt-3 grid grid-cols-2 items-end gap-3">{children}</div>
   </section>
 );
+
+type MachineProps = {
+  machine?: MachineLimits;
+  onChange: (machine: MachineLimits | undefined) => void;
+};
+
+/** The machine of this design, copied from the list of the company. */
+function MachineFields({ machine, onChange }: MachineProps) {
+  const t = useTranslations("studio.form");
+  const { company, path } = useCompany();
+  const { data: machines, isError } = useMachines(company.id);
+  const listed = machine && machines?.find((item) => sameMachine(machine, item));
+  const missing =
+    machine && !machine.needles && !machine.yarn_carriers
+      ? "noNumbers"
+      : machine && !machine.needles
+        ? "noNeedles"
+        : machine && !machine.yarn_carriers
+          ? "noCarriers"
+          : undefined;
+
+  return (
+    <Group title={t("machine")} text={t("machineText")}>
+      <div className="col-span-2 grid gap-2 text-xs text-ink-muted">
+        <Choice
+          label={t("machineChoice")}
+          value={listed?.id ?? (machine ? "kept" : "none")}
+          options={{
+            none: t("unstated"),
+            ...(machine && !listed && { kept: machines ? t("machineKept", { name: machine.name }) : machine.name }),
+            ...Object.fromEntries((machines ?? []).map(({ id, name }) => [id, name])),
+          }}
+          onChange={(id) => {
+            const chosen = machines?.find((item) => item.id === id);
+            if (chosen) onChange(machineLimits(chosen));
+            else if (id === "none") onChange(undefined);
+          }}
+        />
+        {isError && <p className="text-danger-ink">{t("machinesFailed")}</p>}
+        {machine && machines && !listed && <p className="text-warn-ink">{t("machineChanged")}</p>}
+        {machine && (
+          <p>
+            {t("machineNumbers", {
+              gauge: machine.gauge || "–",
+              needles: machine.needles ?? "–",
+              carriers: machine.yarn_carriers ?? "–",
+            })}
+          </p>
+        )}
+        {missing && <p className="text-warn-ink">{t(missing)}</p>}
+        {(missing || machines?.length === 0) && (
+          <Link href={`${path}/machines`} className="text-ink underline">
+            {t("openMachines")}
+          </Link>
+        )}
+      </div>
+    </Group>
+  );
+}
 
 type ChoiceProps<Value extends string> = {
   label: string;

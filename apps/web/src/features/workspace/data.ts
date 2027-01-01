@@ -10,6 +10,9 @@ export type Machine = {
   manufacturer: string;
   model: string;
   gauge: string;
+  /** Needles of one bed that one piece of fabric can use. */
+  needles: number | null;
+  yarn_carriers: number | null;
 };
 
 export const useMachines = (companyId: string) =>

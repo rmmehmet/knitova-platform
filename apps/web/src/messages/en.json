@@ -17,7 +17,8 @@
     "invalidEmail": "Enter an e-mail address, such as name@example.com.",
     "mismatch": "The two passwords are different.",
     "required": "Fill in this field.",
-    "passwordLength": "Use 12 to 128 characters."
+    "passwordLength": "Use 12 to 128 characters.",
+    "wholeNumber": "Enter a whole number from 1 to 5000, or leave it empty."
   },
   "theme": {
     "label": "Theme",
@@ -400,7 +401,7 @@
   "machines": {
     "title": "Machines",
     "text": "The knitting machines in your factory. Everyone in the company sees this list.",
-    "unverified": "Machines are only a list for now. KNITOVA does not check designs against a machine and does not produce machine files.",
+    "unverified": "Designs are checked against the needles and yarn carriers you enter here. KNITOVA does not verify these numbers, does not check other limits of the machine, and does not produce machine files.",
     "add": "Add machine",
     "addText": "Copy the details from the machine plate. Leave out what you do not know.",
     "name": "Name",
@@ -422,7 +423,11 @@
     "changed": "{name} was changed.",
     "removeTitle": "Remove {name}?",
     "removeText": "The machine disappears from the list for everyone in the company.",
-    "removeConfirm": "Remove machine"
+    "removeConfirm": "Remove machine",
+    "needles": "Needles",
+    "needlesHint": "Optional. Needles of one bed that one piece of fabric can use",
+    "carriers": "Yarn carriers",
+    "carriersHint": "Optional. Count only those that are free for the fabric"
   },
   "team": {
     "title": "Team",
@@ -664,7 +669,18 @@
       "yarnsLocked": "Remove the yarn details to change the image or number of colours.",
       "removeYarns": "Remove yarn details",
       "removeYarnsTitle": "Remove all yarn details?",
-      "removeYarnsText": "Names, codes and screen colours of this motif are cleared. Saved versions keep them."
+      "removeYarnsText": "Names, codes and screen colours of this motif are cleared. Saved versions keep them.",
+      "machine": "Machine",
+      "machineText": "Checks whether stitches and colours fit. Saved with the design.",
+      "machineChoice": "Knitted on",
+      "machinesFailed": "The list of machines could not be loaded.",
+      "machineKept": "{name} (earlier details)",
+      "machineChanged": "This machine was changed in the list or removed from it. The design keeps the earlier details; choose the machine again to use the new ones.",
+      "machineNumbers": "Gauge: {gauge}, needles: {needles}, yarn carriers: {carriers}",
+      "noNumbers": "Needles and yarn carriers are not entered, so neither is checked.",
+      "noNeedles": "The needles are not entered, so they are not checked.",
+      "noCarriers": "The yarn carriers are not entered, so they are not checked.",
+      "openMachines": "Open machines"
     },
     "outdated": "{author} saved version {number} while this page was open.",
     "outdatedChanges": "Your own changes are not saved yet.",

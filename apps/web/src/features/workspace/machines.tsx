@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -20,7 +20,22 @@ import { Waiting } from "./waiting";
 
 const needed = z.string().trim().min(1).max(120);
 const optional = z.string().trim().max(120);
-const SCHEMA = z.object({ name: needed, manufacturer: needed, model: optional, gauge: optional });
+const MAX_COUNT = 5000; // The limit of the API.
+const count = z
+  .string()
+  .trim()
+  .refine((text) => text === "" || (/^\d+$/.test(text) && +text >= 1 && +text <= MAX_COUNT), {
+    message: "wholeNumber",
+  });
+const SCHEMA = z.object({
+  name: needed,
+  manufacturer: needed,
+  model: optional,
+  gauge: optional,
+  needles: count,
+  yarn_carriers: count,
+});
+const numberOrNull = (text: string) => (text === "" ? null : Number(text));
 
 /** Add a machine, or change the given one. */
 function MachineDialog({
@@ -48,15 +63,24 @@ function MachineDialog({
         manufacturer: machine?.manufacturer ?? "SHIMA SEIKI",
         model: machine?.model ?? "",
         gauge: machine?.gauge ?? "",
+        needles: machine?.needles?.toString() ?? "",
+        yarn_carriers: machine?.yarn_carriers?.toString() ?? "",
       }}
       fields={[
         { name: "name", label: t("name"), hint: t("nameHint") },
         { name: "manufacturer", label: t("manufacturer") },
         { name: "model", label: t("model"), hint: t("plateHint") },
         { name: "gauge", label: t("gauge"), hint: t("plateHint") },
+        { name: "needles", label: t("needles"), hint: t("needlesHint") },
+        { name: "yarn_carriers", label: t("carriers"), hint: t("carriersHint") },
       ]}
       submitLabel={t(machine ? "save" : "add")}
-      onSubmit={async (values) => {
+      onSubmit={async (typed) => {
+        const values = {
+          ...typed,
+          needles: numberOrNull(typed.needles),
+          yarn_carriers: numberOrNull(typed.yarn_carriers),
+        };
         if (machine) await api("PATCH", `${list}/${machine.id}`, values);
         else await api("POST", list, values);
         toast(t(machine ? "changed" : "added", { name: values.name }));
@@ -68,6 +92,7 @@ function MachineDialog({
 
 export function MachinesPage() {
   const t = useTranslations("machines");
+  const format = useFormatter();
   const { company, may } = useCompany();
   const query = useMachines(company.id);
   const machines = query.data;
@@ -121,6 +146,16 @@ export function MachinesPage() {
             },
             { key: "model", label: t("model"), cell: (machine) => machine.model || "–" },
             { key: "gauge", label: t("gauge"), cell: (machine) => machine.gauge || "–" },
+            {
+              key: "needles",
+              label: t("needles"),
+              cell: ({ needles }) => (needles === null ? "–" : format.number(needles)),
+            },
+            {
+              key: "carriers",
+              label: t("carriers"),
+              cell: (machine) => machine.yarn_carriers ?? "–",
+            },
             {
               key: "state",
               label: t("state"),

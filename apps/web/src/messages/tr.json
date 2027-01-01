@@ -17,7 +17,8 @@
     "invalidEmail": "ad@example.com gibi bir e-posta adresi yazın.",
     "mismatch": "İki şifre birbirinden farklı.",
     "required": "Bu alanı doldurun.",
-    "passwordLength": "12 ile 128 karakter arasında yazın."
+    "passwordLength": "12 ile 128 karakter arasında yazın.",
+    "wholeNumber": "1 ile 5000 arasında bir tam sayı yazın ya da boş bırakın."
   },
   "theme": {
     "label": "Tema",
@@ -400,7 +401,7 @@
   "machines": {
     "title": "Makineler",
     "text": "Fabrikanızdaki örgü makineleri. Bu listeyi firmadaki herkes görür.",
-    "unverified": "Makineler şimdilik yalnızca bir listedir. KNITOVA tasarımı makineye göre kontrol etmez ve makine dosyası üretmez.",
+    "unverified": "Tasarımlar, buraya girdiğiniz iğne ve mekik sayısına göre kontrol edilir. KNITOVA bu sayıları doğrulamaz, makinenin diğer sınırlarına bakmaz ve makine dosyası üretmez.",
     "add": "Makine ekle",
     "addText": "Bilgileri makine etiketinden yazın. Bilmediğinizi boş bırakın.",
     "name": "Ad",
@@ -422,7 +423,11 @@
     "changed": "{name} değiştirildi.",
     "removeTitle": "{name} kaldırılsın mı?",
     "removeText": "Makine, firmadaki herkesin listesinden kalkar.",
-    "removeConfirm": "Makineyi kaldır"
+    "removeConfirm": "Makineyi kaldır",
+    "needles": "İğne sayısı",
+    "needlesHint": "İsteğe bağlı. Bir yatakta, tek kumaş parçası için kullanılabilen iğneler",
+    "carriers": "Mekik sayısı",
+    "carriersHint": "İsteğe bağlı. Yalnızca kumaş için boşta olanları sayın"
   },
   "team": {
     "title": "Ekip",
@@ -664,7 +669,18 @@
       "yarnsLocked": "Resmi ya da renk sayısını değiştirmek için iplik bilgilerini kaldırın.",
       "removeYarns": "İplik bilgilerini kaldır",
       "removeYarnsTitle": "Bütün iplik bilgileri kaldırılsın mı?",
-      "removeYarnsText": "Bu motifin iplik adları, kodları ve ekran renkleri silinir. Kayıtlı sürümlerde kalır."
+      "removeYarnsText": "Bu motifin iplik adları, kodları ve ekran renkleri silinir. Kayıtlı sürümlerde kalır.",
+      "machine": "Makine",
+      "machineText": "İlmeklerin ve renklerin sığıp sığmadığına bakar. Tasarımla birlikte kaydedilir.",
+      "machineChoice": "Örüleceği makine",
+      "machinesFailed": "Makine listesi yüklenemedi.",
+      "machineKept": "{name} (eski bilgiler)",
+      "machineChanged": "Bu makine listede değiştirilmiş ya da listeden kaldırılmış. Tasarım eski bilgileri kullanır; yenilerini almak için makineyi yeniden seçin.",
+      "machineNumbers": "İncelik: {gauge}, iğne: {needles}, mekik: {carriers}",
+      "noNumbers": "İğne ve mekik sayısı girilmemiş, ikisi de kontrol edilmez.",
+      "noNeedles": "İğne sayısı girilmemiş, kontrol edilmez.",
+      "noCarriers": "Mekik sayısı girilmemiş, kontrol edilmez.",
+      "openMachines": "Makineleri aç"
     },
     "outdated": "Bu sayfa açıkken {author} yeni bir sürüm kaydetti (sürüm {number}).",
     "outdatedChanges": "Sizin değişiklikleriniz henüz kaydedilmedi.",

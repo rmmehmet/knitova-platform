@@ -52,6 +52,7 @@ export function EntityForm<Values extends FieldValues>({
     const error = formState.errors[name];
     if (!error) return undefined;
     if (error.message === "passwordLength") return t("passwordLength");
+    if (error.message === "wholeNumber") return t("wholeNumber");
     if (error.type === "invalid_format") return t("invalidEmail");
     if (error.type === "custom") return t("mismatch");
     return t("required");

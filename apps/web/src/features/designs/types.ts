@@ -25,6 +25,14 @@ export type MotifYarn = {
   display_hex?: string;
 };
 
+/** A machine as the company described it when it was chosen. Nothing in it is verified. */
+export type MachineLimits = {
+  name: string;
+  gauge?: string;
+  needles?: number;
+  yarn_carriers?: number;
+};
+
 /** The settings file of the pipeline package, as JSON. */
 export type BeanieSettings = {
   title: string;
@@ -52,7 +60,11 @@ export type BeanieSettings = {
     color: number;
     shaping?: { stitch_change: number; description: string };
   }[];
-  limits?: { max_colors_per_row?: number; max_float_stitches?: number };
+  limits?: {
+    max_colors_per_row?: number;
+    max_float_stitches?: number;
+    machine?: MachineLimits;
+  };
 };
 
 export type DesignStatus = "draft" | "in_review" | "approved";

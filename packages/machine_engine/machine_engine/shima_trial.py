@@ -13,6 +13,8 @@ knitted. What the samples do not show is refused, except for these guesses:
 The samples show no cast-on, waste yarn or bind-off, so these are missing here.
 """
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import batched
@@ -62,6 +64,19 @@ class TrialFiles:
     program: str
     knit_data: str
     dot_pattern: str
+
+    def by_name(self) -> dict[str, bytes]:
+        return {
+            f"{self.program}.000": self.knit_data.encode("ascii"),
+            f"{self.program}.DOT": self.dot_pattern.encode("ascii"),
+        }
+
+
+def program_name(title: str) -> str:
+    """A name in plain capital letters that says it is a trial."""
+    plain = unicodedata.normalize("NFD", title.replace("ı", "i"))
+    plain = "".join(letter for letter in plain if not unicodedata.combining(letter)).upper()
+    return "TRIAL_" + (re.sub(r"[^A-Z0-9]+", "_", plain)[:30].strip("_") or "DESIGN")
 
 
 def trial_files(pattern: BeaniePattern, settings: TrialSettings) -> TrialFiles:

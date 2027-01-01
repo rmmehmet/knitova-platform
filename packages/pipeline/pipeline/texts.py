@@ -83,7 +83,7 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             "Başlangıç, atık iplik ve bitiş sıraları yok. Makineye vermeyin; önce KnitPaint'te "
             "açıp teknisyenle kontrol edin."
         ),
-        trial_refused="Makine deneme dosyası yazılamadı, paket de yazılmadı: {reason}",
+        trial_refused="Hiçbir dosya yazılmadı. Makine deneme dosyası üretilemiyor: {reason}",
         trial_reasons={
             Unsupported.JACQUARD: "örnek dosyalar jakarın nasıl yazıldığını göstermiyor.",
             Unsupported.SEVERAL_COLORS: "örnek dosyalar birden fazla rengi göstermiyor.",
@@ -151,7 +151,7 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             "Cast-on, waste yarn and bind-off are missing. Do not send it to a machine; open it "
             "in KnitPaint first and check it with a technician."
         ),
-        trial_refused="No machine trial file and no package were written: {reason}",
+        trial_refused="No file was written. A machine trial file is not possible: {reason}",
         trial_reasons={
             Unsupported.JACQUARD: "the sample files do not show how jacquard is written.",
             Unsupported.SEVERAL_COLORS: "the sample files do not show several colours.",

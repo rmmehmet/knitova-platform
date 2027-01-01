@@ -1,7 +1,6 @@
 """The command-line tool: one settings file in, one handoff package out."""
 
 import argparse
-import re
 import sys
 import tomllib
 from collections.abc import Iterator, Sequence
@@ -22,6 +21,7 @@ from machine_engine.shima_trial import (
     TrialFiles,
     TrialSettings,
     UnsupportedPatternError,
+    program_name,
     trial_files,
 )
 from pipeline.build import BuildResult, SectionSize, build_beanie
@@ -142,7 +142,7 @@ def _trial(pattern: BeaniePattern, values: list[int] | None, name: str) -> Trial
         return None
     gauge, carrier, speed, stitch_length = values
     settings = TrialSettings(
-        program=_program(name),
+        program=program_name(name),
         gauge=gauge,
         carrier=carrier,
         speed=speed,
@@ -151,16 +151,11 @@ def _trial(pattern: BeaniePattern, values: list[int] | None, name: str) -> Trial
     return trial_files(pattern, settings)
 
 
-def _program(name: str) -> str:
-    return "TRIAL_" + re.sub(r"[^A-Z0-9]+", "_", name.upper())[:30]
-
-
 def _write_trial(files: TrialFiles, folder: Path) -> None:
-    name = files.program
     try:
         folder.mkdir(exist_ok=True)
-        (folder / f"{name}.000").write_bytes(files.knit_data.encode("ascii"))
-        (folder / f"{name}.DOT").write_bytes(files.dot_pattern.encode("ascii"))
+        for name, data in files.by_name().items():
+            (folder / name).write_bytes(data)
     except OSError as error:
         raise SettingsError(Problem.OUTPUT_FAILED, folder=folder, detail=error.strerror) from error
 

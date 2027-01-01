@@ -13,6 +13,7 @@ from machine_engine.shima_trial import (
     TrialSettings,
     Unsupported,
     UnsupportedPatternError,
+    program_name,
     trial_files,
 )
 
@@ -131,3 +132,17 @@ def test_what_the_samples_do_not_show_is_refused(
 def test_unusable_settings(change: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         TrialSettings.model_validate(SETTINGS.model_dump() | change)
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Düz bere (kışlık)", "TRIAL_DUZ_BERE_KISLIK"),
+        ("İĞNE ../x", "TRIAL_IGNE_X"),
+        ("帽子", "TRIAL_DESIGN"),
+        ("a" * 80, "TRIAL_" + "A" * 30),
+    ],
+)
+def test_program_names_are_plain(title: str, expected: str) -> None:
+    assert program_name(title) == expected
+    assert SETTINGS.model_validate(SETTINGS.model_dump() | {"program": expected})

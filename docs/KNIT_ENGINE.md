@@ -69,11 +69,14 @@ Each message has a code, severity, location, plain explanation and suggested fix
 | Isolated stitches: no neighbour of the same colour | Always checked |
 | Repeat divides the width | Structure parameters |
 | Gauge is estimated, not confirmed | Provenance |
-| Fits needle count and carriers | Verified machine profile only |
+| Stitches fit the needles; colours fit the yarn carriers | Numbers the company entered for the chosen machine (D-026) |
+| Every other limit of the machine | Verified machine profile only |
 
 A float is the gap between two uses of a colour in a row. In a flat section, stitches before the first use and after the last use are not counted. If the user gives no limit, that check is reported as **not checked**. These rules still need a technician's review.
 
-Without a verified machine profile, machine checks report **not checked**, never **passed**.
+**Needles** are those of one bed that one piece of fabric can use. Stitches are counted with the seam stitches of both sides. A flat plain or jacquard section that needs more is an error. A seamless section or a rib can use both beds: up to twice the number is a warning for the technician, more is an error. **Carriers:** every colour used in the pattern needs one; more colours than carriers is an error. Waste, draw and elastic yarns are not counted. These rules also need a technician's review.
+
+A number that is not entered is reported as **not checked**. Without a verified machine profile, the other machine limits report **not checked**, never **passed**.
 
 ## Test priorities
 Rounding and repeats, orientation, colour mapping, float detection at edges, schema round trips, repeatability, and property tests such as "resizing never introduces a colour outside the palette".

@@ -19,7 +19,7 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `PATCH`, `DELETE /companies/{id}/members/{user_id}` | Change a role; remove a member |
 | `GET`, `POST /companies/{id}/invitations`, `DELETE …/{invitation_id}` | Open invitations; invite an address; cancel. The secret of the link is returned once |
 | `POST /invitations/accept` | Join with the link, signed in with the invited address |
-| `GET`, `POST /companies/{id}/machines`, `PATCH`, `DELETE …/{machine_id}` | The machines as the company describes them; not verified |
+| `GET`, `POST /companies/{id}/machines`, `PATCH`, `DELETE …/{machine_id}` | The machines as the company describes them, with optional `needles` and `yarn_carriers`; not verified. A design keeps a copy in `limits.machine` |
 | `GET /companies/{id}/activity?before=` | Who did what, newest first, 50 at a time; `next` starts the following page. Changes to people and roles only for Owner and Admin (D-015) |
 | `GET`, `POST /companies/{id}/projects`, `PATCH`, `DELETE …/{project_id}` | Projects; deleting one deletes its designs |
 | `GET`, `POST /companies/{id}/designs`, `GET`, `DELETE …/{design_id}` | Designs with their newest version |

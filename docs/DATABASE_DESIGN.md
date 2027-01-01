@@ -20,7 +20,7 @@
 | `reviews` | Review steps of a design: version, new status, note and author. Never changed (D-020) |
 | `ai_requests` | Requests to the language model: person, time, model, prompt version, token counts and result. Never the description (D-022) |
 | `machine_profiles` | Verified global specifications with sources |
-| `machines` | A company's own machine, as its people describe it; not verified |
+| `machines` | A company's own machine, as its people describe it, with needles and yarn carriers when known; not verified |
 | `jobs` | Background work and status |
 | `exports` | Files made from one design version, with validation level |
 | `production_runs` | Samples and production results |

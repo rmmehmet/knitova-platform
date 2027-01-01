@@ -13,7 +13,7 @@ Each phase starts only after the product owner approves it. No dates are given b
 | **6. Mobile** | Android and iOS app on the same API | Approved for store release |
 | **7. Expansion** | More products, machines and simulation | Defined later |
 
-The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine. Accounts, companies, roles, invitations, projects, saved designs, motif corrections, yarn details, review notes, reference photos, machines, activity and the admin panel are real; no invented examples are left.
+The web interface already shows the screens of Phases 2 and 3. The design screen calculates with the Knit Engine. Accounts, companies, roles, invitations, projects, saved designs, motif corrections, yarn details, review notes, reference photos, machines with a check of needles and yarn carriers, activity and the admin panel are real; no invented examples are left.
 
 Open in Phases 2 and 3, each waiting for an answer from outside: sending e-mails (O-013), verified machine profiles (O-001), and a designer correcting one real pattern. User-marked photo regions came with the photo analysis, because marking alone would do nothing.
 

@@ -54,8 +54,8 @@ def calculate_panel_size(request: PanelRequest, gauge: Gauge) -> PanelSize:
     """
     stitches = _count("width_mm", request.width_mm, gauge.wales_per_10cm, request.stitch_multiple)
     rows = _count("height_mm", request.height_mm, gauge.courses_per_10cm, request.row_multiple)
-    width_mm = _length_mm(stitches, gauge.wales_per_10cm)
-    height_mm = _length_mm(rows, gauge.courses_per_10cm)
+    width_mm = length_mm(stitches, gauge.wales_per_10cm)
+    height_mm = length_mm(rows, gauge.courses_per_10cm)
 
     return PanelSize(
         stitches=stitches,
@@ -68,19 +68,20 @@ def calculate_panel_size(request: PanelRequest, gauge: Gauge) -> PanelSize:
     )
 
 
-def _count(field: str, length_mm: Decimal, per_10cm: Decimal, multiple: int) -> int:
-    whole = round_half_up(length_mm * per_10cm / _GAUGE_LENGTH_MM)
+def _count(field: str, requested_mm: Decimal, per_10cm: Decimal, multiple: int) -> int:
+    whole = round_half_up(requested_mm * per_10cm / _GAUGE_LENGTH_MM)
     count = round_half_up(Decimal(whole) / multiple) * multiple
     if count == 0:
-        smallest_mm = _length_mm(multiple, per_10cm)
+        smallest_mm = length_mm(multiple, per_10cm)
         raise DimensionError(
-            f"{field} is too small: {length_mm} mm was requested, "
+            f"{field} is too small: {requested_mm} mm was requested, "
             f"but one repeat of {multiple} needs {smallest_mm} mm."
         )
     return count
 
 
-def _length_mm(count: int, per_10cm: Decimal) -> Decimal:
+def length_mm(count: int, per_10cm: Decimal) -> Decimal:
+    """Return the length of a number of stitches or rows, to 0.01 mm."""
     exact = Decimal(count * _GAUGE_LENGTH_MM) / per_10cm
     return exact.quantize(_SIZE_PRECISION_MM, rounding=ROUND_HALF_UP)
 

@@ -21,6 +21,7 @@ from knitova_api.companies.routes import router as companies
 from knitova_api.config import settings
 from knitova_api.designs.photos import router as photos
 from knitova_api.designs.projects import router as projects
+from knitova_api.designs.proposals import router as proposals
 from knitova_api.designs.routes import router as designs
 from knitova_api.errors import ApiError, api_error, invalid_request
 from knitova_api.platform.routes import router as platform
@@ -38,6 +39,7 @@ for router in (
     projects,
     designs,
     photos,
+    proposals,
     platform,
 ):
     app.include_router(router)

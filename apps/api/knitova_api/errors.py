@@ -24,6 +24,10 @@ Code = Literal[
     "photo_unusable",
     "photo_too_large",
     "too_many_photos",
+    "ai_not_configured",
+    "ai_limit_reached",
+    "ai_unavailable",
+    "ai_invalid_reading",
 ]
 
 

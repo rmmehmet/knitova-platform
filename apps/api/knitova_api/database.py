@@ -201,6 +201,21 @@ assets = Table(
     _time("created_at", default=True),
 )
 
+# Never the description itself.
+ai_requests = Table(
+    "ai_requests",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("company_id", ForeignKey("companies.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", ForeignKey("users.id"), nullable=False),
+    _time("at", default=True),
+    Column("prompt_version", Text, nullable=False),
+    Column("result", Text, nullable=False),
+    Column("model", Text),
+    Column("input_tokens", Integer),
+    Column("output_tokens", Integer),
+)
+
 
 @cache
 def _engine() -> Engine:

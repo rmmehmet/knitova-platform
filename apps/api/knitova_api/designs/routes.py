@@ -262,6 +262,8 @@ def package(
     data = zip_package(
         DesignInput(settings=version.settings, motif_base64=version.motif_base64, language=language)
     )
+    with as_member(user_id, company_id, Permission.EXPORT_DESIGNS) as (connection, _):
+        record(connection, company_id, user_id, Kind.PACKAGE_DOWNLOADED, version.settings["title"])
     return Response(
         data,
         media_type="application/zip",

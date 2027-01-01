@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy import (
     JSON,
     BigInteger,
+    Boolean,
     Column,
     DateTime,
     ForeignKey,
@@ -67,6 +68,21 @@ email_tokens = Table(
     Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
     Column("purpose", Text, nullable=False),
     _time("expires_at"),
+)
+# The application reads this table. Only `platform_admin.py` changes it.
+platform_admins = Table(
+    "platform_admins",
+    metadata,
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    _time("added_at", default=True),
+)
+logins = Table(
+    "logins",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), index=True),
+    _time("at", default=True),
+    Column("worked", Boolean, nullable=False),
 )
 attempts = Table(
     "attempts",

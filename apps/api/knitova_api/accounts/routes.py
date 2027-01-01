@@ -20,9 +20,10 @@ from knitova_api.accounts.security import (
     use_link,
 )
 from knitova_api.config import settings
-from knitova_api.database import email_tokens, sessions, transaction, users
+from knitova_api.database import email_tokens, logins, sessions, transaction, users
 from knitova_api.errors import ApiError
 from knitova_api.fields import Address, Name, NewPassword
+from knitova_api.platform.access import is_platform_admin
 
 router = APIRouter(prefix="/api/v1", tags=["accounts"])
 
@@ -64,6 +65,7 @@ class Me(BaseModel):
     id: UUID
     name: str
     email: str
+    platform_admin: bool
 
 
 @router.post("/auth/register", status_code=202)
@@ -106,7 +108,15 @@ def login(body: Login, response: Response) -> None:
     limit("login", body.email, MOST_LOGINS)
     with transaction() as connection:
         user = connection.execute(select(users).where(users.c.email == body.email)).one_or_none()
-    if not password_matches(user.password_hash if user else None, body.password.get_secret_value()):
+    right = password_matches(user.password_hash if user else None, body.password.get_secret_value())
+    worked = bool(right and user and user.confirmed_at)
+    # Also for an unknown address, without the address: the answer must not take less time.
+    with transaction() as connection:
+        # The application may add rows, not read them, so it does not ask for the new number.
+        connection.execute(
+            insert(logins).values(user_id=user.id if user else None, worked=worked).inline()
+        )
+    if not right:
         raise ApiError(401, "wrong_login")
     assert user
     if not user.confirmed_at:
@@ -166,7 +176,8 @@ def reset(body: Reset) -> None:
 def me(user_id: SignedIn) -> Me:
     with transaction() as connection:
         user = connection.execute(select(users).where(users.c.id == user_id)).one()
-    return Me(id=user.id, name=user.name, email=user.email)
+        admin = is_platform_admin(connection, user_id)
+    return Me(id=user.id, name=user.name, email=user.email, platform_admin=admin)
 
 
 @router.patch("/me")

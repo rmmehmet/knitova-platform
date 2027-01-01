@@ -32,6 +32,7 @@ class Kind(StrEnum):
     DESIGN_APPROVED = "design_approved"
     DESIGN_RETURNED = "design_returned"
     DESIGN_DELETED = "design_deleted"
+    PACKAGE_DOWNLOADED = "package_downloaded"
     PHOTO_ADDED = "photo_added"
     PHOTO_REMOVED = "photo_removed"
     MACHINE_ADDED = "machine_added"

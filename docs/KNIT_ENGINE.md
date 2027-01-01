@@ -27,13 +27,16 @@ Stitches are usually not square. An image must be resampled using the stitch pro
 ## Design IR, draft 0
 | Field | Meaning |
 |---|---|
-| `schema_version`, `engine_version` | Reproducibility |
-| `gauge` | Wales and courses per 10 cm, with source |
+| `schema_version` | Version of this format; unknown versions are rejected |
+| `construction` | `flat_seamed` or `seamless` |
+| `seam_stitches_per_side` | Extra stitches for the seam, not in the grid |
 | `palette` | Colour index, display colour, optional yarn reference |
-| `sections` | Ordered from cast-on: cuff, body, crown |
+| `sections` | In knitting order: optional cuff, one body, any number of crown sections |
+| `sections[].gauge` | Wales and courses per 10 cm, with source; separate for each section because structures differ in density |
 | `sections[].structure` | For example rib or jacquard, with parameters |
 | `sections[].cells` | Row-major grid of colour indices |
-| `provenance` | Source image hashes and settings |
+| `sections[].shaping_from_previous` | Stated change in width from the previous section |
+| `engine_version`, `provenance` | Not implemented yet: engine version, source image hashes and settings |
 
 **Construction:** `flat_seamed` or `seamless`. In a seamless section the last column is next to the first, so floats and motifs continue across the edge. In a flat section they stop there.
 

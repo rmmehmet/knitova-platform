@@ -27,6 +27,7 @@
 | D-020 | 2027-01-01 | Each review step keeps a note with its version. A return needs a reason; sending and approving may have a note | Every note belongs to a step and is never changed. There is no free conversation; it can be added later. |
 | D-021 | 2027-01-01 | The admin panel only shows companies, people, counts, activity and logins. Companies are not suspended. Only a command on the server makes a platform admin | The work of a company stays private, and no web request can give this access. Suspending can be added later. |
 | D-022 | 2027-01-01 | Claude (`claude-opus-5-6`) reads typed descriptions, for now. It sits behind an interface, and a free model that runs by itself is looked at later. No key is entered until the product owner decides about paying | The feature is complete and sends nothing until then, so its quality with a real model is not measured yet. Only the description leaves our server; the provider keeps it for 30 days. Photos need their own decision. |
+| D-023 | 2027-01-01 | A free model can read descriptions on our own computer through Ollama: `llama3.1:8b`, which was already installed. When both are set up, it is used instead of Claude | No cost per request, and the description does not leave the computer. It is slower and makes mistakes, so the user still accepts each value. Other models can be measured with `evaluate_ai.py`. |
 
 ## Architecture baseline (accepted 2026-12-26)
 | ID | Decision | Main alternative |
@@ -46,6 +47,7 @@
 | O-004 | A shareable sample program with photos and gauge | Phase 1 acceptance test |
 | O-005 | A technician to review patterns and knit samples | Phase 1 completion |
 | O-008 | AI provider in the long term: pay for Claude, or run a free model (D-022). Data terms for customer descriptions, and for photos | Using descriptions with real customers; photo analysis by a provider |
+| O-014 | Licence of the free model. Llama 3.1 has its own community licence, which asks among other things for a visible "Built with Llama"; the full text must be checked. Also where the model runs for customers, because it needs a graphics card | Offering the free model to customers |
 | O-009 | Legal position on creating SHIMA SEIKI files | Phase 5 |
 | O-012 | Development database: the approved plan said Docker. Docker Desktop did not start on the current PC, so a separate local PostgreSQL server is used for now. Keep it, or return to Docker | Nothing; to be confirmed |
 | O-013 | E-mail provider. Messages are only written to `output/mail` until then | Public launch |

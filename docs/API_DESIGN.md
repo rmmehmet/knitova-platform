@@ -29,7 +29,7 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `POST …/{design_id}/versions`, `GET …/versions/{number}` | Save a version; read an earlier one |
 | `GET …/versions/{number}/package` | The handoff package of a saved version as a ZIP file |
 | `POST /companies/{id}/designs/preview` | Calculate without saving |
-| `GET`, `POST /companies/{id}/proposals` | Whether descriptions can be read; read one `description` into proposed settings, for people who edit designs. Nothing is saved in a design. 50 in 24 hours for each company (D-022) |
+| `GET`, `POST /companies/{id}/proposals` | Which `provider` reads descriptions (`local`, `claude` or null); read one `description` into proposed settings, for people who edit designs. Nothing is saved in a design. 50 in 24 hours for each company (D-022, D-023) |
 
 Errors have a stable `code`, and 422 also names the `fields`. Design settings that cannot be calculated return 422 with `messages`.
 

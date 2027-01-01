@@ -22,13 +22,20 @@ Phase 1 finds the product and motif automatically from one front photo, running 
 ## Language flow (Phase 4)
 Text → model → proposed Design Spec → schema and range checks → clarification for missing or conflicting values → user confirmation.
 
-This works on the design screen ("Describe in words"), once a key is entered:
-- The model returns each value with the words it is based on. A value whose words are not in the description is not proposed.
+This works on the design screen ("Describe in words"), once a local model or a key is set up:
+- The model returns each value with the words it is based on. A value whose words are not in the description is not proposed, and neither is a length or rib that differs from the figures in those words.
 - The model repeats sizes as stated. Our code converts a finished size to the open fabric: width × 2, and length × the number of layers, with the turn-up unfolded.
 - Values that are missing, contradictory, ambiguous or impossible are listed instead of guessed.
 - The user chooses the values. They enter the form and follow the normal calculation. A gauge stays `estimated`.
 
-**Not measured yet:** the tests use prepared answers. How well the model reads real descriptions is unknown until a key exists.
+**Measured on 2027-01-02** with the 14 invented `check` descriptions in `packages/ai_engine/evaluation`, on the development PC:
+
+| Model | Descriptions without a mistake | Values right | Missed | Wrong or invented | Usual time |
+|---|---|---|---|---|---|
+| `llama3.1:8b` | 10 of 14 | 35 of 38 | 1 | 4 | 18 s |
+| `mistral` (7B) | 3 of 14 | 19 of 38 | 14 | 6 | 16 s |
+
+Typical mistakes of `llama3.1:8b`: plain knitting that nobody stated, a rib read as plain, width and length mixed up, and a striped beanie read as one colour. The set is small and written by us, so it does not show how real descriptions are read. Claude was not measured.
 
 The model may not output stitch grids, needle operations or machine files, or mark a value as `user_confirmed`.
 
@@ -36,9 +43,10 @@ The model may not output stitch grids, needle operations or machine files, or ma
 Each value carries `value`, `unit`, `source` (`estimated`, `user_confirmed` or `default`) and optional `confidence`.
 
 ## Provider rules
-- The provider sits behind an interface. Claude is used for now (D-022); another one needs only a new class with the same `read` method.
-- Only the description is sent. The key is `KNITOVA_ANTHROPIC_API_KEY` in `.env`; keys of other programs are not used. Without it nothing is sent.
-- If the model declines by mistake, another Claude model of the same provider may answer.
+- The provider sits behind an interface. A free model on our own computer (D-023) is used when `KNITOVA_LOCAL_MODEL` names one, otherwise Claude (D-022). The design screen says which.
+- The local model is only reached at `127.0.0.1`. Ollama's cloud models are refused.
+- Claude receives only the description. The key is `KNITOVA_ANTHROPIC_API_KEY` in `.env`; keys of other programs are not used. Without a model and a key nothing is sent.
+- If Claude declines by mistake, another Claude model of the same provider may answer.
 - Customer images are sent only under agreed data-handling terms.
 - Record model, prompt version and cost per request, without logging private content.
 - Set usage limits per company.

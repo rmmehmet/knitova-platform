@@ -17,7 +17,7 @@ The web interface already shows the screens of Phases 2 and 3. The design screen
 
 Open in Phases 2 and 3, each waiting for an answer from outside: sending e-mails (O-013), verified machine profiles (O-001), and a designer correcting one real pattern. User-marked photo regions follow with the photo analysis, because marking alone would do nothing.
 
-Phase 4 has started: a typed description becomes proposed settings (D-022). It waits for a key and a test with real descriptions. Photo analysis has not started. Phase 5 waits for O-001, O-002, O-004 and O-009.
+Phase 4 has started: a typed description becomes proposed settings, read by a free local model (D-023) or Claude (D-022). It was measured with invented descriptions only. Photo analysis has not started and waits for suitable photos. Phase 5 waits for O-001, O-002, O-004 and O-009.
 
 Pilot use by a second company requires Phase 3. Machine-format research for Phase 5 can run alongside earlier phases.
 

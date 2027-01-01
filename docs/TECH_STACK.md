@@ -14,7 +14,7 @@ Exact versions are pinned when each component is first created.
 | Data | PostgreSQL | In use, local only |
 | Files | Private folder `.storage/` during development (D-016); S3-compatible storage | Folder in use; S3 before publication |
 | Jobs | Redis and Celery | Phase 3 |
-| Language model | Claude through the `anthropic` package, behind an interface (D-022) | Phase 4 |
+| Language model | `llama3.1:8b` through Ollama (D-023), or Claude through the `anthropic` package (D-022), behind one interface | Phase 4 |
 | Vision model | Not chosen | Phase 4 |
 | Mobile | React Native, Expo | Phase 6 |
 | Delivery | Docker, GitHub Actions | Checks from Phase 1; deployment later |
@@ -23,5 +23,5 @@ Exact versions are pinned when each component is first created.
 - **Python:** 3.12, in a project `.venv`.
 - **Package managers:** uv (Python, installed) and pnpm (JavaScript, run through `npx pnpm@12.31.0`). `uv.lock` and `pnpm-lock.yaml` pin exact versions.
 - **Canvas:** one shape per stitch may be slow on large grids. Test a single bitmap layer with interactive overlays first.
-- **Hosted models:** the development PC has 16 GB RAM, a laptop GPU and about 33 GB free disk, so hosting large models locally is impractical. Sending customer photos to a provider needs a data-handling review and customer consent.
+- **Hosted models:** the development PC has 16 GB RAM, a laptop GPU and about 33 GB free disk, so only small models run here: an 8B model needs 10 to 20 seconds for a description and most of the free memory. Sending customer photos to a provider needs a data-handling review and customer consent.
 - **Licences:** check every dependency's licence for commercial SaaS use before adding it.

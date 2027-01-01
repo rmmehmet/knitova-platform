@@ -2,7 +2,7 @@
 
 > **For agentic workers:** use superpowers:executing-plans. Write tests first. Never commit; give the product owner the commands and one message per task.
 
-**Status:** done, except a test with a real model, which needs a key (D-022).
+**Status:** done. Read by a free local model since D-023; Claude was never run, because it needs a key (D-022).
 
 **Changed while building:**
 - Out-of-range values and quotes that are not in the description are listed as `unclear` instead of failing the whole proposal.

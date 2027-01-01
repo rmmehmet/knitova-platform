@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen, login, companies, roles, team, invitations, projects, design versions, motif corrections, yarn details, review notes, reference photos, machines, the activity log and the admin panel are real (D-013 to D-021). What is left of Phases 2 and 3 waits for outside answers; see the roadmap. Phase 4 has started: the AI Engine turns a typed description into proposed settings (D-022), but no key is entered, so it was never run with a real model.
-- **Next:** to be chosen by the product owner: pay for Claude or try a free model that runs by itself (O-008). Also open: an example package with questions for a technician, to close Phase 1; photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen, login, companies, roles, team, invitations, projects, design versions, motif corrections, yarn details, review notes, reference photos, machines, the activity log and the admin panel are real (D-013 to D-021). What is left of Phases 2 and 3 waits for outside answers; see the roadmap. Phase 4 has started: the AI Engine turns a typed description into proposed settings with a free local model (D-023) or Claude (D-022). Claude has no key and was never run.
+- **Next:** photo analysis of plain beanies, the rest of Phase 4 (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`); it waits for suitable photos. Also open: an example package with questions for a technician, to close Phase 1. Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -82,6 +82,13 @@ Start the web interface at `http://localhost:3000` (two terminals):
 ```bash
 python start_api.py
 npx pnpm@12.31.0 --dir apps/web dev
+```
+
+Descriptions are read by the model that `KNITOVA_LOCAL_MODEL` in `.env` names; start Ollama first. Measure a model:
+
+```bash
+ollama serve
+python evaluate_ai.py llama3.1:8b
 ```
 
 Open the admin panel (`/admin`) to an existing account, or close it again with `remove`:

@@ -14,15 +14,16 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from handoff.content import build_content, height_mm
 from handoff.grid_image import section_png
-from handoff.package import write_package
+from handoff.package import ExportBlockedError, write_package
 from handoff.texts import TEXTS, Language
 from knit_engine.pattern import BeaniePattern
 from knit_engine.section import SectionKind
 from knit_engine.sizing import length_mm
 from knit_engine.validation import Severity, validate_pattern
+from machine_engine.shima_trial import TrialSettings, program_name, trial_files
 from pipeline.build import BuildResult, build_beanie
 from pipeline.settings import BeanieSettings
-from pipeline.texts import Problem, SettingsError
+from pipeline.texts import COMMAND_TEXTS, Problem, SettingsError
 from vision_engine.image_input import ImageInputError, load_image
 
 _MAX_MOTIF_BASE64 = 7_000_000  # About 5 MB of image data; a protective limit.
@@ -172,6 +173,31 @@ def zip_package(request: DesignInput) -> bytes:
         with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
             for path in sorted(folder.iterdir()):
                 archive.write(path, path.name)
+    return buffer.getvalue()
+
+
+def zip_machine_trial(
+    request: DesignInput, *, gauge: int, carrier: int, speed: int, stitch_length: int
+) -> bytes:
+    """Return untested machine files as one zip file, with a warning beside them."""
+    settings, result = _build(request)
+    report = validate_pattern(result.pattern, settings.limits)
+    if not report.can_export:
+        raise ExportBlockedError(report)
+    trial = TrialSettings(
+        program=program_name(settings.title),
+        gauge=gauge,
+        carrier=carrier,
+        speed=speed,
+        stitch_length=stitch_length,
+    )
+    files = trial_files(result.pattern, trial).by_name()
+    warning = COMMAND_TEXTS[request.language].trial_warning
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("NOT-TESTED.txt", warning + "\n")
+        for name, data in files.items():
+            archive.writestr(name, data)
     return buffer.getvalue()
 
 

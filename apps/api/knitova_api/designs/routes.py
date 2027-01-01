@@ -3,10 +3,10 @@
 import base64
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
@@ -19,6 +19,7 @@ from knitova_api.calculation import (
     DesignPreview,
     calculate_preview,
     check,
+    zip_machine_trial,
     zip_package,
 )
 from knitova_api.companies.access import as_member
@@ -28,6 +29,8 @@ from knitova_api.database import design_versions, designs, projects, reviews, us
 from knitova_api.designs.photos import photos_of, remove_files
 from knitova_api.errors import ApiError
 from knitova_api.fields import OptionalText
+
+_MachineValue = Annotated[int, Query(ge=1, le=999)]
 
 router = APIRouter(prefix="/api/v1/companies/{company_id}/designs", tags=["designs"])
 
@@ -268,6 +271,40 @@ def package(
         data,
         media_type="application/zip",
         headers={"Content-Disposition": 'attachment; filename="knitova-package.zip"'},
+    )
+
+
+@router.get("/{design_id}/versions/{number}/machine-trial", response_class=Response)
+def machine_trial(
+    company_id: UUID,
+    design_id: UUID,
+    number: int,
+    user_id: SignedIn,
+    gauge: _MachineValue,
+    carrier: _MachineValue,
+    speed: _MachineValue,
+    stitch_length: _MachineValue,
+    language: Language = Language.EN,
+) -> Response:
+    """Untested machine files of a saved version as one zip file. Not a machine program."""
+    with as_member(user_id, company_id, Permission.EXPORT_DESIGNS) as (connection, _):
+        version = _version(connection, company_id, design_id, number)
+    data = zip_machine_trial(
+        DesignInput(
+            settings=version.settings, motif_base64=version.motif_base64, language=language
+        ),
+        gauge=gauge,
+        carrier=carrier,
+        speed=speed,
+        stitch_length=stitch_length,
+    )
+    title = version.settings["title"]
+    with as_member(user_id, company_id, Permission.EXPORT_DESIGNS) as (connection, _):
+        record(connection, company_id, user_id, Kind.MACHINE_TRIAL_DOWNLOADED, title)
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="knitova-machine-trial.zip"'},
     )
 
 

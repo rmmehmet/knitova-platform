@@ -14,6 +14,8 @@ from test_calculation import EXAMPLES, request
 from knitova_api.companies.permissions import ALLOWED, Permission, Role
 from knitova_api.database import transaction
 
+MACHINE_VALUES = "gauge=12&carrier=3&speed=1&stitch_length=10"
+
 
 class Workspace:
     """The projects and designs of one company, seen by one person."""
@@ -213,6 +215,8 @@ def test_what_each_role_may_do(person: Person, database: Engine, role: Role) -> 
     assert work.call("POST", "/designs/preview", request("plain.toml")).status_code == 200
     answer = work.call("GET", f"{address}/versions/1/package")
     assert answer.status_code == expect(Permission.EXPORT_DESIGNS, 200)
+    answer = work.call("GET", f"{address}/versions/1/machine-trial?{MACHINE_VALUES}")
+    assert answer.status_code == expect(Permission.EXPORT_DESIGNS, 200)
 
     edit = Permission.EDIT_DESIGNS
     assert work.call("POST", "/projects", {"name": "X"}).status_code == expect(edit, 201)
@@ -256,6 +260,7 @@ def test_other_companies_and_signed_out_people(person: Person, visitor: Any) -> 
         ("POST", f"{address}/versions", plain | {"parent": 1}),
         ("GET", f"{address}/versions/1", None),
         ("GET", f"{address}/versions/1/package", None),
+        ("GET", f"{address}/versions/1/machine-trial?{MACHINE_VALUES}", None),
     ]
     own = found(berk, "B")
     for method, path, body in calls:

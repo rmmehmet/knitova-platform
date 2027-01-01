@@ -26,6 +26,7 @@ from knitova_api.designs.proposals import router as proposals
 from knitova_api.designs.routes import router as designs
 from knitova_api.errors import ApiError, api_error, invalid_request
 from knitova_api.platform.routes import router as platform
+from machine_engine.shima_trial import UnsupportedPatternError
 from pipeline.problems import setting_problems
 from pipeline.texts import COMMAND_TEXTS, SettingsError
 
@@ -87,6 +88,12 @@ async def _export_blocked(request: Request, error: ExportBlockedError) -> JSONRe
     return _problem([COMMAND_TEXTS[language].not_written, *problems])
 
 
+@app.exception_handler(UnsupportedPatternError)
+async def _unsupported(request: Request, error: UnsupportedPatternError) -> JSONResponse:
+    texts = COMMAND_TEXTS[await _language(request)]
+    return _problem([texts.trial_refused.format(reason=texts.trial_reasons[error.reason])])
+
+
 def _problem(messages: list[str]) -> JSONResponse:
     return JSONResponse({"messages": messages}, status_code=422)
 
@@ -95,5 +102,7 @@ async def _language(request: Request) -> Language:
     """From the address, or from the request itself."""
     if asked := request.query_params.get("language"):
         return Language(asked)
+    if request.method == "GET":  # Without a body.
+        return Language.EN
     body = await request.json()
     return Language(body.get("language", Language.EN))

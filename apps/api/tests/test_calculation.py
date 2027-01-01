@@ -1,4 +1,5 @@
 import base64
+import json
 import tomllib
 from io import BytesIO
 from pathlib import Path
@@ -124,3 +125,51 @@ def test_motif_without_a_usable_image(client: TestClient, image: str | None) -> 
 def test_other_hosts_are_refused(visitor: Any) -> None:
     assert visitor().get("/api/v1/health", headers={"host": "evil.example"}).status_code == 400
     assert visitor().get("/api/v1/health").json() == {"status": "ok"}
+
+
+def test_preview_returns_the_motif_for_editing(client: TestClient) -> None:
+    motif = client.post("designs/preview", json=request("motif.toml")).json()["motif"]
+
+    assert motif["colors"] == ["#F4F1EA", "#1B2A49", "#B3202A"]
+    assert {len(row) for row in motif["rows"]} == {25}
+    assert set("".join(motif["rows"])) == set("012")
+    assert motif["image_rows"] == len(motif["rows"])
+    assert motif["width_mm"] == 125
+    assert client.post("designs/preview", json=request("plain.toml")).json()["motif"] is None
+
+
+def test_corrections_are_saved_and_reach_the_package(client: TestClient) -> None:
+    body = request("motif.toml")
+    motif = client.post("designs/preview", json=body).json()["motif"]
+    rows = list(motif["rows"])
+    new = "2" if rows[3][:1] != "2" else "1"
+    rows[3] = new * 3 + rows[3][3:]
+    grid = {"colors": motif["colors"], "rows": rows}
+    body["settings"]["motif"]["grid"] = grid
+
+    project = client.post("projects", json={"name": "P"}).json()["id"]
+    design = client.post("designs", json=body | {"project_id": project}).json()
+    package = client.get(f"designs/{design['id']}/versions/1/package")
+
+    assert design["latest"]["settings"]["motif"]["grid"] == grid
+    assert client.post("designs/preview", json=body).json()["motif"]["rows"] == rows
+    with ZipFile(BytesIO(package.content)) as files:
+        pattern = json.loads(files.read("design.json"))
+    cells = find_body_cells(pattern)
+    for start in (0, 25):  # The first repeats.
+        assert cells[3][start : start + 25] == [int(cell, 16) for cell in rows[3]]
+
+
+def find_body_cells(document: dict[str, Any]) -> Any:
+    pattern = document.get("pattern", document)
+    return next(part["cells"] for part in pattern["sections"] if part["kind"] == "body")
+
+
+def test_wrong_corrections_are_explained(client: TestClient) -> None:
+    body = request("motif.toml")
+    body["settings"]["motif"]["grid"] = {"colors": ["#FFFFFF"], "rows": ["01"]}
+
+    answer = client.post("designs/preview", json=body)
+
+    assert answer.status_code == 422
+    assert "motif.grid" in answer.text

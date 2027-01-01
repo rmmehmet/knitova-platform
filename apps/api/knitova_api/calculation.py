@@ -77,6 +77,16 @@ class DifferenceView(BaseModel):
     height_mm: float
 
 
+class MotifView(BaseModel):
+    """One motif for the editor, written like `motif.grid` in the settings."""
+
+    colors: list[str]
+    rows: list[str]
+    image_rows: int
+    width_mm: float
+    height_mm: float
+
+
 class DesignPreview(BaseModel):
     """Everything the design screen shows. Sections are in knitting order."""
 
@@ -87,6 +97,7 @@ class DesignPreview(BaseModel):
     differences: list[DifferenceView]
     leftover_stitches: int
     leftover_rows: int
+    motif: MotifView | None
     problems: list[ProblemView]
     not_checked: list[str]
     can_export: bool
@@ -127,6 +138,7 @@ def calculate_preview(request: DesignInput) -> DesignPreview:
         ],
         leftover_stitches=result.leftover_stitches,
         leftover_rows=result.leftover_rows,
+        motif=_motif_view(result, settings),
         problems=[
             ProblemView(
                 severity=message.severity,
@@ -173,6 +185,19 @@ def _motif(settings: BeanieSettings, request: DesignInput) -> NDArray[np.uint8] 
         return load_image(data).pixels
     except (binascii.Error, ImageInputError) as error:
         raise SettingsError(Problem.IMAGE_UNUSABLE, path=settings.motif.image) from error
+
+
+def _motif_view(result: BuildResult, settings: BeanieSettings) -> MotifView | None:
+    if not result.motif:
+        return None
+    grid, gauge = result.motif.grid, settings.body.gauge
+    return MotifView(
+        colors=list(grid.colors_hex),
+        rows=["".join(f"{cell:x}" for cell in row) for row in grid.cells],
+        image_rows=result.motif.image_rows,
+        width_mm=float(length_mm(len(grid.cells[0]), gauge.wales_per_10cm)),
+        height_mm=float(length_mm(len(grid.cells), gauge.courses_per_10cm)),
+    )
 
 
 def _lines(pattern: BeaniePattern) -> list[LineView]:

@@ -5,7 +5,7 @@ Each phase starts only after the product owner approves it. No dates are given b
 | Phase | Result | Done when |
 |---|---|---|
 | **0. Foundation** | Repository and documents | Documents approved |
-| **1. Prove the core** | Photo → automatic motif extraction → stitch grid → validation → handoff package | A technician confirms the package is a usable starting point |
+| **1. Prove the core** | Photo → stitch grid, for plain beanies first, then with automatic motif extraction → validation → handoff package | A technician confirms the package is a usable starting point |
 | **2. Pattern editor** | Information architecture and design system for approval, then the web editor: colours, resize, zoom, undo, and user-marked photo regions analysed separately | A designer corrects a real pattern without outside tools |
 | **3. Accounts and companies** | Login, roles, projects, uploads, versions, audit log | Tests prove one company cannot reach another's data |
 | **4. AI assistance** | Multi-photo analysis and natural-language Design Spec | Measured improvement over manual entry on an agreed test set |

@@ -15,6 +15,8 @@ From one real beanie photo, produce a handoff package that a technician accepts 
 ## Beanie scope
 Beanies in general (D-006): flat-knitted with a seam, or seamless; with or without a cuff. The pattern records which construction it uses. Crown shaping can be described, but is not calculated automatically. Textured stitches such as cables are excluded.
 
+**Order (D-007):** plain, single-colour beanies first. For these, a photo can only suggest the outline, the turn-up proportion and the colour; size, gauge and structure come from the user. Motif extraction follows when photos of patterned beanies are available.
+
 ## Approaches
 | | A. Assisted extraction | B. Automatic extraction (chosen) | C. Pattern without photo |
 |---|---|---|---|

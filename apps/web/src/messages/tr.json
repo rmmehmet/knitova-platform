@@ -511,7 +511,9 @@
     "invitation_cancelled": "{target} için davet iptal edildi",
     "member_joined": "{target} firmaya katıldı ({role})",
     "role_changed": "{target} için rol değişti: {role}",
-    "member_removed": "{target} firmadan çıkarıldı"
+    "member_removed": "{target} firmadan çıkarıldı",
+    "photo_added": "{target} tasarımına fotoğraf eklendi",
+    "photo_removed": "{target} tasarımından fotoğraf kaldırıldı"
   },
   "companySettings": {
     "title": "Firma ayarları",
@@ -562,7 +564,7 @@
     "preparing": "Hazırlanıyor…",
     "delete": "Tasarımı sil",
     "deleteTitle": "“{name}” silinsin mi?",
-    "deleteText": "Bütün sürümleri silinir. Bu işlem geri alınamaz.",
+    "deleteText": "Bütün sürümleri ve fotoğrafları silinir. Bu işlem geri alınamaz.",
     "calculating": "Hesaplanıyor…",
     "notice": "Teknisyen incelemesi içindir. Makine programı değildir, makinede denenmedi.",
     "offlineTitle": "Örgü motoru çalışmıyor",
@@ -663,6 +665,30 @@
     "openNewest": "En yeni sürümü göster",
     "discardAndOpen": "Benimkini bırak, en yeniyi göster",
     "saveMine": "Benimkini sonraki sürüm olarak kaydet"
+  },
+  "photos": {
+    "title": "Fotoğraflar",
+    "notRead": "Yalnızca bakmak için. KNITOVA bunlardan ölçü ya da renk okumaz.",
+    "empty": "Henüz fotoğraf yok.",
+    "add": "Fotoğraf ekle",
+    "hint": "PNG ya da JPEG, her biri en çok 20 MB. Buraya sürükleyip bırakabilirsiniz.",
+    "full": "Bir tasarıma en çok 12 fotoğraf eklenir.",
+    "progress": "Fotoğraf ekleniyor: {number} / {count}",
+    "notAdded": "{name} eklenmedi. {reason}",
+    "view": "Görünüm",
+    "views": {
+      "front": "Ön",
+      "side": "Yan",
+      "back": "Arka",
+      "top": "Üst",
+      "detail": "Detay"
+    },
+    "alt": "Ürün fotoğrafı: {view}",
+    "previous": "Önceki fotoğraf",
+    "next": "Sonraki fotoğraf",
+    "remove": "Fotoğrafı kaldır",
+    "removeTitle": "Bu fotoğraf kaldırılsın mı?",
+    "removeText": "Firmadaki herkes için silinir. Bu işlem geri alınamaz."
   },
   "admin": {
     "navigation": "Platform yönetimi",
@@ -771,6 +797,9 @@
     "already_member": "Bu kişi zaten firmada.",
     "other_address": "Bu davet başka bir e-posta adresi için. Davet edilen adresle giriş yapın.",
     "version_conflict": "Başka biri daha yeni bir sürüm kaydetti. Hiçbir şeyin üzerine yazılmadı.",
-    "status_changed": "Bu sırada başka biri durumu değiştirdi."
+    "status_changed": "Bu sırada başka biri durumu değiştirdi.",
+    "photo_unusable": "Yalnızca okunabilen PNG ve JPEG fotoğraflar kullanılabilir.",
+    "photo_too_large": "Dosya 20 MB sınırından büyük.",
+    "too_many_photos": "Bir tasarıma en çok 12 fotoğraf eklenir."
   }
 }

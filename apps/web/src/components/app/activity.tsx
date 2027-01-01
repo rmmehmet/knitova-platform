@@ -19,6 +19,8 @@ export const ACTIVITY_KINDS = [
   "design_approved",
   "design_returned",
   "design_deleted",
+  "photo_added",
+  "photo_removed",
   "machine_added",
   "machine_updated",
   "machine_removed",

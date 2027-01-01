@@ -53,17 +53,21 @@ const KNOWN: ErrorCode[] = [
   "other_address",
   "version_conflict",
   "status_changed",
+  "photo_unusable",
+  "photo_too_large",
+  "too_many_photos",
   "invalid",
 ];
 
-/** Every request to the API. An answer that is not a success becomes an ApiError. */
+/** Every request to the API. An answer that is not a success becomes an ApiError. A file is sent as it is. */
 export async function send(method: string, path: string, body?: object, signal?: AbortSignal) {
   let response: Response;
+  const file = body instanceof Blob;
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
-      headers: body && { "Content-Type": "application/json" },
-      body: body && JSON.stringify(body),
+      headers: body && { "Content-Type": file ? body.type : "application/json" },
+      body: file ? body : body && JSON.stringify(body),
       signal,
     });
   } catch (error) {
@@ -204,4 +208,15 @@ export function useRefresh() {
     client.invalidateQueries({ predicate: ({ queryKey }) => STORED.includes(String(queryKey[0])) });
 }
 
-const STORED = ["me", "companies", "members", "invitations", "projects", "designs", "design", "machines", "activity"];
+const STORED = [
+  "me",
+  "companies",
+  "members",
+  "invitations",
+  "projects",
+  "designs",
+  "design",
+  "photos",
+  "machines",
+  "activity",
+];

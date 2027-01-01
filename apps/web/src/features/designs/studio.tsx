@@ -20,6 +20,7 @@ import { designKey } from "./data";
 import { designBody, type DesignPreview, downloadPackage, type Draft, fetchPreview } from "./engine";
 import { FabricDrawing } from "./fabric-drawing";
 import { slugFor } from "./file-name";
+import { Photos } from "./photos";
 import { SettingsForm } from "./settings-form";
 import type { Design, Version } from "./types";
 
@@ -269,6 +270,7 @@ export function Studio({ design }: { design: Design }) {
           )}
         </div>
         <div className="min-h-0 overflow-y-auto border-line max-xl:border-t max-lg:order-3 lg:max-xl:col-span-2 xl:border-l">
+          <Photos design={address} canEdit={canEdit} />
           {data && !error && <Checks preview={data} />}
         </div>
       </div>

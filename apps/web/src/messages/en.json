@@ -511,7 +511,9 @@
     "invitation_cancelled": "Cancelled the invitation for {target}",
     "member_joined": "{target} joined as {role}",
     "role_changed": "Changed the role of {target} to {role}",
-    "member_removed": "Removed {target} from the company"
+    "member_removed": "Removed {target} from the company",
+    "photo_added": "Added a photo to {target}",
+    "photo_removed": "Removed a photo from {target}"
   },
   "companySettings": {
     "title": "Company settings",
@@ -562,7 +564,7 @@
     "preparing": "Preparing…",
     "delete": "Delete design",
     "deleteTitle": "Delete “{name}”?",
-    "deleteText": "All its versions are deleted. This cannot be undone.",
+    "deleteText": "All its versions and photos are deleted. This cannot be undone.",
     "calculating": "Calculating…",
     "notice": "For technician review. Not a machine program and not tested on a machine.",
     "offlineTitle": "The Knit Engine is not running",
@@ -663,6 +665,30 @@
     "openNewest": "Show the newest version",
     "discardAndOpen": "Discard mine, show the newest",
     "saveMine": "Save mine as the next version"
+  },
+  "photos": {
+    "title": "Photos",
+    "notRead": "To look at only. KNITOVA does not read sizes or colours from them.",
+    "empty": "No photos yet.",
+    "add": "Add photos",
+    "hint": "PNG or JPEG, up to 20 MB each. You can also drop them here.",
+    "full": "A design holds up to 12 photos.",
+    "progress": "Adding photo {number} of {count}…",
+    "notAdded": "{name} was not added. {reason}",
+    "view": "Shows",
+    "views": {
+      "front": "Front",
+      "side": "Side",
+      "back": "Back",
+      "top": "Top",
+      "detail": "Detail"
+    },
+    "alt": "Product photo: {view}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "remove": "Remove photo",
+    "removeTitle": "Remove this photo?",
+    "removeText": "It is deleted for everyone in the company. This cannot be undone."
   },
   "admin": {
     "navigation": "Platform admin",
@@ -771,6 +797,9 @@
     "already_member": "This person is already in the company.",
     "other_address": "This invitation is for another e-mail address. Log in with the invited address.",
     "version_conflict": "Someone saved a newer version. Nothing was overwritten.",
-    "status_changed": "Someone changed the status meanwhile."
+    "status_changed": "Someone changed the status meanwhile.",
+    "photo_unusable": "Only readable PNG and JPEG photos can be used.",
+    "photo_too_large": "The file is larger than 20 MB.",
+    "too_many_photos": "A design holds up to 12 photos."
   }
 }

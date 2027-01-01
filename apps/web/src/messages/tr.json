@@ -713,7 +713,11 @@
       "motif": "Bu tasarımda motif var; renkleri ve örgü yapısını motif belirler.",
       "layers": "Farklı bir kat sayısına göre hesaplandı. Kat önerisini de seçin ya da boyu forma kendiniz girin.",
       "parts": "Bu tasarımda ayrı lastik ya da tepe var. Gövde boyunu forma kendiniz girin."
-    }
+    },
+    "photoText": "Bunlar tahmindir. Kullanmadan önce bereyle karşılaştırın.",
+    "byYou": "Sizin girdiğiniz ölçü",
+    "byPhoto": "Fotoğraftan tahmin",
+    "visibleOnly": "Görünen ilmek sütunlarını sayar. Lastik örgüde bazı ilmekler görünmez."
   },
   "motifEditor": {
     "title": "Motifi düzelt",
@@ -741,7 +745,7 @@
   },
   "photos": {
     "title": "Fotoğraflar",
-    "notRead": "Yalnızca bakmak için. KNITOVA bunlardan ölçü ya da renk okumaz.",
+    "notRead": "KNITOVA bir fotoğrafı yalnızca siz açıp “Fotoğraftan oku” deyince okur. Fotoğraflar KNITOVA'nın kendi bilgisayarında kalır.",
     "empty": "Henüz fotoğraf yok.",
     "add": "Fotoğraf ekle",
     "hint": "PNG ya da JPEG, her biri en çok 20 MB. Buraya sürükleyip bırakabilirsiniz.",
@@ -761,7 +765,63 @@
     "next": "Sonraki fotoğraf",
     "remove": "Fotoğrafı kaldır",
     "removeTitle": "Bu fotoğraf kaldırılsın mı?",
-    "removeText": "Firmadaki herkes için silinir. Bu işlem geri alınamaz."
+    "removeText": "Firmadaki herkes için silinir. Bu işlem geri alınamaz.",
+    "read": "Fotoğraftan oku"
+  },
+  "photoReader": {
+    "mark": {
+      "beanie": "Tek bir berenin çevresine dikdörtgen çizin, dört yanda biraz zemin bırakın. Klavyede ok tuşları dikdörtgeni taşır, Shift ile ok tuşları boyutunu değiştirir.",
+      "motif": "Tek bir motifin tam çevresine dikdörtgen çizin. Klavyede ok tuşları dikdörtgeni taşır, Shift ile ok tuşları boyutunu değiştirir."
+    },
+    "region": "Fotoğrafta işaretli yer",
+    "what": "Aranan",
+    "beanie": "Bere",
+    "motif": "Motif",
+    "crown": "Tepe yönü",
+    "crowns": {
+      "up": "Yukarı",
+      "right": "Sağa",
+      "down": "Aşağı",
+      "left": "Sola"
+    },
+    "width": "Berenin gerçek eni (mm)",
+    "widthHint": "Dikilmiş ve düz serilmiş halde, en geniş yerden. Bütün ölçüler buna bağlıdır.",
+    "widthNeeded": "1 ile 2000 mm arasında bir en girin.",
+    "back": "Fotoğrafa dön",
+    "read": "Oku",
+    "reading": "Okunuyor…",
+    "checkLines": "Fotoğraftaki çizgileri kontrol edin: kırmızı dış hat, sarı kıvrımın kenarı. Yanlışsa bereyi yeniden işaretleyin.",
+    "notes": {
+      "cut_off": "Bere fotoğrafın kenarına değiyor, bu yüzden ölçüleri hesaplanamaz.",
+      "no_turn_up": "Kıvrım bulunamadı. Berede kıvrım varsa boy kısa çıkar.",
+      "columns_unclear": "Bu fotoğrafta ilmekler sayılamıyor.",
+      "rows_unclear": "Bu fotoğrafta sıralar sayılamıyor."
+    },
+    "colors": {
+      "black": "Siyah",
+      "white": "Beyaz",
+      "grey": "Gri",
+      "anthracite": "Antrasit",
+      "beige": "Bej",
+      "brown": "Kahverengi",
+      "red": "Kırmızı",
+      "burgundy": "Bordo",
+      "pink": "Pembe",
+      "orange": "Turuncu",
+      "yellow": "Sarı",
+      "green": "Yeşil",
+      "darkGreen": "Koyu yeşil",
+      "turquoise": "Turkuaz",
+      "blue": "Mavi",
+      "navy": "Lacivert",
+      "purple": "Mor"
+    },
+    "motifAlt": "Fotoğraftan kesilen motif",
+    "motifText": "Tasarımın motifi olur. Enini ve tek tek ilmekleri formda düzeltebilirsiniz.",
+    "motifReplaces": "Şimdiki motifin, düzeltmelerinin ve ipliklerinin yerine geçer. Tek tek ilmekleri formda düzeltebilirsiniz.",
+    "motifFile": "fotograftan-motif.png",
+    "useMotif": "Motif olarak kullan",
+    "motifApplied": "Motif forma aktarıldı. Kalıcı olması için kaydedin."
   },
   "reviews": {
     "title": "İnceleme",
@@ -936,6 +996,7 @@
     "ai_not_configured": "Yazıdan okuma henüz kurulmadı.",
     "ai_limit_reached": "Firmanızın bugünkü açıklama hakkı doldu. Yarın yeniden deneyin ya da formu kullanın.",
     "ai_unavailable": "Hizmet yanıt vermediği için açıklama okunamadı. Daha sonra deneyin ya da formu kullanın.",
-    "ai_invalid_reading": "Kullanılabilir bir yanıt gelmedi. Açıklamayı başka türlü yazın ya da formu kullanın."
+    "ai_invalid_reading": "Kullanılabilir bir yanıt gelmedi. Açıklamayı başka türlü yazın ya da formu kullanın.",
+    "photo_unclear": "İşaretli yerde net bir bere ya da motif bulunamadı. Berenin çevresinde biraz zemin bırakın ya da berenin zeminden daha çok ayrıldığı bir fotoğraf kullanın."
   }
 }

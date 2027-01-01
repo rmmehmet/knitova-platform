@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ImagePlus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, ScanSearch, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type DragEvent, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,9 @@ import { api, ApiError, send, useAttempt, useErrorText, useRefresh } from "@/fea
 import { Waiting } from "@/features/workspace/waiting";
 import { cn } from "@/lib/cn";
 
+import type { Draft } from "./engine";
+import { PhotoReader } from "./photo-reader";
+
 const VIEWS = ["front", "side", "back", "top", "detail"] as const;
 type View = (typeof VIEWS)[number];
 type Photo = { id: string; view: View; width: number; height: number };
@@ -22,8 +25,16 @@ const MAX_PHOTOS = 12;
 const MAX_BYTES = 20 * 1024 * 1024;
 const TYPES = ["image/png", "image/jpeg"];
 
-/** Product photos to look at while designing. Nothing is read from them. */
-export function Photos({ design, canEdit }: { design: string; canEdit: boolean }) {
+type PhotosProps = {
+  /** Address of the design in the API. */
+  design: string;
+  canEdit: boolean;
+  draft: Draft;
+  onApply: (draft: Draft) => void;
+};
+
+/** Product photos. They are only read when the user asks for it. */
+export function Photos({ design, canEdit, draft, onApply }: PhotosProps) {
   const t = useTranslations("photos");
   const errorText = useErrorText();
   const attempt = useAttempt();
@@ -33,6 +44,7 @@ export function Photos({ design, canEdit }: { design: string; canEdit: boolean }
   const [over, setOver] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [reading, setReading] = useState(false);
 
   const address = `${design}/photos`;
   const query = useQuery({
@@ -161,10 +173,27 @@ export function Photos({ design, canEdit }: { design: string; canEdit: boolean }
       <Dialog
         wide
         open={photo !== undefined}
-        onOpenChange={() => setOpened(null)}
-        title={photo ? t(`views.${photo.view}`) : ""}
+        onOpenChange={() => {
+          setOpened(null);
+          setReading(false);
+        }}
+        title={photo ? t(reading ? "read" : `views.${photo.view}`) : ""}
       >
-        {photo && photos && (
+        {photo && reading && (
+          <PhotoReader
+            address={`${address}/${photo.id}`}
+            photo={photo}
+            alt={t("alt", { view: t(`views.${photo.view}`) })}
+            draft={draft}
+            onApply={(next) => {
+              onApply(next);
+              setOpened(null);
+              setReading(false);
+            }}
+            onClose={() => setReading(false)}
+          />
+        )}
+        {photo && photos && !reading && (
           <div className="grid gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -211,6 +240,9 @@ export function Photos({ design, canEdit }: { design: string; canEdit: boolean }
                       </Select>
                     )}
                   </Field>
+                  <Button variant="primary" onClick={() => setReading(true)}>
+                    <ScanSearch aria-hidden /> {t("read")}
+                  </Button>
                   <Button variant="danger" className="ml-auto" onClick={() => setRemoving(true)}>
                     <Trash2 aria-hidden /> {t("remove")}
                   </Button>

@@ -57,6 +57,7 @@ const KNOWN: ErrorCode[] = [
   "photo_unusable",
   "photo_too_large",
   "too_many_photos",
+  "photo_unclear",
   "ai_not_configured",
   "ai_limit_reached",
   "ai_unavailable",

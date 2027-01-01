@@ -713,7 +713,11 @@
       "motif": "This design has a motif, which sets its own colours and structure.",
       "layers": "Calculated for a different number of layers. Accept the layers too, or enter the height in the form.",
       "parts": "This design has a separate cuff or crown. Enter the height of the body in the form."
-    }
+    },
+    "photoText": "These are estimates. Compare them with the beanie before you use them.",
+    "byYou": "Entered by you",
+    "byPhoto": "Estimated from the photo",
+    "visibleOnly": "Counts the columns that can be seen. A rib hides some stitches."
   },
   "motifEditor": {
     "title": "Correct the motif",
@@ -741,7 +745,7 @@
   },
   "photos": {
     "title": "Photos",
-    "notRead": "To look at only. KNITOVA does not read sizes or colours from them.",
+    "notRead": "KNITOVA reads a photo only when you open it and choose “Read from photo”. Photos stay on KNITOVA's own computer.",
     "empty": "No photos yet.",
     "add": "Add photos",
     "hint": "PNG or JPEG, up to 20 MB each. You can also drop them here.",
@@ -761,7 +765,63 @@
     "next": "Next photo",
     "remove": "Remove photo",
     "removeTitle": "Remove this photo?",
-    "removeText": "It is deleted for everyone in the company. This cannot be undone."
+    "removeText": "It is deleted for everyone in the company. This cannot be undone.",
+    "read": "Read from photo"
+  },
+  "photoReader": {
+    "mark": {
+      "beanie": "Drag a rectangle around one beanie and leave a little background on all sides. With the keyboard, arrow keys move it and Shift with arrow keys changes its size.",
+      "motif": "Drag a rectangle exactly around one motif. With the keyboard, arrow keys move it and Shift with arrow keys changes its size."
+    },
+    "region": "Marked part of the photo",
+    "what": "Look for",
+    "beanie": "Beanie",
+    "motif": "Motif",
+    "crown": "Crown direction",
+    "crowns": {
+      "up": "Up",
+      "right": "Right",
+      "down": "Down",
+      "left": "Left"
+    },
+    "width": "Real width of the beanie (mm)",
+    "widthHint": "Flat and sewn, at the widest place. All sizes depend on it.",
+    "widthNeeded": "Enter a width between 1 and 2000 mm.",
+    "back": "Back to photo",
+    "read": "Read",
+    "reading": "Reading…",
+    "checkLines": "Check the lines on the photo: red is the outline, yellow the edge of the turn-up. If they are wrong, mark the beanie again.",
+    "notes": {
+      "cut_off": "The beanie touches the edge of the photo, so its sizes cannot be measured.",
+      "no_turn_up": "No turn-up was found. If the beanie has one, the length is too short.",
+      "columns_unclear": "The stitches cannot be counted in this photo.",
+      "rows_unclear": "The rows cannot be counted in this photo."
+    },
+    "colors": {
+      "black": "Black",
+      "white": "White",
+      "grey": "Grey",
+      "anthracite": "Anthracite",
+      "beige": "Beige",
+      "brown": "Brown",
+      "red": "Red",
+      "burgundy": "Burgundy",
+      "pink": "Pink",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "darkGreen": "Dark green",
+      "turquoise": "Turquoise",
+      "blue": "Blue",
+      "navy": "Navy",
+      "purple": "Purple"
+    },
+    "motifAlt": "Motif cut out of the photo",
+    "motifText": "Used as the motif of the design. You can set its width and correct single stitches in the form.",
+    "motifReplaces": "Replaces the current motif with its corrections and yarns. You can correct single stitches in the form.",
+    "motifFile": "motif-from-photo.png",
+    "useMotif": "Use as motif",
+    "motifApplied": "The motif is in the form. Save to keep the change."
   },
   "reviews": {
     "title": "Review",
@@ -936,6 +996,7 @@
     "ai_not_configured": "Reading descriptions is not set up yet.",
     "ai_limit_reached": "Your company has used all descriptions for today. Try again tomorrow, or use the form.",
     "ai_unavailable": "The description could not be read, because the service does not answer. Try again later, or use the form.",
-    "ai_invalid_reading": "No usable answer came back. Write the description differently, or use the form."
+    "ai_invalid_reading": "No usable answer came back. Write the description differently, or use the form.",
+    "photo_unclear": "No clear beanie or motif was found in the marked part. Leave some background around a beanie, or use a photo where it differs more from the background."
   }
 }

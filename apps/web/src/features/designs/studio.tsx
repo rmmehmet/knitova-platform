@@ -292,7 +292,7 @@ export function Studio({ design }: { design: Design }) {
         </div>
         <div className="min-h-0 overflow-y-auto border-line max-xl:border-t max-lg:order-3 lg:max-xl:col-span-2 xl:border-l">
           <Reviews steps={design.reviews} />
-          <Photos design={address} canEdit={canEdit} />
+          <Photos design={address} canEdit={canEdit} draft={draft} onApply={load} />
           {data && !error && <Checks preview={data} />}
         </div>
       </div>

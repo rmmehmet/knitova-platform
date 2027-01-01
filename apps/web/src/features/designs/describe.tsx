@@ -11,6 +11,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Textarea } from "@/components/ui/field";
 import { api, useErrorText } from "@/features/session/api";
 
+import { isSafeFromPhoto } from "./photo-reading";
 import {
   applied,
   blockedBy,
@@ -153,16 +154,23 @@ function DescribeForm({ companyId, settings, description, onDescription, onApply
 }
 
 type ValuesProps = {
+  source?: "text" | "photo";
   proposal: Proposal;
   settings: BeanieSettings;
   onApply: (settings: BeanieSettings) => void;
 };
 
-function Values({ proposal, settings, onApply }: ValuesProps) {
+/** Proposed values beside the current ones. Only those that the user accepts are used. */
+export function Values({ source = "text", proposal, settings, onApply }: ValuesProps) {
   const t = useTranslations("describe");
   const show = useShownValue();
   const proposed = PROPOSAL_FIELDS.filter((field) => proposal[field]);
-  const [accepted, setAccepted] = useState<ReadonlySet<ProposalField>>(new Set(proposed));
+  const [accepted, setAccepted] = useState<ReadonlySet<ProposalField>>(
+    () =>
+      new Set(
+        proposed.filter((field) => source === "text" || isSafeFromPhoto(field, proposal)),
+      ),
+  );
   const usable = proposed.filter(
     (field) => accepted.has(field) && !blockedBy(field, proposal, accepted, settings),
   );
@@ -182,7 +190,7 @@ function Values({ proposal, settings, onApply }: ValuesProps) {
       ) : (
         <div>
           <h3 className="font-semibold">{t("values")}</h3>
-          <p className="text-ink-muted">{t("valuesText")}</p>
+          <p className="text-ink-muted">{t(source === "photo" ? "photoText" : "valuesText")}</p>
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {proposed.map((field) => {
               const blocked = blockedBy(field, proposal, accepted, settings);
@@ -200,10 +208,21 @@ function Values({ proposal, settings, onApply }: ValuesProps) {
                     />
                     <span className="min-w-0 break-words">
                       <span className="block font-medium">{t(`field.${field}`)}</span>
-                      <span className="text-ink-muted">“{proposal[field]!.quote}”</span>
+                      <span className="text-ink-muted">
+                        {source === "text"
+                          ? `“${proposal[field]!.quote}”`
+                          : t(field === "width_mm" ? "byYou" : "byPhoto")}
+                      </span>
                     </span>
                     <span className="min-w-0 break-words max-sm:col-start-2">
                       <span className="block font-medium tabular-nums">
+                        {field === "color" && (
+                          <span
+                            aria-hidden
+                            className="mr-2 inline-block size-3.5 rounded-sm border border-line align-[-2px]"
+                            style={{ background: proposal.color?.display_hex }}
+                          />
+                        )}
                         {show.proposed(field, proposal)}
                       </span>
                       <span className="block text-ink-muted tabular-nums">
@@ -215,6 +234,9 @@ function Values({ proposal, settings, onApply }: ValuesProps) {
                             ? t("fromWidth")
                             : t("fromHeight", { layers: size.layers ?? 1 })}
                         </span>
+                      )}
+                      {source === "photo" && field === "gauge" && (
+                        <span className="block text-xs text-ink-muted">{t("visibleOnly")}</span>
                       )}
                       {blocked && (
                         <span className="block text-xs text-warn-ink">{t(`blocked.${blocked}`)}</span>

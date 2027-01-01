@@ -12,7 +12,7 @@ Exact versions are pinned when each component is first created.
 | Pattern canvas | Konva.js, subject to a large-grid performance test | Phase 2 |
 | API | FastAPI, SQLAlchemy, Alembic, argon2-cffi | In use, local only |
 | Data | PostgreSQL | In use, local only |
-| Files | S3-compatible storage; MinIO or equivalent locally | Phase 3 |
+| Files | Private folder `.storage/` during development (D-016); S3-compatible storage | Folder in use; S3 before publication |
 | Jobs | Redis and Celery | Phase 3 |
 | Language and vision models | Hosted provider, not chosen | Phase 4 |
 | Mobile | React Native, Expo | Phase 6 |

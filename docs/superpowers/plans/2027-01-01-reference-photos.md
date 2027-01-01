@@ -1,6 +1,6 @@
 # Reference Photos of a Design: Implementation Plan
 
-**Status:** waiting for approval.
+**Status:** completed on 2027-01-01 with option A. Added: the view of a photo can be corrected, and a small copy is stored for the overview.
 
 **Goal:** People attach product photos to a design (front, side, back, top) and see them beside the knitting drawing. Everyone in the company sees the same photos.
 

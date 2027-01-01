@@ -4,8 +4,8 @@
 AI-assisted B2B platform that turns product photos and descriptions into validated, editable knitting designs. First product: beanies. First manufacturer: SHIMA SEIKI. First output: a **technician handoff** (stitch grid and technical sheet), not a machine program.
 
 ## Current status
-- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen, login, companies, roles, team, invitations, projects, design versions, machines and the activity log are real (D-013, D-014, D-015); the admin panel is a demo in the browser (D-009).
-- **Next:** reference photos of a design (`docs/superpowers/plans/2027-01-01-reference-photos.md`, not approved yet). Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
+- **Phase:** 1 (prove the knit core). Design approved 2026-12-26. The Knit Engine has the gauge model, the stitch and row calculation, the complete beanie pattern model, the pattern checks, artwork conversion and placement, and layers, turn-up and crown closing. The Vision Engine opens image files safely. The handoff package writes grid images, data, technical sheet and preview. The command-line tool builds a package from a settings file. A local API offers the same calculation to the web interface. The design screen, login, companies, roles, team, invitations, projects, design versions, reference photos, machines and the activity log are real (D-013 to D-016); the admin panel is a demo in the browser (D-009).
+- **Next:** motif editor (`docs/superpowers/plans/2027-01-01-motif-editor.md`, not approved yet). Also open: photo analysis of plain beanies (`docs/superpowers/plans/2027-01-01-plain-beanie-photo.md`, not approved yet; postponed by the product owner until suitable photos exist). Motif extraction comes later (D-007).
 - **Waiting on the factory:** machine model, gauge, carriers, software version, importable file types, beanie types it can knit, sample program.
 
 ## Architecture
@@ -25,7 +25,7 @@ Photos and text → Vision/AI (proposes) → Design Spec (user confirms) → Kni
 | `infra` | Development database; later Docker and CI/CD |
 | `fixtures` | Shareable test data |
 | `output/` | Generated packages and development e-mails; git-ignored |
-| `.env`, `.postgres/` | Local passwords and database; git-ignored |
+| `.env`, `.postgres/`, `.storage/` | Local passwords, database and uploaded photos; git-ignored |
 | `private/` | Confidential factory files; git-ignored |
 | `docs` | Project documents |
 

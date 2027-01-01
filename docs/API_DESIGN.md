@@ -23,6 +23,8 @@ Local only. It accepts requests addressed to `localhost` or `127.0.0.1`, and cha
 | `GET`, `POST /companies/{id}/projects`, `PATCH`, `DELETE …/{project_id}` | Projects; deleting one deletes its designs |
 | `GET`, `POST /companies/{id}/designs`, `GET`, `DELETE …/{design_id}` | Designs with their newest version |
 | `PATCH /companies/{id}/designs/{design_id}` | Send to review, approve or return |
+| `GET`, `POST …/{design_id}/photos` | Reference photos; the file is the whole request body, `?view=` says what it shows. PNG or JPEG, 20 MB, 12 for each design |
+| `GET`, `PATCH`, `DELETE …/photos/{photo_id}` | The picture (`?size=small` for a small one); correct its view; remove it |
 | `POST …/{design_id}/versions`, `GET …/versions/{number}` | Save a version; read an earlier one |
 | `GET …/versions/{number}/package` | The handoff package of a saved version as a ZIP file |
 | `POST /companies/{id}/designs/preview` | Calculate without saving |
@@ -45,7 +47,6 @@ The rest of this document is the draft for what follows.
 ## Resources
 | Area | Examples (tenant paths shortened) |
 |---|---|
-| Files | `POST /assets` for an upload link, then `POST /assets/{id}/complete` to verify |
 | Processing | `POST /designs/{id}/analyze`, `GET /jobs/{id}` |
 | Validation | `POST /versions/{id}/validate` |
 | Machines | `GET /machine-profiles` |
@@ -55,5 +56,5 @@ The rest of this document is the draft for what follows.
 ## Security
 - Login is our own (D-013): Argon2id password hashes, sessions that can be ended on the server, and an HTTP-only, SameSite cookie. Changes sent by another site are refused.
 - Rate limits on login, upload, AI and export.
-- Uploads: allowed types only, real content checked, size and pixel limits, re-encoded before processing.
-- Changes to companies, people, projects, designs and machines are recorded. Login events and exports are not recorded yet.
+- Uploads: allowed types only, real content checked, size and pixel limits. Only a newly encoded copy is stored, without location and camera data.
+- Changes to companies, people, projects, designs, photos and machines are recorded. Login events and exports are not recorded yet.

@@ -1,6 +1,6 @@
 # Database design
 
-`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
+`users`, `sessions`, `email_tokens`, `attempts`, `companies`, `memberships`, `invitations`, `projects`, `designs`, `design_versions`, `assets`, `machines` and `audit_logs` exist; see `apps/api/migrations`. The other tables are still a concept.
 
 ## Main tables
 | Table | Purpose |
@@ -12,7 +12,7 @@
 | `memberships` | User, company and role; unique per user and company |
 | `invitations` | Expiring, single-use; token stored hashed |
 | `projects` | Work container |
-| `assets` | Uploaded file metadata, hash and storage key |
+| `assets` | Reference photos of a design: view, size and hash. The files are outside the database (D-016) |
 | `designs` | Design within a project |
 | `design_versions` | Immutable settings, motif image (D-014) and author. The pattern is calculated from them; storing the Design IR follows with the editor |
 | `machine_profiles` | Verified global specifications with sources |
@@ -31,7 +31,7 @@ All tables except `users`, `sessions`, `email_tokens`, `attempts`, `companies` a
 4. Row-level security is enabled and forced. The application role neither owns the tables nor can bypass it.
 5. Company context is set per transaction, so pooled connections cannot leak it.
 6. Workers receive the company ID and apply the same context.
-7. Files are private and opened through short-lived links issued after authorization.
+7. Files are private. The API reads each one after the membership check; short-lived links may replace this with the server storage.
 
 Platform Admins do not see company designs by default. Support access would need a separate, audited process.
 
@@ -51,7 +51,7 @@ Platform Admins do not see company designs by default. Support access would need
 An Admin cannot change or remove an Owner. Each company always has at least one Owner.
 
 ## Conventions
-UUID keys (`audit_logs` counts upwards, to keep the order), UTC timestamps, migrations through Alembic, and IR stored as versioned JSON. Large files go to object storage. Retention and deletion rules are part of O-010.
+UUID keys (`audit_logs` counts upwards, to keep the order), UTC timestamps, migrations through Alembic, and IR stored as versioned JSON. Photos are kept in a private folder for now and in object storage before publication (D-016). Retention and deletion rules are part of O-010.
 
 ## Required tests
 For every tenant resource: another company's read, list, update, delete, file access and job access must fail. Row-level security is also tested directly, without the API.

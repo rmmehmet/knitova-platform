@@ -12,6 +12,8 @@ It keeps running until the computer is shut down. To stop it earlier (adjust the
 "/c/Program Files/PostgreSQL/18/bin/pg_ctl" stop -D .postgres/data
 ```
 
-To begin again with an empty database, stop it, then delete `.postgres/` and `.env`. All local accounts are lost.
+To begin again with an empty database, stop it, then delete `.postgres/`, `.storage/` and `.env`. All local accounts and photos are lost.
+
+There is no automatic backup. A copy needs both `.postgres/` (with the server stopped) and `.storage/`, because photos are not in the database.
 
 **Not started:** Docker, CI/CD and deployment. See [the roadmap](../docs/DEVELOPMENT_ROADMAP.md).

@@ -5,7 +5,7 @@ Next.js interface: public site, company workspace, beanie design screen and plat
 | Part | State |
 |---|---|
 | Beanie design screen: drawing, checks, sizes, package download | Works, calculated by the Knit Engine through the local API |
-| Registration, login, companies, roles, team, invitations, projects, design versions, machines, activity, account | Works, stored by the API. E-mails are only written to `output/mail` |
+| Registration, login, companies, roles, team, invitations, projects, design versions, reference photos, machines, activity, account | Works, stored by the API. E-mails are only written to `output/mail` |
 | Platform admin panel | **Demo.** Invented examples, kept only in the browser, in `src/demo` |
 | Photo analysis, stitch editor, machine files | Planned; shown as planned |
 

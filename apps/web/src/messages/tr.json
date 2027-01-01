@@ -672,6 +672,46 @@
     "discardAndOpen": "Benimkini bırak, en yeniyi göster",
     "saveMine": "Benimkini sonraki sürüm olarak kaydet"
   },
+  "describe": {
+    "open": "Yazıyla anlat",
+    "title": "Bereyi yazıyla anlatın",
+    "text": "Nasıl bir bere istediğinizi yazın. Bulunan değerler aşağıda görünür, hangilerini kullanacağınızı siz seçersiniz.",
+    "description": "Açıklama",
+    "example": "Örneğin: lacivert düz bere, çift kat, bitmiş en 20 cm, boy 30 cm, kıvrım 7 cm.",
+    "privacy": "Bu yazı, Anthropic'in Claude hizmetine gönderilir ve orada 30 gün saklanır. Müşteri ya da kişi adı yazmayın.",
+    "descriptionNeeded": "Önce bir açıklama yazın.",
+    "read": "Değerleri bul",
+    "reading": "Okunuyor…",
+    "notConfiguredTitle": "Bu bölüm henüz kurulmadı",
+    "notConfiguredText": "Claude bağlantısının anahtarı girilmedi; bu yüzden yazı okunamaz ve hiçbir yere gönderilmez. Bütün değerleri eskisi gibi forma girebilirsiniz.",
+    "values": "Bulunan değerler",
+    "valuesText": "Bunlar öneridir. Kullanmadan önce açıklamanızla karşılaştırın.",
+    "nothing": "Kullanılabilir bir değer bulunamadı. Ölçü, kat ya da renk yazın veya formu kullanın.",
+    "now": "Şu an: {value}",
+    "fromWidth": "Açık kumaş: bitmiş en × 2",
+    "fromHeight": "{layers, plural, =1 {Bitmiş boyla aynı, kıvrım açıkken} other {Açık kumaş: bitmiş boy × # kat, kıvrım açıkken}}",
+    "gauge": "{stitches} ilmek, {rows} sıra",
+    "unclear": "Net olmadığı için önerilmedi: {fields}.",
+    "missing": "Açıklamada yok, değişmeyecek: {fields}.",
+    "otherWishes": "Formda karşılığı yok ya da kendiniz eklemelisiniz: {words}.",
+    "apply": "{count, plural, =0 {Değerleri kullan} other {# değeri kullan}}",
+    "applied": "{count, plural, other {# değer forma aktarıldı.}} Kalıcı olması için kaydedin.",
+    "field": {
+      "color": "Renk",
+      "layers": "Kat",
+      "construction": "Yapım",
+      "width_mm": "Kumaş eni",
+      "height_mm": "Kumaş boyu",
+      "turn_up_mm": "Kıvrım",
+      "structure": "Örgü yapısı",
+      "gauge": "10 cm'deki sıklık"
+    },
+    "blocked": {
+      "motif": "Bu tasarımda motif var; renkleri ve örgü yapısını motif belirler.",
+      "layers": "Farklı bir kat sayısına göre hesaplandı. Kat önerisini de seçin ya da boyu forma kendiniz girin.",
+      "parts": "Bu tasarımda ayrı lastik ya da tepe var. Gövde boyunu forma kendiniz girin."
+    }
+  },
   "motifEditor": {
     "title": "Motifi düzelt",
     "text": "Bu tek bir motiftir. Kumaştaki bütün tekrarlar onunla değişir.",
@@ -889,6 +929,10 @@
     "photo_unusable": "Yalnızca okunabilen PNG ve JPEG fotoğraflar kullanılabilir.",
     "photo_too_large": "Dosya 20 MB sınırından büyük.",
     "too_many_photos": "Bir tasarıma en çok 12 fotoğraf eklenir.",
-    "note_needed": "Tasarımı geri göndermeden önce neyin değişmesi gerektiğini yazın."
+    "note_needed": "Tasarımı geri göndermeden önce neyin değişmesi gerektiğini yazın.",
+    "ai_not_configured": "Yazıdan okuma henüz kurulmadı.",
+    "ai_limit_reached": "Firmanızın bugünkü açıklama hakkı doldu. Yarın yeniden deneyin ya da formu kullanın.",
+    "ai_unavailable": "Hizmet yanıt vermediği için açıklama okunamadı. Daha sonra deneyin ya da formu kullanın.",
+    "ai_invalid_reading": "Kullanılabilir bir yanıt gelmedi. Açıklamayı başka türlü yazın ya da formu kullanın."
   }
 }

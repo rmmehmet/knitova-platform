@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     // Photos may have 20 MB. The API enforces that; a lower limit here would cut them off.
     proxyClientMaxBodySize: "25mb",
+    // Reading a description may take two attempts of 60 seconds. The default is 30 seconds.
+    proxyTimeout: 130_000,
   },
   // The browser only talks to this site; requests to the API are passed on.
   rewrites: async () => [{ source: "/api/v1/:path*", destination: `${apiUrl}/api/v1/:path*` }],

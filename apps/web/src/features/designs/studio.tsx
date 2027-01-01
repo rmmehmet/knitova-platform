@@ -17,6 +17,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
 import { designKey } from "./data";
+import { Describe } from "./describe";
 import { designBody, type DesignPreview, downloadPackage, type Draft, fetchPreview } from "./engine";
 import { FabricDrawing } from "./fabric-drawing";
 import { slugFor } from "./file-name";
@@ -267,6 +268,13 @@ export function Studio({ design }: { design: Design }) {
 
       <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:max-xl:grid-rows-[32rem_auto] xl:h-[calc(100dvh-14.5rem)] xl:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
         <div className="min-h-0 overflow-y-auto border-line max-lg:order-2 max-lg:border-t lg:border-r">
+          {canEdit && (
+            <Describe
+              companyId={company.id}
+              settings={draft.settings}
+              onApply={(settings) => load({ ...draft, settings })}
+            />
+          )}
           <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} motif={motif} preview={data} />
         </div>
         <div

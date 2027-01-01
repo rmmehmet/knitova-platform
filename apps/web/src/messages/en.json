@@ -672,6 +672,46 @@
     "discardAndOpen": "Discard mine, show the newest",
     "saveMine": "Save mine as the next version"
   },
+  "describe": {
+    "open": "Describe in words",
+    "title": "Describe the beanie",
+    "text": "Write what you want. The values that are found appear below, and you choose which ones to use.",
+    "description": "Description",
+    "example": "For example: plain navy beanie, two layers, 20 cm wide and 30 cm long when finished, 7 cm turn-up.",
+    "privacy": "This text is sent to Claude, a service by Anthropic, which keeps it for 30 days. Do not write names of customers or people.",
+    "descriptionNeeded": "Write a description first.",
+    "read": "Find the values",
+    "reading": "Reading…",
+    "notConfiguredTitle": "This part is not set up yet",
+    "notConfiguredText": "The connection to Claude has no key, so nothing can be read or sent. You can enter all values in the form as before.",
+    "values": "Values found",
+    "valuesText": "These are suggestions. Compare them with your description before you use them.",
+    "nothing": "No usable value was found. Write sizes, layers or a colour, or use the form.",
+    "now": "Now: {value}",
+    "fromWidth": "Open fabric: finished width × 2",
+    "fromHeight": "{layers, plural, =1 {Same as the finished length, turn-up unfolded} other {Open fabric: finished length × # layers, turn-up unfolded}}",
+    "gauge": "{stitches} stitches, {rows} rows",
+    "unclear": "Not clear, so not suggested: {fields}.",
+    "missing": "Not in the description, so unchanged: {fields}.",
+    "otherWishes": "The form has no setting for this, or you add it yourself: {words}.",
+    "apply": "{count, plural, =0 {Use values} one {Use # value} other {Use # values}}",
+    "applied": "{count, plural, one {# value is in the form.} other {# values are in the form.}} Save to keep the change.",
+    "field": {
+      "color": "Colour",
+      "layers": "Layers",
+      "construction": "Construction",
+      "width_mm": "Fabric width",
+      "height_mm": "Fabric height",
+      "turn_up_mm": "Turn-up",
+      "structure": "Knitting structure",
+      "gauge": "Gauge in 10 cm"
+    },
+    "blocked": {
+      "motif": "This design has a motif, which sets its own colours and structure.",
+      "layers": "Calculated for a different number of layers. Accept the layers too, or enter the height in the form.",
+      "parts": "This design has a separate cuff or crown. Enter the height of the body in the form."
+    }
+  },
   "motifEditor": {
     "title": "Correct the motif",
     "text": "This is one motif. Every repeat on the fabric changes with it.",
@@ -889,6 +929,10 @@
     "photo_unusable": "Only readable PNG and JPEG photos can be used.",
     "photo_too_large": "The file is larger than 20 MB.",
     "too_many_photos": "A design holds up to 12 photos.",
-    "note_needed": "Write what must change before returning the design."
+    "note_needed": "Write what must change before returning the design.",
+    "ai_not_configured": "Reading descriptions is not set up yet.",
+    "ai_limit_reached": "Your company has used all descriptions for today. Try again tomorrow, or use the form.",
+    "ai_unavailable": "The description could not be read, because the service does not answer. Try again later, or use the form.",
+    "ai_invalid_reading": "No usable answer came back. Write the description differently, or use the form."
   }
 }

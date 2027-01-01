@@ -1,0 +1,699 @@
+{
+  "meta": {
+    "title": "KNITOVA, Akıllı Örgü Platformu",
+    "description": "Bere tasarımını, teknisyeniniz için kontrol edilmiş ilmek ızgarasına ve teknik föye dönüştürün."
+  },
+  "common": {
+    "close": "Kapat",
+    "cancel": "Vazgeç",
+    "switchLanguage": "English: dili değiştir"
+  },
+  "table": {
+    "search": "Ara",
+    "actions": "İşlemler",
+    "noMatch": "“{query}” için sonuç yok."
+  },
+  "form": {
+    "invalidEmail": "ad@example.com gibi bir e-posta adresi yazın.",
+    "mismatch": "İki şifre birbirinden farklı.",
+    "required": "Bu alanı doldurun."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Cihazla aynı"
+  },
+  "notFound": {
+    "title": "Bu sayfa yok",
+    "text": "Adres yanlış olabilir ya da kayıt silinmiş olabilir.",
+    "home": "Ana sayfaya git"
+  },
+  "error": {
+    "title": "Bu sayfa gösterilemedi",
+    "text": "Yeniden deneyin. Sürerse sarı çubuktan örnek verileri sıfırlayın.",
+    "retry": "Yeniden dene"
+  },
+  "roles": {
+    "owner": "Firma sahibi",
+    "admin": "Yönetici",
+    "designer": "Tasarımcı",
+    "technician": "Teknisyen",
+    "viewer": "İzleyici"
+  },
+  "plans": {
+    "pilot": "Pilot",
+    "team": "Ekip",
+    "enterprise": "Kurumsal"
+  },
+  "status": {
+    "draft": "Taslak",
+    "in_review": "İncelemede",
+    "approved": "Onaylandı"
+  },
+  "sections": {
+    "cuff": "Lastik",
+    "body": "Gövde",
+    "crown": "Tepe"
+  },
+  "shell": {
+    "loading": "Yükleniyor…",
+    "skip": "İçeriğe geç",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "demoNotice": "Demo: firmalar, kişiler ve kayıtlı tasarımlar örnektir, yalnızca bu tarayıcıda durur.",
+    "reset": "Örnekleri sıfırla",
+    "resetTitle": "Örnek veriler sıfırlansın mı?",
+    "resetText": "Bu tarayıcıda eklediğiniz ve değiştirdiğiniz her şey silinir."
+  },
+  "userMenu": {
+    "open": "Hesabınız",
+    "account": "Hesap ayarları",
+    "companies": "Firmalarınız",
+    "admin": "Platform yönetimi (demo)",
+    "signOut": "Çıkış yap"
+  },
+  "site": {
+    "navigation": "Ana menü",
+    "footerNavigation": "Alt menü",
+    "openMenu": "Menüyü aç",
+    "features": "Özellikler",
+    "howItWorks": "Nasıl çalışır",
+    "pricing": "Fiyatlar",
+    "about": "Hakkında",
+    "contact": "İletişim",
+    "login": "Giriş yap",
+    "register": "Firma kaydı",
+    "footer": "KNITOVA geliştirme aşamasındadır. Dosyaları teknisyen içindir, makine programı değildir."
+  },
+  "chart": {
+    "label": "Çam ağacı motifi: solda ilmek ızgarası, sağda örgü ilmekleri",
+    "caption": "KNITOVA'nın hesapladığı bir motif: 25 ilmek, 35 sıra. Solda teknisyenin okuduğu ızgara, sağda ilmeklerin çizimi.",
+    "colors": "Renkler",
+    "navy": "Krem üstüne lacivert ve kırmızı",
+    "forest": "Kum rengi üstüne yeşil ve amber",
+    "slate": "Koyu gri üstüne gümüş ve yeşil"
+  },
+  "front": {
+    "title": "Bere tasarımından teknisyenin kullanacağı ızgaraya",
+    "lead": "Ölçüyü, örgü sıklığını ve motifi girin. KNITOVA her ilmeği ve sırayı hesaplar, deseni kontrol eder ve teknik föyü hazırlar.",
+    "tryDemo": "Demoyu dene",
+    "seeHow": "Nasıl çalıştığını gör",
+    "filesTitle": "Teknisyene ne gider",
+    "filesText": "Tasarımı makine yazılımında hazırlamak için gereken her şey tek pakette.",
+    "files": {
+      "grid": {
+        "title": "İlmek ızgarası görselleri",
+        "text": "Bir piksel bir ilmektir; desen tahmin edilmeden okunur."
+      },
+      "sheet": {
+        "title": "Teknik föy",
+        "text": "Ölçüler, ilmek ve sıra sayıları, renkler, tepe kapatma ve açık kontroller PDF olarak."
+      },
+      "preview": {
+        "title": "Önizleme",
+        "text": "Kumaşı gerçek oranlarıyla gösteren bir sayfa."
+      },
+      "data": {
+        "title": "Tasarım verisi",
+        "text": "Aynı tasarımın düzenli verisi; ileride makine desteği için."
+      }
+    }
+  },
+  "features": {
+    "title": "Özellikler",
+    "lead": "Bugün çalışanlar ve henüz planlananlar, ayrı ayrı.",
+    "working": "Bugün çalışıyor",
+    "planned": "Planlanıyor",
+    "items": {
+      "size": {
+        "title": "İlmek ve sıra hesabı",
+        "text": "Milimetre ve örgü sıklığı tam ilmek ve sıraya çevrilir, fark gösterilir."
+      },
+      "layers": {
+        "title": "Kıvrım, çift kat ve tepe kapatma",
+        "text": "Alt kenar ve kıvrım çizgisi açık kumaşta işaretlenir."
+      },
+      "motif": {
+        "title": "Motiften ilmek ızgarasına",
+        "text": "Düz bir motif görseli, sınırlı iplik rengiyle ızgaraya çevrilir."
+      },
+      "checks": {
+        "title": "Desen kontrolleri",
+        "text": "Uzun yüzen iplikleri, bir sıradaki fazla renkleri ve birleşmeyen tekrarları bulur."
+      },
+      "files": {
+        "title": "Teknisyen paketi",
+        "text": "Izgara görselleri, teknik föy, önizleme ve veri tek indirmede."
+      },
+      "photo": {
+        "title": "Fotoğraf analizi",
+        "text": "Ürün fotoğrafından ölçü, renk ve örgü yapısı önerisi. Her öneriyi siz onaylayacaksınız."
+      },
+      "editor": {
+        "title": "İlmek düzenleyici",
+        "text": "Izgarada tek tek ilmek ve renk değiştirme."
+      },
+      "accounts": {
+        "title": "Hesaplar ve ortak kayıt",
+        "text": "Demo bu ekranları gösterir ama verileri yalnızca tarayıcınızda tutar."
+      },
+      "language": {
+        "title": "Anlatarak tasarım",
+        "text": "Bereyi yazıyla anlatın, önerilen ayarları onaylayın."
+      },
+      "machine": {
+        "title": "Makine desteği",
+        "text": "İlk hedef SHIMA SEIKI. Henüz makine dosyası üretilmiyor ve hiçbiri denenmedi."
+      }
+    }
+  },
+  "how": {
+    "title": "Nasıl çalışır",
+    "lead": "Fikrinizden teknisyeninize dört adım.",
+    "steps": {
+      "describe": {
+        "title": "Bereyi girin",
+        "text": "Kumaş ölçüsünü, katları, kıvrımı, örgü sıklığını, rengi ya da motifi girin."
+      },
+      "calculate": {
+        "title": "KNITOVA hesaplar",
+        "text": "Aynı ayarlar her zaman aynı ilmek ve sırayı verir. Bu adımda yapay zekâ yoktur."
+      },
+      "check": {
+        "title": "Kontrolleri okuyun",
+        "text": "Her sorun neyin yanlış olduğunu, nerede olduğunu ve neyi değiştirebileceğinizi söyler."
+      },
+      "hand": {
+        "title": "Teslim edin",
+        "text": "Teknisyeniniz paketi indirir ve programı makine yazılımında hazırlar."
+      }
+    },
+    "limit": "Paket bir makine programı değildir. Teknisyen incelemeli ve üretimden önce numune örülmelidir."
+  },
+  "about": {
+    "title": "KNITOVA hakkında",
+    "lead": "Örme üreticileri için bereyle başlayan bir tasarım platformu.",
+    "parts": {
+      "why": {
+        "title": "Neden",
+        "text": "Bir ürün fikri, makinede örülmeden önce ilmeğe, sıraya ve renge dönüşmek zorundadır. KNITOVA bu adımı hızlandırır ve kontrolünü kolaylaştırır."
+      },
+      "first": {
+        "title": "Neden önce bere",
+        "text": "Bere küçüktür ama örgü sıklığı, kıvrım, kat, kapatma ve motif içerir. Burada çalışan, sonra başka ürünlere genişler."
+      },
+      "honest": {
+        "title": "Neyi iddia etmiyoruz",
+        "text": "KNITOVA bugün makine programı üretmez. Adı geçen makine üreticilerinden bağımsızdır."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Fiyatlar",
+    "lead": "Henüz fiyat yok. Sunmayı düşündüğümüz planlar bunlar.",
+    "plans": {
+      "pilot": {
+        "title": "Pilot",
+        "text": "KNITOVA'yı kendi ürünleriyle deneyecek ilk fabrikalar için."
+      },
+      "team": {
+        "title": "Ekip",
+        "text": "Tek firmada çalışan tasarım ekibi ve teknisyenleri için."
+      },
+      "enterprise": {
+        "title": "Kurumsal",
+        "text": "Birden çok firması ya da özel ihtiyacı olan üreticiler için."
+      }
+    },
+    "contact": "İletişime git"
+  },
+  "contact": {
+    "title": "İletişim",
+    "lead": "Firmalar bize buradan yazabilecek.",
+    "demo": "Demo: henüz mesaj gönderilemiyor. Form yalnızca yazdıklarınızı kontrol eder.",
+    "name": "Ad",
+    "email": "E-posta",
+    "message": "Mesaj",
+    "check": "Formu kontrol et",
+    "checked": "Form eksiksiz. Hiçbir şey gönderilmedi."
+  },
+  "auth": {
+    "demo": "Demo: henüz gerçek hesap yok. E-posta gönderilmez, şifre kontrol edilmez ve kaydedilmez.",
+    "login": {
+      "title": "Giriş yap",
+      "text": "Örnek kullanıcıyla devam edin.",
+      "email": "E-posta",
+      "password": "Şifre",
+      "passwordHint": "Boş bırakın. Gerçek şifre yazmayın.",
+      "submit": "Demoya gir",
+      "forgot": "Şifremi unuttum",
+      "register": "Firma kaydı"
+    },
+    "register": {
+      "title": "Firmanızı kaydedin",
+      "text": "Önce siz, sonra firmanız.",
+      "name": "Adınız",
+      "email": "İş e-postası",
+      "submit": "Devam et",
+      "login": "Zaten hesabım var"
+    },
+    "verify": {
+      "title": "E-postanızı doğrulayın",
+      "text": "İleride {email} adresine bir bağlantı gönderilecek. Demoda bağlantı olmadan devam edebilirsiniz.",
+      "continue": "E-postasız devam et"
+    },
+    "forgot": {
+      "title": "Şifremi unuttum",
+      "text": "İleride yeni şifre belirlemek için bir bağlantı alacaksınız.",
+      "email": "E-posta",
+      "submit": "Sonraki adımı göster"
+    },
+    "reset": {
+      "title": "Yeni şifre belirleyin",
+      "text": "Gerçek şifre yazmayın. Yalnızca karşılaştırılır, kaydedilmez.",
+      "password": "Yeni şifre",
+      "repeat": "Şifreyi tekrarlayın",
+      "submit": "Adımı bitir",
+      "done": "Demo: hiçbir şifre kaydedilmedi."
+    },
+    "invite": {
+      "title": "Sample Textiles firmasına katılın",
+      "text": "Örnek davet. Rolünüz: {role}.",
+      "submit": "Daveti kabul et"
+    },
+    "companies": {
+      "title": "Firma seçin",
+      "text": "Her firmada rolünüz farklı olabilir.",
+      "create": "Firma ekle"
+    },
+    "onboarding": {
+      "title": "Firmanızı oluşturun",
+      "text": "Firma sahibi siz olursunuz, sonra ekibinizi davet edebilirsiniz.",
+      "name": "Firma adı",
+      "country": "Ülke",
+      "submit": "Firmayı oluştur"
+    }
+  },
+  "workspace": {
+    "navigation": "Firma",
+    "dashboard": "Genel bakış",
+    "projects": "Projeler",
+    "designs": "Tasarımlar",
+    "machines": "Makineler",
+    "team": "Ekip",
+    "activity": "Etkinlik",
+    "settings": "Firma ayarları",
+    "chooseCompany": "Firma seç",
+    "switchCompany": "Firma değiştir",
+    "newCompany": "Firma ekle",
+    "notifications": "Son etkinlikler",
+    "recent": "Son etkinlikler",
+    "noActivity": "Henüz bir şey olmadı.",
+    "noAccessTitle": "Bu firmaya erişiminiz yok",
+    "noAccessText": "Böyle bir firma yok ya da üyesi değilsiniz.",
+    "suspendedTitle": "Bu firma askıya alındı",
+    "suspendedText": "Platform yöneticisi erişimi durdurdu. Platform yönetim panelinden yeniden açılabilir."
+  },
+  "dashboard": {
+    "title": "Genel bakış",
+    "summary": "{projects} proje, {designs} tasarım",
+    "recent": "Son tasarımlar",
+    "all": "Tümünü göster",
+    "noDesigns": "Henüz tasarım yok.",
+    "waiting": "İnceleme bekleyenler",
+    "nothingWaiting": "İnceleme bekleyen tasarım yok.",
+    "open": "Aç",
+    "activity": "Etkinlik",
+    "startTitle": "Bir projeyle başlayın",
+    "startText": "Proje, bir müşterinin ya da koleksiyonun tasarımlarını bir araya toplar."
+  },
+  "projects": {
+    "title": "Projeler",
+    "text": "Tasarımları müşteriye ya da koleksiyona göre gruplayın.",
+    "new": "Yeni proje",
+    "name": "Proje adı",
+    "customer": "Müşteri",
+    "description": "Açıklama",
+    "optional": "İsteğe bağlı",
+    "create": "Projeyi oluştur",
+    "designs": "Tasarımlar",
+    "created": "Oluşturulma",
+    "emptyTitle": "Henüz proje yok",
+    "emptyText": "Bir proje oluşturun, sonra içine tasarım ekleyin.",
+    "back": "Projelere dön",
+    "breadcrumbs": "Sayfa yolu",
+    "delete": "Projeyi sil",
+    "deleteTitle": "“{name}” silinsin mi?",
+    "deleteText": "{count, plural, =0 {Projede tasarım yok.} other {İçindeki # tasarım da silinir.}} Bu işlem geri alınamaz.",
+    "noDesignsTitle": "Bu projede tasarım yok",
+    "noDesignsText": "İlk bere tasarımını ekleyin."
+  },
+  "designs": {
+    "title": "Tasarımlar",
+    "text": "Firmanın bütün bere tasarımları.",
+    "new": "Yeni tasarım",
+    "name": "Tasarım",
+    "project": "Proje",
+    "status": "Durum",
+    "version": "Sürüm",
+    "saved": "Son kayıt",
+    "back": "Tasarımlara dön",
+    "emptyTitle": "Henüz tasarım yok",
+    "emptyText": "Düz ya da desenli bir bereyle başlayın.",
+    "projectFirst": "Her tasarım bir projeye bağlıdır; önce proje oluşturun."
+  },
+  "newDesign": {
+    "title": "Yeni tasarım",
+    "text": "Bir başlangıç seçin. Sonra bütün ayarları değiştirebilirsiniz.",
+    "name": "Tasarım adı",
+    "project": "Proje",
+    "start": "Başlangıç",
+    "startHint": "Örnek ölçüler ve tahmini örgü sıklığıyla açılır.",
+    "plain": "Düz bere, çift kat",
+    "motif": "Motifli bere, tek kat",
+    "create": "Tasarımı oluştur",
+    "plannedTitle": "Planlanan: fotoğraftan başlama",
+    "plannedText": "KNITOVA ürün fotoğrafından ölçü, renk ve örgü yapısı önerecek. Bu henüz yok.",
+    "blockedTitle": "Henüz tasarıma başlayamazsınız",
+    "toProjects": "Projelere git",
+    "projectFirst": "Önce proje oluşturun. Her tasarım bir projeye bağlıdır.",
+    "noPermission": "Bu firmadaki rolünüz tasarım oluşturamaz."
+  },
+  "machines": {
+    "title": "Makineler",
+    "text": "Fabrikanızdaki örgü makineleri.",
+    "unverified": "Makineler şimdilik yalnızca bir listedir. KNITOVA tasarımı makineye göre kontrol etmez ve makine dosyası üretmez.",
+    "add": "Makine ekle",
+    "addText": "Bilgileri makine etiketinden yazın. Bilmediğinizi boş bırakın.",
+    "name": "Ad",
+    "nameHint": "Ekibinizin bu makineye verdiği ad",
+    "manufacturer": "Üretici",
+    "model": "Model",
+    "gauge": "Makine inceliği",
+    "plateHint": "İsteğe bağlı, makine etiketinden",
+    "state": "Destek",
+    "notVerified": "Doğrulanmadı",
+    "emptyTitle": "Henüz makine yok",
+    "emptyText": "Bilgilerini bir arada tutmak için makine ekleyin.",
+    "remove": "{name} makinesini kaldır",
+    "removed": "{name} kaldırıldı."
+  },
+  "team": {
+    "title": "Ekip",
+    "text": "Bu firmadaki kişiler ve yetkileri.",
+    "invite": "Kişi davet et",
+    "inviteText": "Demo: e-posta gönderilmez. Davet yalnızca listede görünür.",
+    "addInvitation": "Daveti ekle",
+    "invited": "Davet eklendi. E-posta gönderilmedi.",
+    "name": "Ad",
+    "email": "E-posta",
+    "role": "Rol",
+    "you": "Siz",
+    "joined": "Katılma",
+    "roleOf": "{name} için rol",
+    "roleChanged": "{name} için rol değiştirildi.",
+    "remove": "{name} kişisini çıkar",
+    "removeTitle": "{name} çıkarılsın mı?",
+    "removeText": "Bu kişinin firmaya erişimi kalkar. Kaydettiği sürümler kalır.",
+    "removeConfirm": "Kişiyi çıkar",
+    "pending": "Açık davetler",
+    "seeInvitation": "Davet sayfasını gör",
+    "cancelInvitation": "Daveti iptal et",
+    "rolesTitle": "Roller ne yapabilir",
+    "roleTexts": {
+      "owner": "Her şey; diğer firma sahipleri dahil.",
+      "admin": "Firma sahiplerini değiştirmek dışında her şey.",
+      "designer": "Tasarım oluşturur, düzenler ve indirir.",
+      "technician": "Tasarımı inceler, onaylar ve indirir.",
+      "viewer": "Yalnızca bakar."
+    }
+  },
+  "activity": {
+    "title": "Etkinlik",
+    "text": "Bu firmada kim ne yaptı.",
+    "what": "Ne oldu",
+    "who": "Kim",
+    "when": "Ne zaman",
+    "company": "Firma",
+    "emptyTitle": "Henüz etkinlik yok",
+    "emptyText": "Çalışıldıkça değişiklikler burada görünür."
+  },
+  "activityKinds": {
+    "project_created": "{target} projesi oluşturuldu",
+    "project_deleted": "{target} projesi silindi",
+    "design_created": "{target} tasarımı oluşturuldu",
+    "design_saved": "{target} tasarımı kaydedildi",
+    "design_sent": "{target} incelemeye gönderildi",
+    "design_approved": "{target} onaylandı",
+    "design_returned": "{target} taslağa geri gönderildi",
+    "design_deleted": "{target} tasarımı silindi",
+    "member_invited": "{target} davet edildi",
+    "invitation_cancelled": "{target} daveti iptal edildi",
+    "role_changed": "{target} için rol değiştirildi",
+    "member_removed": "{target} çıkarıldı",
+    "machine_added": "{target} makinesi eklendi",
+    "machine_removed": "{target} makinesi kaldırıldı",
+    "company_created": "{target} firması oluşturuldu",
+    "company_updated": "{target} bilgileri değiştirildi",
+    "company_suspended": "{target} askıya alındı",
+    "company_reactivated": "{target} yeniden açıldı",
+    "plan_changed": "{target} için plan değiştirildi"
+  },
+  "companySettings": {
+    "title": "Firma ayarları",
+    "text": "Bunları yalnızca firma sahibi ve yöneticiler değiştirebilir.",
+    "details": "Firma bilgileri",
+    "name": "Firma adı",
+    "country": "Ülke",
+    "save": "Değişiklikleri kaydet",
+    "saved": "Değişiklikler bu tarayıcıya kaydedildi.",
+    "subscription": "Plan",
+    "billing": "Örnek plan. Ödeme planlanıyor, henüz yok."
+  },
+  "account": {
+    "title": "Hesap ayarları",
+    "text": "Profiliniz ve KNITOVA'nın görünümü.",
+    "companies": "Firmalarınız",
+    "profile": "Profil",
+    "name": "Ad",
+    "email": "E-posta",
+    "save": "Profili kaydet",
+    "saved": "Profil bu tarayıcıya kaydedildi.",
+    "appearance": "Görünüm ve dil",
+    "security": "Şifre ve güvenlik",
+    "securityText": "Planlanıyor. Şifre değiştirme ve iki adımlı giriş, gerçek hesaplarla gelecek."
+  },
+  "studio": {
+    "designs": "Tasarımlar",
+    "untitled": "Adsız tasarım",
+    "unsaved": "Kaydedilmemiş değişiklik var",
+    "versionSaved": "Sürüm {number} kayıtlı",
+    "versions": "Sürümler",
+    "versionsHint": "Ayarlarını yüklemek için sürüm seçin",
+    "version": "Sürüm {number}",
+    "save": "Sürümü kaydet",
+    "saved": "Sürüm {number} bu tarayıcıya kaydedildi.",
+    "saveFirst": "Önce değişiklikleri kaydedin.",
+    "nameNeeded": "Kaydetmeden önce tasarıma ad verin.",
+    "send": "İncelemeye gönder",
+    "return": "Taslağa geri gönder",
+    "approve": "Onayla",
+    "statusSet": {
+      "draft": "Taslağa geri gönderildi.",
+      "in_review": "İncelemeye gönderildi.",
+      "approved": "Onaylandı."
+    },
+    "download": "Paketi indir",
+    "preparing": "Hazırlanıyor…",
+    "delete": "Tasarımı sil",
+    "deleteTitle": "“{name}” silinsin mi?",
+    "deleteText": "Bütün sürümleri silinir. Bu işlem geri alınamaz.",
+    "calculating": "Hesaplanıyor…",
+    "notice": "Teknisyen incelemesi içindir. Makine programı değildir, makinede denenmedi.",
+    "offlineTitle": "Örgü motoru çalışmıyor",
+    "offlineText": "Proje klasöründen başlatın, sonra yeniden deneyin:",
+    "offlineCommand": "python start_api.py",
+    "settingsTitle": "Bu ayarlar hesaplanamıyor",
+    "retry": "Yeniden dene",
+    "drawing": "Açık kumaş",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "zoomFit": "Kumaşın tamamını göster",
+    "pointHint": "Sıra ve ilmek için kumaşın üstüne gelin",
+    "pointed": "{section}, sıra {row}, ilmek {stitch}",
+    "sectionSize": "{section}: {stitches} ilmek, {rows} sıra",
+    "bottom_edge": "Alt kenar",
+    "turn_up": "Kıvrım",
+    "checks": "Kontroller",
+    "noProblems": "Kontroller sorun bulmadı.",
+    "where": "Nerede",
+    "notChecked": "Kontrol edilmeyenler",
+    "notCheckedText": "{checks}. Bunlara teknisyen bakmalı.",
+    "calculated": "Hesaplanan ölçü",
+    "difference": "İstediğiniz ölçüden fark: en {width} mm, boy {height} mm",
+    "heightDifference": "İstediğiniz boydan fark: {height} mm",
+    "leftover": "Tekrar tam oturmuyor: {stitches} ilmek ve {rows} sıra artıyor.",
+    "facts": "Yapılış",
+    "yarns": "İplik renkleri",
+    "form": {
+      "legend": "Tasarım ayarları",
+      "design": "Tasarım",
+      "name": "Ad",
+      "defaultColor": "Lacivert",
+      "size": "Kumaş ölçüsü (mm)",
+      "sizeText": "Katlanmadan ve dikilmeden önceki açık kumaş.",
+      "width": "En",
+      "height": "Boy",
+      "turnUp": "Kıvrım",
+      "making": "Yapılış",
+      "layers": "Kat",
+      "two": "Çift",
+      "one": "Tek",
+      "construction": "Yapım",
+      "flat": "Düz, dikişli",
+      "seamless": "Dikişsiz",
+      "seam": "Kenar başına dikiş ilmeği",
+      "structure": "Örgü yapısı",
+      "plain": "Düz örgü",
+      "rib": "Lastik örgü",
+      "jacquard": "Jakar",
+      "knit": "Düz ilmek",
+      "purl": "Ters ilmek",
+      "back": "Kumaşın arkası",
+      "floats": "Yüzen iplik",
+      "knitted": "Örülmüş",
+      "closing": "Tepe kapatma",
+      "unstated": "Belirtilmedi",
+      "darts": "Pens",
+      "gathered": "Büzgü",
+      "seamClosing": "Düz dikiş",
+      "dartCount": "Pens sayısı",
+      "dartHeight": "Pens boyu (mm)",
+      "gauge": "10 cm'deki örgü sıklığı",
+      "cuffGauge": "10 cm'deki lastik sıklığı",
+      "gaugeText": "Yıkanmış, dinlenmiş numunede sayın.",
+      "stitches": "İlmek",
+      "rows": "Sıra",
+      "confirmed": "Gerçek numunede sayıldı",
+      "color": "Renk ve motif",
+      "colorSource": "Kumaş",
+      "single": "Tek renk",
+      "motif": "Motifli",
+      "yarn": "İplik adı",
+      "screenColor": "Ekran rengi",
+      "motifAlt": "Motif görseli",
+      "chooseImage": "Görsel seç",
+      "imageHint": "Bere fotoğrafı değil, düz motif görseli kullanın. PNG ya da JPEG, en çok 1 MB.",
+      "imageLimit": "En çok 1 MB'lık bir PNG ya da JPEG seçin.",
+      "motifStitches": "Motif eni (ilmek)",
+      "motifColors": "En çok renk",
+      "placement": "Yerleşim",
+      "repeated": "Tekrarlı",
+      "centered": "Ortada tek",
+      "cuff": "Lastik",
+      "separateCuff": "Ayrı lastik",
+      "no": "Yok",
+      "yes": "Var",
+      "cuffHeight": "Lastik boyu (mm)",
+      "colorNumber": "İplik numarası",
+      "limits": "Kontrol sınırları",
+      "limitsText": "Teknisyeninize sorun. Boş bırakılan kontrol edilmez.",
+      "maxColors": "Bir sırada renk",
+      "maxFloat": "En uzun yüzen iplik (ilmek)",
+      "numberNeeded": "Bir sayı yazın.",
+      "wholeNeeded": "Tam sayı yazın."
+    }
+  },
+  "admin": {
+    "navigation": "Platform yönetimi",
+    "label": "Platform yönetimi",
+    "separate": "Firma yöneticilerinden ayrı",
+    "health": {
+      "engine": "Örgü motoru servisi",
+      "text": "Gerçek sonuç; 15 saniyede bir yoklanır.",
+      "checking": "Yoklanıyor",
+      "running": "Çalışıyor",
+      "stopped": "Çalışmıyor"
+    },
+    "overview": {
+      "title": "Genel bakış",
+      "text": "Bu tarayıcıdaki örnek verilerden sayılır.",
+      "companies": "Firmalar",
+      "users": "Kullanıcılar",
+      "designs": "Tasarımlar",
+      "status": "Sistem durumu",
+      "recent": "Son etkinlikler"
+    },
+    "companies": {
+      "title": "Firmalar",
+      "text": "Bir firmanın erişimini durdurun ya da yeniden açın.",
+      "name": "Firma",
+      "country": "Ülke",
+      "members": "Üyeler",
+      "plan": "Plan",
+      "created": "Oluşturulma",
+      "status": "Durum",
+      "active": "Açık",
+      "suspended": "Askıda",
+      "suspend": "Askıya al",
+      "reactivate": "Yeniden aç",
+      "suspendTitle": "{name} askıya alınsın mı?",
+      "suspendText": "Yeniden açana kadar üyeleri çalışma alanını açamaz. Hiçbir şey silinmez."
+    },
+    "users": {
+      "title": "Kullanıcılar",
+      "text": "Kişiler ve her firmadaki rolleri.",
+      "name": "Ad",
+      "email": "E-posta",
+      "companies": "Firmalar"
+    },
+    "subscriptions": {
+      "title": "Abonelikler",
+      "text": "Her firmanın planı.",
+      "planned": "Ödeme ve plan sınırları planlanıyor. Burada plan değiştirmek yalnızca adını değiştirir.",
+      "company": "Firma",
+      "plan": "Plan",
+      "planOf": "{name} planı",
+      "changed": "{name} için plan değiştirildi."
+    },
+    "usage": {
+      "title": "Kullanım",
+      "text": "Bu tarayıcıdaki örnek verilerden sayılır.",
+      "company": "Firma",
+      "members": "Üyeler",
+      "projects": "Projeler",
+      "designs": "Tasarımlar",
+      "versions": "Kayıtlı sürümler"
+    },
+    "activity": {
+      "title": "Sistem etkinliği",
+      "text": "Bütün firmalarda olan her şey."
+    },
+    "audit": {
+      "title": "Denetim kaydı",
+      "text": "Firma, kişi, rol ve plan değişiklikleri. Gerçek denetim kayıtları sunucuyla gelecek."
+    },
+    "settings": {
+      "title": "Platform ayarları",
+      "text": "Bugün kullanılan değerler. Buradan değiştirme planlanıyor.",
+      "fixed": "Geçerli değerler",
+      "languages": {
+        "label": "Diller",
+        "value": "Varsayılan İngilizce, Türkçe"
+      },
+      "theme": {
+        "label": "Tema",
+        "value": "Varsayılan açık, isteğe bağlı koyu"
+      },
+      "motif": {
+        "label": "En büyük motif görseli",
+        "value": "1 MB"
+      },
+      "access": {
+        "label": "Erişim kontrolü",
+        "value": "Yalnızca demoda gösterilir. Sunucu henüz uygulamıyor."
+      }
+    }
+  }
+}

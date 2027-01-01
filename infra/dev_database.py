@@ -21,6 +21,11 @@ PORT = 5433
 DATABASES = ("knitova", "knitova_test")
 
 
+# On Windows the database would share the console of the program that starts it, and break when
+# that program is closed. A hidden console of its own keeps it running.
+_OWN_CONSOLE: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
 def prepare() -> None:
     """Create the database on first use, and start it if it is not running."""
     if not DATA.exists():
@@ -98,6 +103,7 @@ def _run(name: str, *arguments: str) -> None:
         check=False,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=_OWN_CONSOLE,
     )
     if result.returncode != 0:
         raise SystemExit(f"{name} failed. See {LOG}.")

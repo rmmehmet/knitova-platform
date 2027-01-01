@@ -1,5 +1,6 @@
 """Convert flat artwork to a stitch grid."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -13,6 +14,7 @@ from knit_engine.sizing import round_half_up
 
 _SAMPLES_PER_SIDE = 8  # Each stitch is decided by 8 x 8 evenly spaced samples.
 _MAX_ITERATIONS = 50
+_SIMILAR = 10.0  # Lab distance. The same artwork colour moves less when the grid changes.
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,22 @@ def artwork_to_grid(
     )
 
 
+def match_colors(wanted: Sequence[str], available: Sequence[str]) -> tuple[int | None, ...]:
+    """Find each wanted colour among the available ones, or None if none is similar.
+
+    The colours of an artwork can change slightly, and change places, with its size.
+    """
+    if not wanted:
+        return ()
+    points, centers = _lab_of(wanted), _lab_of(available)
+    nearest = _nearest(points, centers)
+    distances = np.sqrt(((points - centers[nearest]) ** 2).sum(axis=1))
+    return tuple(
+        index if distance <= _SIMILAR else None
+        for index, distance in zip(nearest.tolist(), distances.tolist(), strict=True)
+    )
+
+
 def _require_positive(**values: int) -> None:
     for name, value in values.items():
         if value < 1:
@@ -106,6 +124,10 @@ def _cluster(rgb: NDArray[np.uint8], max_colors: int) -> NDArray[np.int64]:
     rank[by_size] = np.arange(len(by_size))
     _, compact = np.unique(rank[groups], return_inverse=True)
     return np.asarray(compact[inverse], dtype=np.int64)
+
+
+def _lab_of(colors_hex: Sequence[str]) -> NDArray[np.float64]:
+    return _to_lab(np.array([list(bytes.fromhex(color[1:])) for color in colors_hex]))
 
 
 def _to_lab(rgb: NDArray[np.int64]) -> NDArray[np.float64]:

@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from handoff.texts import Language
-from knit_engine.artwork import ArtworkGrid, artwork_to_grid, rows_for_artwork
+from knit_engine.artwork import ArtworkGrid, artwork_to_grid, match_colors, rows_for_artwork
 from knit_engine.errors import DimensionError
 from knit_engine.gauge import Gauge
 from knit_engine.palette import Palette, YarnColor
@@ -47,10 +47,14 @@ class SectionSize:
 
 @dataclass(frozen=True)
 class MotifResult:
-    """One motif, and the rows that the proportions of its image need."""
+    """One motif, and the rows that the proportions of its image need.
+
+    `yarns` has the position of the stated yarn for each colour, or None.
+    """
 
     grid: ArtworkGrid
     image_rows: int
+    yarns: tuple[int | None, ...]
 
 
 @dataclass(frozen=True)
@@ -86,7 +90,7 @@ def build_beanie(
             raise ValueError("The pixels of the motif are missing.")
         motif = _motif(settings.motif, settings.body.gauge, pixels)
         placed = _place(settings.motif, motif.grid, body)
-        palette = _palette(motif.grid, language)
+        palette = _palette(settings.motif, motif, language)
     else:
         palette = Palette(colors=settings.colors)
         color = _color_index("body", settings.body.color or 1, palette)
@@ -191,8 +195,19 @@ def _motif(motif: MotifSettings, gauge: Gauge, pixels: NDArray[np.uint8]) -> Mot
     if motif.stitches * rows > MAX_CELLS:
         raise SettingsError(Problem.TOO_LARGE, cells=motif.stitches * rows, limit=MAX_CELLS)
     if motif.grid:
-        return MotifResult(_corrected(motif.grid, motif.stitches), rows)
-    return MotifResult(artwork_to_grid(pixels, motif.stitches, rows, motif.max_colors), rows)
+        grid = _corrected(motif.grid, motif.stitches)
+    else:
+        grid = artwork_to_grid(pixels, motif.stitches, rows, motif.max_colors)
+    return MotifResult(grid, rows, _yarns(motif, grid))
+
+
+def _yarns(motif: MotifSettings, grid: ArtworkGrid) -> tuple[int | None, ...]:
+    found = match_colors([yarn.color for yarn in motif.yarns], grid.colors_hex)
+    if None in found or len(set(found)) != len(found):
+        raise SettingsError(Problem.YARNS_UNUSABLE)
+    return tuple(
+        found.index(color) if color in found else None for color in range(len(grid.colors_hex))
+    )
 
 
 def _corrected(grid: MotifGrid, stitches: int) -> ArtworkGrid:
@@ -214,13 +229,36 @@ def _place(motif: MotifSettings, grid: ArtworkGrid, body: SectionSize) -> Placed
         raise SettingsError(Problem.MOTIF_TOO_LARGE) from error
 
 
-def _palette(grid: ArtworkGrid, language: Language) -> Palette:
-    name = COMMAND_TEXTS[language].color_name
-    colors = tuple(
-        YarnColor(name=name.format(number=number), display_hex=color)
-        for number, color in enumerate(grid.colors_hex, start=1)
+def _palette(motif: MotifSettings, result: MotifResult, language: Language) -> Palette:
+    yarns = [None if index is None else motif.yarns[index] for index in result.yarns]
+
+    def names(language: Language) -> list[str]:
+        default = COMMAND_TEXTS[language].color_name
+        return [
+            yarn.name if yarn and yarn.name else default.format(number=number)
+            for number, yarn in enumerate(yarns, start=1)
+        ]
+
+    # Settings that work in one language must work in the other.
+    for each in Language:
+        used: set[str] = set()
+        for name in names(each):
+            if name.casefold() in used:
+                raise SettingsError(Problem.DUPLICATE_YARN, name=name)
+            used.add(name.casefold())
+
+    return Palette(
+        colors=tuple(
+            YarnColor(
+                name=name,
+                display_hex=yarn.display_hex if yarn and yarn.display_hex else color,
+                yarn_reference=yarn.yarn_reference if yarn else None,
+            )
+            for name, yarn, color in zip(
+                names(language), yarns, result.grid.colors_hex, strict=True
+            )
+        )
     )
-    return Palette(colors=colors)
 
 
 def _sections(

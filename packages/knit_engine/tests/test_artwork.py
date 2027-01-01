@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from knit_engine.artwork import artwork_to_grid, rows_for_artwork
+from knit_engine.artwork import artwork_to_grid, match_colors, rows_for_artwork
 from knit_engine.errors import DimensionError
 from knit_engine.gauge import Gauge, ValueSource
 
@@ -116,3 +116,12 @@ def test_rejects_impossible_settings(stitches: int, rows: int, max_colors: int) 
 def test_rejects_pixels_that_are_not_rgb() -> None:
     with pytest.raises(ValueError, match="RGB"):
         artwork_to_grid(np.zeros((4, 4), dtype=np.uint8), 4, 4, max_colors=2)
+
+
+def test_colors_are_matched_to_the_nearest_one() -> None:
+    assert match_colors(["#1B2A49", "#F4F1EA"], ["#F3F0E8", "#1C2A48", "#B3202A"]) == (1, 0)
+
+
+def test_a_color_without_a_similar_one_is_not_matched() -> None:
+    assert match_colors(["#338855"], ["#F3F0E8", "#1C2A48"]) == (None,)
+    assert match_colors([], ["#F3F0E8"]) == ()

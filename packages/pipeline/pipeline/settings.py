@@ -20,6 +20,8 @@ _Count = Annotated[int, Field(ge=1, le=5000)]
 _ColorNumber = Annotated[int, Field(ge=1)]
 _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
+_ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
 
 class _Settings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -36,6 +38,19 @@ class MotifGrid(_Settings):
     rows: tuple[str, ...] = Field(min_length=1, max_length=5000)
 
 
+class MotifYarn(_Settings):
+    """The yarn for one colour of the motif. What is None was not stated.
+
+    `color` is the colour in the motif. It finds the yarn again when the order
+    of the colours changes; `display_hex` only changes what is shown.
+    """
+
+    color: HexColor
+    name: _ShortText | None = None
+    yarn_reference: _ShortText | None = None
+    display_hex: HexColor | None = None
+
+
 class MotifSettings(_Settings):
     """A flat image, and how it fills the body. A corrected grid replaces the image."""
 
@@ -44,6 +59,7 @@ class MotifSettings(_Settings):
     placement: Placement
     max_colors: int = Field(ge=1, le=16)
     grid: MotifGrid | None = None
+    yarns: tuple[MotifYarn, ...] = Field(default=(), max_length=16)
 
 
 class CuffSettings(_Settings):

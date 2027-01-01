@@ -14,6 +14,7 @@ class Problem(StrEnum):
     COLOR_MISSING = "color_missing"
     CROWN_TOO_NARROW = "crown_too_narrow"
     DUPLICATE_COLOR = "duplicate_color"
+    DUPLICATE_YARN = "duplicate_yarn"
     FILE_UNREADABLE = "file_unreadable"
     GRID_UNUSABLE = "grid_unusable"
     IMAGE_UNUSABLE = "image_unusable"
@@ -27,6 +28,7 @@ class Problem(StrEnum):
     TOO_LARGE = "too_large"
     TOO_SMALL = "too_small"
     TURN_UP_TOO_LONG = "turn_up_too_long"
+    YARNS_UNUSABLE = "yarns_unusable"
 
 
 class SettingsError(Exception):
@@ -82,6 +84,7 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             ),
             Problem.CROWN_TOO_NARROW: "crown: {step}. adımda geriye {stitches} ilmek kalıyor.",
             Problem.DUPLICATE_COLOR: "colors: aynı renk adı iki kez yazılmış.",
+            Problem.DUPLICATE_YARN: "Motifin iki ipliği aynı adı taşıyor: {name}.",
             Problem.FILE_UNREADABLE: "Dosya okunamadı: {path}",
             Problem.GRID_UNUSABLE: (
                 "motif.grid: her satırda {stitches} ilmek olmalı ve yalnızca 0 ile {last} "
@@ -106,6 +109,10 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             Problem.TOO_SMALL: "{name}: bu sıklık ve tekrar için çok küçük.",
             Problem.TURN_UP_TOO_LONG: (
                 "Kıvrım {rows} sıra, ama {available} sıralık kattan kısa olmalı."
+            ),
+            Problem.YARNS_UNUSABLE: (
+                "Yazılan iplikler motifin renkleriyle artık eşleşmiyor. İplik bilgilerini "
+                "kaldırıp yeniden yazın."
             ),
         },
     ),
@@ -132,6 +139,7 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             ),
             Problem.CROWN_TOO_NARROW: "crown: step {step} leaves {stitches} stitches.",
             Problem.DUPLICATE_COLOR: "colors: the same colour name is used twice.",
+            Problem.DUPLICATE_YARN: "Two yarns of the motif have the same name: {name}.",
             Problem.FILE_UNREADABLE: "The file cannot be read: {path}",
             Problem.GRID_UNUSABLE: (
                 "motif.grid: every row must have {stitches} stitches and use only the colour "
@@ -158,6 +166,10 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
             Problem.TURN_UP_TOO_LONG: (
                 "The turn-up has {rows} rows, but must be shorter than the layer "
                 "of {available} rows."
+            ),
+            Problem.YARNS_UNUSABLE: (
+                "The stated yarns no longer match the colours of the motif. Remove the yarn "
+                "details and enter them again."
             ),
         },
     ),

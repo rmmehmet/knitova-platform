@@ -268,3 +268,59 @@ def test_correction_that_does_not_fit_is_refused(rows: list[str]) -> None:
 def test_incomplete_correction_is_refused(rows: list[str], colors: tuple[str, ...]) -> None:
     with pytest.raises(ValidationError):
         BeanieSettings.model_validate(corrected(rows, colors))
+
+
+NAVY = {"color": "#141E3C", "name": "Lacivert yün", "yarn_reference": "LY-204"}
+
+
+def with_yarns(*yarns: dict[str, str]) -> dict[str, Any]:
+    data = example("motif.toml")
+    data["motif"]["yarns"] = yarns
+    return data
+
+
+def test_motif_colors_take_their_yarns() -> None:
+    white, navy = build(with_yarns(NAVY), two_colors()).pattern.palette.colors
+
+    assert (white.name, white.display_hex, white.yarn_reference) == ("Renk 1", "#FFFFFF", None)
+    assert (navy.name, navy.display_hex, navy.yarn_reference) == (
+        "Lacivert yün",
+        "#141E3C",
+        "LY-204",
+    )
+
+
+def test_yarns_stay_with_their_color_when_the_order_changes() -> None:
+    mostly_dark = two_colors()[::-1].copy()
+    mostly_dark[:90] = (20, 30, 60)
+
+    result = build(with_yarns(NAVY), mostly_dark)
+
+    assert result.pattern.palette.colors[0].name == "Lacivert yün"
+    assert result.motif is not None
+    assert result.motif.yarns == (0, None)
+
+
+def test_screen_color_of_a_yarn_moves_no_stitch() -> None:
+    plain = build(example("motif.toml"), two_colors())
+    changed = build(with_yarns({"color": "#FFFFFF", "display_hex": "#00aa00"}), two_colors())
+
+    assert changed.pattern.palette.colors[0].display_hex == "#00AA00"
+    assert changed.pattern.sections == plain.pattern.sections
+    assert changed.motif is not None and plain.motif is not None
+    assert changed.motif.grid == plain.motif.grid
+
+
+@pytest.mark.parametrize(
+    ("yarns", "problem"),
+    [
+        ([{"color": "#00FF00", "name": "Yeşil"}], Problem.YARNS_UNUSABLE),
+        ([NAVY, NAVY | {"name": "Başka"}], Problem.YARNS_UNUSABLE),
+        ([NAVY, {"color": "#FFFFFF", "name": "LACIVERT YÜN"}], Problem.DUPLICATE_YARN),
+        ([NAVY | {"name": "Renk 1"}], Problem.DUPLICATE_YARN),
+        # The same settings are also used for a package in the other language.
+        ([NAVY | {"name": "Colour 1"}], Problem.DUPLICATE_YARN),
+    ],
+)
+def test_yarns_that_do_not_fit_are_refused(yarns: list[dict[str, str]], problem: Problem) -> None:
+    assert problem_in(with_yarns(*yarns), two_colors()).problem is problem

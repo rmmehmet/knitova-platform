@@ -11,7 +11,14 @@ sys.path[:0] = [
     str(_ROOT / "infra"),
     *(
         str(_ROOT / "packages" / name)
-        for name in ("ai_engine", "handoff", "knit_engine", "pipeline", "vision_engine")
+        for name in (
+            "ai_engine",
+            "handoff",
+            "knit_engine",
+            "machine_engine",
+            "pipeline",
+            "vision_engine",
+        )
     ),
 ]
 

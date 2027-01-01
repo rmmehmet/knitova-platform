@@ -1,0 +1,15 @@
+# Small 2x2 rib, only for opening a machine trial file in KnitPaint. All values are invented.
+title = "Küçük lastik denemesi"
+construction = "flat_seamed"
+layers = 1
+width_mm = 40
+stitch_multiple = 4
+
+[[colors]]
+name = "Lacivert"
+display_hex = "#1B2A49"
+
+[body]
+height_mm = 40
+structure = { kind = "rib", knit = 2, purl = 2 }
+gauge = { wales_per_10cm = 40, courses_per_10cm = 40, source = "estimated" }

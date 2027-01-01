@@ -36,23 +36,23 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
+src = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/machine_engine", "packages/pipeline", "packages/vision_engine"]
 extend-exclude = ["apps/web", "docs"]
 
 [tool.mypy]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
-mypy_path = "apps/api,apps/api/tests,infra,packages/ai_engine,packages/handoff,packages/knit_engine,packages/pipeline,packages/vision_engine"
-files = ["evaluate_ai.py", "knitova.py", "platform_admin.py", "start_api.py", "apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
+mypy_path = "apps/api,apps/api/tests,infra,packages/ai_engine,packages/handoff,packages/knit_engine,packages/machine_engine,packages/pipeline,packages/vision_engine"
+files = ["evaluate_ai.py", "knitova.py", "platform_admin.py", "start_api.py", "apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/machine_engine", "packages/pipeline", "packages/vision_engine"]
 
 [[tool.mypy.overrides]]
 module = "reportlab.*"  # Published without type information.
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-pythonpath = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
+pythonpath = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/machine_engine", "packages/pipeline", "packages/vision_engine"]
 testpaths = ["apps/api", "packages"]
 
 [tool.pyright]
-extraPaths = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/pipeline", "packages/vision_engine"]
+extraPaths = ["apps/api", "infra", "packages/ai_engine", "packages/handoff", "packages/knit_engine", "packages/machine_engine", "packages/pipeline", "packages/vision_engine"]

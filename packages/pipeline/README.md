@@ -8,4 +8,4 @@ Builds a beanie pattern from a settings file and writes its handoff package. Con
 python knitova.py fixtures/example/plain.toml
 ```
 
-Options: `--output`, `--overwrite`, `--language en`.
+Options: `--output`, `--overwrite`, `--language en`, `--machine-trial` (see [Machine Engine](../machine_engine/README.md)).

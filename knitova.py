@@ -6,7 +6,8 @@ from pathlib import Path
 
 _PACKAGES = Path(__file__).resolve().parent / "packages"
 sys.path[:0] = [
-    str(_PACKAGES / name) for name in ("handoff", "knit_engine", "pipeline", "vision_engine")
+    str(_PACKAGES / name)
+    for name in ("handoff", "knit_engine", "machine_engine", "pipeline", "vision_engine")
 ]
 
 from pipeline.command import main

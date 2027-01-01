@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from handoff.texts import Language
+from machine_engine.shima_trial import Unsupported
 
 
 class Problem(StrEnum):
@@ -57,6 +58,9 @@ class CommandTexts:
     unknown: str
     invalid: str
     expected: str
+    trial_warning: str
+    trial_refused: str
+    trial_reasons: dict[Unsupported, str]
     problems: dict[Problem, str]
 
 
@@ -74,6 +78,19 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
         unknown="{name}: böyle bir ayar yok",
         invalid="{name}: geçersiz değer {value}",
         expected="beklenen: {expected}",
+        trial_warning=(
+            "DENEME DOSYASI: makine programı değildir, KnitPaint'te ve makinede denenmedi. "
+            "Başlangıç, atık iplik ve bitiş sıraları yok. Makineye vermeyin; önce KnitPaint'te "
+            "açıp teknisyenle kontrol edin."
+        ),
+        trial_refused="Makine deneme dosyası yazılamadı, paket de yazılmadı: {reason}",
+        trial_reasons={
+            Unsupported.JACQUARD: "örnek dosyalar jakarın nasıl yazıldığını göstermiyor.",
+            Unsupported.SEVERAL_COLORS: "örnek dosyalar birden fazla rengi göstermiyor.",
+            Unsupported.SEAMLESS: "örnek dosyalar dikişsiz örgüyü göstermiyor.",
+            Unsupported.SHAPING: "örnek dosyalar ilmek azaltmayı göstermiyor.",
+            Unsupported.ODD_WIDTH: "ilmek sayısı çift olmalı. Eni biraz değiştirin.",
+        },
         problems={
             Problem.BODY_COLOR_WITH_MOTIF: (
                 "Motif varken body.color kullanılamaz; gövdenin renkleri motiften gelir."
@@ -129,6 +146,19 @@ COMMAND_TEXTS: dict[Language, CommandTexts] = {
         unknown="{name}: there is no such setting",
         invalid="{name}: invalid value {value}",
         expected="expected: {expected}",
+        trial_warning=(
+            "TRIAL FILE: not a machine program, not tested in KnitPaint or on a machine. "
+            "Cast-on, waste yarn and bind-off are missing. Do not send it to a machine; open it "
+            "in KnitPaint first and check it with a technician."
+        ),
+        trial_refused="No machine trial file and no package were written: {reason}",
+        trial_reasons={
+            Unsupported.JACQUARD: "the sample files do not show how jacquard is written.",
+            Unsupported.SEVERAL_COLORS: "the sample files do not show several colours.",
+            Unsupported.SEAMLESS: "the sample files do not show seamless knitting.",
+            Unsupported.SHAPING: "the sample files do not show shaping.",
+            Unsupported.ODD_WIDTH: "the number of stitches must be even. Change the width a little.",
+        },
         problems={
             Problem.BODY_COLOR_WITH_MOTIF: (
                 "body.color cannot be used with a motif; the motif sets the colours of the body."

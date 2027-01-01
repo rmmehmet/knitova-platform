@@ -1,6 +1,7 @@
 """The command-line tool: one settings file in, one handoff package out."""
 
 import argparse
+import re
 import sys
 import tomllib
 from collections.abc import Iterator, Sequence
@@ -17,6 +18,12 @@ from handoff.package import ExportBlockedError, write_package
 from handoff.texts import TEXTS, Language
 from knit_engine.pattern import BeaniePattern
 from knit_engine.validation import ValidationReport
+from machine_engine.shima_trial import (
+    TrialFiles,
+    TrialSettings,
+    UnsupportedPatternError,
+    trial_files,
+)
 from pipeline.build import BuildResult, SectionSize, build_beanie
 from pipeline.problems import setting_problems
 from pipeline.settings import BeanieSettings
@@ -30,12 +37,20 @@ def main(arguments: Sequence[str] | None = None) -> int:
     language = Language(options.language)
     texts = COMMAND_TEXTS[language]
     folder = options.output or Path("output") / options.settings.stem
+    trial_folder = folder.with_name(f"{folder.name}-machine-trial")
     try:
         settings = _read_settings(options.settings)
         result = build_beanie(settings, _read_motif(settings, options.settings), language)
+        trial = _trial(result.pattern, options.machine_trial, options.settings.stem)
+        if trial and trial_folder.exists() and not options.overwrite:
+            raise SettingsError(Problem.OUTPUT_EXISTS, folder=trial_folder)
         report = _write(result.pattern, settings, folder, language, options.overwrite)
+        if trial:
+            _write_trial(trial, trial_folder)
     except SettingsError as error:
         return _fail(error.text(language))
+    except UnsupportedPatternError as error:
+        return _fail(texts.trial_refused.format(reason=texts.trial_reasons[error.reason]))
     except ValidationError as error:
         return _fail(texts.wrong_settings, *setting_problems(error, language))
     except ExportBlockedError as error:
@@ -47,6 +62,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     for line in _problems(result.pattern, report, language):
         print(line)
     print(texts.written.format(folder=folder))
+    if trial:
+        print(texts.written.format(folder=trial_folder))
+        print(texts.trial_warning)
     return 0
 
 
@@ -58,6 +76,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--output", type=Path, help="paketin klasörü (output/<dosya adı>)")
     parser.add_argument("--overwrite", action="store_true", help="var olan paketi değiştir")
     parser.add_argument("--language", choices=[*Language], default=Language.TR, help="dil")
+    parser.add_argument(
+        "--machine-trial",
+        nargs=4,
+        type=int,
+        metavar=("INCELIK", "MEKIK", "HIZ", "ILMEK_AYARI"),
+        help="KnitPaint için denenmemiş .000 ve .DOT dosyaları da yaz",
+    )
     return parser
 
 
@@ -108,6 +133,34 @@ def _write(
         return write_package(pattern, settings.limits, folder, settings.title, language, overwrite)
     except FileExistsError as error:
         raise SettingsError(Problem.OUTPUT_EXISTS, folder=folder) from error
+    except OSError as error:
+        raise SettingsError(Problem.OUTPUT_FAILED, folder=folder, detail=error.strerror) from error
+
+
+def _trial(pattern: BeaniePattern, values: list[int] | None, name: str) -> TrialFiles | None:
+    if values is None:
+        return None
+    gauge, carrier, speed, stitch_length = values
+    settings = TrialSettings(
+        program=_program(name),
+        gauge=gauge,
+        carrier=carrier,
+        speed=speed,
+        stitch_length=stitch_length,
+    )
+    return trial_files(pattern, settings)
+
+
+def _program(name: str) -> str:
+    return "TRIAL_" + re.sub(r"[^A-Z0-9]+", "_", name.upper())[:30]
+
+
+def _write_trial(files: TrialFiles, folder: Path) -> None:
+    name = files.program
+    try:
+        folder.mkdir(exist_ok=True)
+        (folder / f"{name}.000").write_bytes(files.knit_data.encode("ascii"))
+        (folder / f"{name}.DOT").write_bytes(files.dot_pattern.encode("ascii"))
     except OSError as error:
         raise SettingsError(Problem.OUTPUT_FAILED, folder=folder, detail=error.strerror) from error
 

@@ -167,3 +167,39 @@ def test_runs_from_the_repository_without_installing(workplace: Path) -> None:
     )
 
     assert "Gövde" in done.stdout.decode("utf-8")
+
+
+TRIAL = ["--machine-trial", "12", "3", "1", "10"]
+
+
+def test_machine_trial_files_are_marked_as_untested(
+    workplace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["settings/plain.toml", *TRIAL]) == 0
+
+    folder = workplace / "output" / "plain-machine-trial"
+    assert {path.name for path in folder.iterdir()} == {"TRIAL_PLAIN.000", "TRIAL_PLAIN.DOT"}
+    written = (folder / "TRIAL_PLAIN.000").read_bytes().decode("ascii")
+    assert "WIDTH=160\nCOURSES=360\n" in written and "\r" not in written
+    assert "DENEME DOSYASI" in capsys.readouterr().out
+    assert main(["settings/plain.toml", *TRIAL]) == 1
+    assert main(["settings/plain.toml", *TRIAL, "--overwrite"]) == 0
+
+
+def test_no_machine_trial_without_asking(workplace: Path) -> None:
+    assert main(["settings/plain.toml"]) == 0
+    assert [path.name for path in (workplace / "output").iterdir()] == ["plain"]
+
+
+def test_refused_machine_trial_writes_nothing(
+    workplace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["settings/motif.toml", *TRIAL]) == 1
+    assert "jakar" in capsys.readouterr().err
+    assert not (workplace / "output").exists()
+
+
+def test_unusable_machine_values(workplace: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["settings/plain.toml", "--machine-trial", "12", "0", "1", "10"]) == 1
+    assert "carrier" in capsys.readouterr().err
+    assert not (workplace / "output").exists()

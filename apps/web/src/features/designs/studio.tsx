@@ -179,7 +179,7 @@ export function Studio({ design }: { design: Design }) {
         )}
       </div>
 
-      <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:h-[calc(100dvh-14.5rem)] lg:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
+      <div className="grid items-stretch overflow-hidden rounded-lg border border-line bg-surface lg:max-xl:grid-rows-[32rem_auto] xl:h-[calc(100dvh-14.5rem)] xl:min-h-[34rem] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_19rem]">
         <div className="min-h-0 overflow-y-auto border-line max-lg:order-2 max-lg:border-t lg:border-r">
           <SettingsForm key={restored} draft={draft} onChange={setDraft} disabled={!canEdit} />
         </div>
@@ -196,7 +196,7 @@ export function Studio({ design }: { design: Design }) {
             !error && <p className="p-6 text-sm text-ink-muted">{t("calculating")}</p>
           )}
         </div>
-        <div className="min-h-0 overflow-y-auto border-line max-xl:border-t max-lg:order-3 lg:max-xl:col-span-2 lg:max-xl:max-h-64 xl:border-l">
+        <div className="min-h-0 overflow-y-auto border-line max-xl:border-t max-lg:order-3 lg:max-xl:col-span-2 xl:border-l">
           {data && !error && <Checks preview={data} />}
         </div>
       </div>

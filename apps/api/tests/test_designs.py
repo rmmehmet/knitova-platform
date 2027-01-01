@@ -41,8 +41,13 @@ class Workspace:
         body["settings"]["title"] = title
         return self.call("POST", f"/designs/{design['id']}/versions", body)
 
-    def set_status(self, design: dict[str, Any], status: str, version: int = 1) -> Any:
-        body = {"status": status, "version": version}
+    def set_status(
+        self, design: dict[str, Any], status: str, version: int = 1, note: str | None = None
+    ) -> Any:
+        """A return gets a reason unless the test states another note."""
+        if note is None:
+            note = "Too wide" if status == "draft" else ""
+        body = {"status": status, "version": version, "note": note}
         return self.call("PATCH", f"/designs/{design['id']}", body)
 
 
@@ -128,6 +133,49 @@ def test_review(person: Person) -> None:
     assert work.save(design, 1, "Changed").json()["status"] == "draft"
     answer = work.set_status(design, "in_review", version=1)
     assert (answer.status_code, answer.json()) == (409, {"code": "version_conflict"})
+
+
+def test_every_review_step_is_kept_with_its_note(person: Person, database: Engine) -> None:
+    anna, berk = person("anna"), person("berk")
+    company = found(anna, "A")
+    add(database, company, berk, Role.TECHNICIAN)
+    work, technician = Workspace(anna, company), Workspace(berk, company)
+    design = work.design(work.project())
+    assert design["reviews"] == []
+
+    work.set_status(design, "in_review", note="  Please check the cuff.\nThanks ")
+    assert (
+        technician.set_status(design, "draft", note="Float too long in row 12").status_code == 200
+    )
+    work.save(design, 1, "Changed")
+    work.set_status(design, "in_review", version=2)
+    answer = technician.set_status(design, "approved", version=2, note="Good").json()
+
+    steps = [(step["status"], step["version"], step["note"]) for step in answer["reviews"]]
+    assert steps == [
+        ("approved", 2, "Good"),
+        ("in_review", 2, ""),
+        ("draft", 1, "Float too long in row 12"),
+        ("in_review", 1, "Please check the cuff.\nThanks"),
+    ]
+    assert answer["reviews"][0]["author"] != answer["reviews"][1]["author"]
+    assert work.call("GET", f"/designs/{design['id']}").json() == answer
+    assert work.call("DELETE", f"/designs/{design['id']}").status_code == 204
+
+
+@pytest.mark.parametrize("note", ["", "  \n "])
+def test_returning_needs_a_reason(person: Person, note: str) -> None:
+    anna = person("anna")
+    work = Workspace(anna, found(anna, "A"))
+    design = work.design(work.project())
+    work.set_status(design, "in_review")
+
+    answer = work.set_status(design, "draft", note=note)
+
+    assert (answer.status_code, answer.json()) == (422, {"code": "note_needed"})
+    unchanged = work.call("GET", f"/designs/{design['id']}").json()
+    assert unchanged["status"] == "in_review"
+    assert len(unchanged["reviews"]) == 1
 
 
 def test_unusable_designs_are_not_stored(person: Person) -> None:
@@ -225,13 +273,18 @@ def test_the_database_itself_protects_designs(person: Person) -> None:
     first, second = found(anna, "A"), found(berk, "B")
     work = Workspace(anna, first)
     project = work.project()
-    work.design(project)
-    for table in ("projects", "designs", "design_versions"):
+    work.set_status(work.design(project), "in_review")
+    for table in ("projects", "designs", "design_versions", "reviews"):
         with transaction(company_id=second["id"]) as connection:
             assert connection.execute(text(f"SELECT * FROM {table}")).all() == []
         with transaction(company_id=first["id"]) as connection:
             assert len(connection.execute(text(f"SELECT * FROM {table}")).all()) == 1
-    for change in ("UPDATE design_versions SET number = 9", "DELETE FROM design_versions"):
+    for change in (
+        "UPDATE design_versions SET number = 9",
+        "DELETE FROM design_versions",
+        "UPDATE reviews SET note = 'x'",
+        "DELETE FROM reviews",
+    ):
         with (
             pytest.raises(ProgrammingError, match="permission denied"),
             transaction(company_id=first["id"]) as connection,

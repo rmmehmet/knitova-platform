@@ -24,9 +24,10 @@ from knitova_api.calculation import (
 from knitova_api.companies.access import as_member
 from knitova_api.companies.activity import Kind, record
 from knitova_api.companies.permissions import Permission
-from knitova_api.database import design_versions, designs, projects, users
+from knitova_api.database import design_versions, designs, projects, reviews, users
 from knitova_api.designs.photos import photos_of, remove_files
 from knitova_api.errors import ApiError
+from knitova_api.fields import OptionalText
 
 router = APIRouter(prefix="/api/v1/companies/{company_id}/designs", tags=["designs"])
 
@@ -55,10 +56,11 @@ class NewVersion(DesignInput):
 
 
 class StatusChange(BaseModel):
-    """`version` is the newest version that the person has seen."""
+    """`version` is the newest version that the person has seen. A return needs a note."""
 
     status: Status
     version: int
+    note: OptionalText = ""
 
 
 class DesignSummary(BaseModel):
@@ -82,14 +84,25 @@ class Version(VersionInfo):
     motif_base64: str | None
 
 
+class Review(BaseModel):
+    """One step: sent to review, approved, or returned to draft."""
+
+    status: Status
+    version: int
+    note: str
+    author: str
+    at: datetime
+
+
 class Design(BaseModel):
-    """Versions are listed newest first."""
+    """Versions and reviews are listed newest first."""
 
     id: UUID
     project_id: UUID
     status: Status
     versions: list[VersionInfo]
     latest: Version
+    reviews: list[Review]
 
 
 @router.get("")
@@ -177,10 +190,22 @@ def change_status(
             raise ApiError(409, "version_conflict")
         if design.status is not (Status.DRAFT if sending else Status.IN_REVIEW):
             raise ApiError(409, "status_changed")
+        if body.status is Status.DRAFT and not body.note:
+            raise ApiError(422, "note_needed")
         _set_status(connection, company_id, design_id, body.status)
+        connection.execute(
+            insert(reviews).values(
+                company_id=company_id,
+                design_id=design_id,
+                version=body.version,
+                status=body.status.value,
+                note=body.note,
+                author_id=user_id,
+            )
+        )
         title = design.latest.settings["title"]
         record(connection, company_id, user_id, _KINDS[body.status], title)
-        return design.model_copy(update={"status": body.status})
+        return _read(connection, company_id, design_id)
 
 
 @router.delete("/{design_id}", status_code=204)
@@ -292,6 +317,12 @@ def _read(connection: Connection, company_id: UUID, design_id: UUID) -> Design:
         .where(design_versions.c.company_id == company_id, design_versions.c.design_id == design_id)
         .order_by(design_versions.c.number.desc())
     ).all()
+    steps = connection.execute(
+        select(reviews, users.c.name.label("author"))
+        .join(users, users.c.id == reviews.c.author_id)
+        .where(reviews.c.company_id == company_id, reviews.c.design_id == design_id)
+        .order_by(reviews.c.id.desc())
+    ).all()
     versions = [VersionInfo.model_validate(row, from_attributes=True) for row in rows]
     return Design(
         id=design.id,
@@ -299,6 +330,7 @@ def _read(connection: Connection, company_id: UUID, design_id: UUID) -> Design:
         status=design.status,
         versions=versions,
         latest=_version(connection, company_id, design_id, versions[0].number),
+        reviews=[Review.model_validate(step, from_attributes=True) for step in steps],
     )
 
 

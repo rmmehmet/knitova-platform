@@ -135,6 +135,18 @@ design_versions = Table(
     Column("settings", JSON, nullable=False),
     Column("motif", LargeBinary),
 )
+reviews = Table(
+    "reviews",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("company_id", Uuid, nullable=False),
+    Column("design_id", ForeignKey("designs.id", ondelete="CASCADE"), nullable=False),
+    Column("version", Integer, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("note", Text, nullable=False),
+    Column("author_id", ForeignKey("users.id"), nullable=False),
+    _time("at", default=True),
+)
 
 audit_logs = Table(
     "audit_logs",

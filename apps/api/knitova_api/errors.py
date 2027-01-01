@@ -20,6 +20,7 @@ Code = Literal[
     "other_address",
     "version_conflict",
     "status_changed",
+    "note_needed",
     "photo_unusable",
     "photo_too_large",
     "too_many_photos",
